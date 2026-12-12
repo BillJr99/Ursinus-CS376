@@ -58,7 +58,7 @@ info:
       rtitle: "FAT File Systems.  FAT32, FAT16, FAT12"
     - rlink: https://web.archive.org/web/20080306063127/http://www.exegesis.uklinux.net/gandalf/encrypt/disk.htm
       rtitle: "Disk Structure"
-    - rlink: https://www.cs.drexel.edu/~johnsojr/2012-13/fall/cs370/resources/UnderstandingFAT12.pdf
+    - rlink: https://web.archive.org/web/20250307200822/https://www.cs.drexel.edu/~johnsojr/2012-13/fall/cs370/resources/UnderstandingFAT12.pdf
       rtitle: "Understanding FAT12"
     - rlink: https://www.tavi.co.uk/phobos/fat.html
       rtitle: "A Tutorial on the FAT File System"
@@ -259,7 +259,7 @@ Calculate this offset, `fseek` to this offset within the file from the beginning
 
 ```c
 /*
-From https://www.cs.drexel.edu/~johnsojr/2012-13/fall/cs370/resources/UnderstandingFAT12.pdf
+From https://web.archive.org/web/20250307200822/https://www.cs.drexel.edu/~johnsojr/2012-13/fall/cs370/resources/UnderstandingFAT12.pdf
 Offset Length Description
 0x00 8 Filename
 0x08 3 Extension
