@@ -185,7 +185,6 @@ schedule:
       - dtitle: "Homework Assignment: Warmup Handed Out"
         dlink: "Assignments/Written/Warmup"
         points: 15
-        submission_types: "onpaper"
   - week: "1"
     date: "0"
     title: "Introduction to C Programming, gdb, and Valgrind"
@@ -194,7 +193,6 @@ schedule:
       - dtitle: "Homework Assignment: Warmup Due"
         dlink: "Assignments/Written/Warmup"
         points: 15
-        submission_types: "onpaper"
       - dtitle: "Homework Assignment: Shell Scripting Handed Out"
         dlink: "Assignments/ShellScripting"
         points: 100
