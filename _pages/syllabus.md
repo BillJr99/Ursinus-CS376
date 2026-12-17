@@ -250,6 +250,8 @@ schedule:
     readings:
       - rtitle: "OS Concepts Chapter 20.11"
         rlink: false
+      - rtitle: "Working in the Terminal (LiaScript activity)"
+        rlink: "https://www.billmongan.com/LiaScript/?https://raw.githubusercontent.com/BillJr99/Ursinus-Exercises/main/Terminal/liascript-terminal.md"
   - week: "5"
     date: "0"
     title: "Interprocess Communication and The Shell"
