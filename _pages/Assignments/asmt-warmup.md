@@ -12,6 +12,79 @@ info:
   submission: "Submit this assignment in Canvas: your survey answers, your answers to the syllabus questions, and the Syllabus Quiz. There is no need to write up any documentation. You may also message me on Microsoft Teams if you have a question or want to say hello, but that is optional."
   vpn: false
   points: 15
+  rubric:
+    - weight: 20
+      description: 'Personal survey: answers to questions 1 to 12'
+      preemerging: "Fewer than six questions are answered."
+      beginning: "Six to nine questions are answered, or several are one word with no detail."
+      progressing: "Ten or eleven questions are answered."
+      proficient: "All twelve questions are answered in the Canvas submission, numbered, with real answers (including the pseudonym question and the personalization question)."
+    - weight: 5
+      description: "Headshot attached to the Canvas submission"
+      preemerging: "No picture is provided."
+      beginning: "A picture is attached that is not a headshot of you, or it is not attached but sent separately."
+      progressing: "A picture is attached, but it is too small or unclear to recognize."
+      proficient: "A readable headshot picture is attached to the Canvas submission."
+    - weight: 10
+      description: 'Discussion forum: introduction post and one reply'
+      preemerging: "Nothing is posted to the forum."
+      beginning: "Only a one-line introduction is posted, with no reply."
+      progressing: "The introduction is posted and the reply is missing, or the reply is posted with a very short introduction."
+      proficient: "You posted a short introduction on the Canvas Introductions forum and replied to at least one other person's introduction (preferably one with no reply yet)."
+    - weight: 25
+      description: "Syllabus questions 1 to 10"
+      preemerging: "Fewer than five answers are correct, or the questions are not answered."
+      beginning: "Five to seven answers are present and correct."
+      progressing: "Eight or nine answers are present and correct."
+      proficient: "All ten questions are answered in the Canvas submission, numbered, and the answers match the syllabus (collaboration rules, help room, office hours, tutoring link, late penalty, extensions)."
+    - weight: 10
+      description: "Syllabus Quiz taken in Canvas"
+      preemerging: "The quiz is not taken."
+      beginning: "The quiz is started but not completed, or several policy questions are wrong."
+      progressing: "The quiz is completed, with one policy question wrong."
+      proficient: "The Syllabus Quiz is completed in Canvas before the due date, and you retake or review it until the late-work, closing, On-Time Submissions and finals-week answers are right."
+    - weight: 8
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 5
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or the survey answers, the syllabus answers or the headshot missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (one Canvas submission with your survey answers, your answers to the syllabus questions and the headshot attached, plus the quiz taken in Canvas); every file and link opens on the first try."
+    - weight: 4
+      description: "Documentation"
+      preemerging: "No numbering or labels on your answers, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: answers numbered to match the questions so the grader can match each one (there is no README)).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: answers numbered to match the questions so the grader can match each one (there is no README)).'
+      proficient: 'Complete and clear: answers numbered to match the questions so the grader can match each one (there is no README). It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "Nothing extraneous"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Only the requested items are submitted: no unrelated attachments, large files or private details beyond what the questions ask.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the answers is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Survey answers and syllabus answers sit in two clearly labeled sections, in the order of the questions; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the headshot file has a sensible name and any pseudonym you asked to use is used consistently), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the headshot file has a sensible name and any pseudonym you asked to use is used consistently), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
   
 tags:
   - introduction

@@ -14,35 +14,123 @@ info:
     rubric:
       - description: "Plan"
         one: "No plan yet."
-        two: "A plan with gaps: some steps, but not how you will test them."
-        three: "A clear plan: the steps, the data you need, and how you will check it works."
-      - description: "Working start"
-        one: "Little or no code runs yet."
-        two: "Part of the program runs, or it runs only on the simplest case."
-        three: "The core of the program runs on a simple case, and you can show it."
+        two: 'A plan with gaps: some steps, but not how you will test them.'
+        three: 'A clear plan: the steps, the data you need, and how you will check it works.'
+      - description: "Read the file"
+        one: "No code reads the input file yet."
+        two: "The file is opened and read, but only for a simple case or without the size from fstat."
+        three: "The file is opened, sized with fstat and read into a malloc'ed buffer, and you can show its contents."
+      - description: "Search and print"
+        one: "No searching yet."
+        two: "Tokenizing or matching is started, but it does not yet print the right lines."
+        three: "Lines are tokenized and a matching line prints for a simple search word."
       - description: "Questions for feedback"
         one: "No questions or notes."
         two: "A question or a blocker is described, but not what you tried."
         three: "Specific questions about what is hard, with what you already tried."
+      - description: "Submitted on time"
+        one: "Submitted after the first-draft due date, or not at all."
+        two: "Submitted within one day after the first-draft due date."
+        three: "Submitted on or before the first-draft due date and time."
+      - description: "Documentation and naming"
+        one: "No comments or notes explaining the draft, and names ignore the assignment (for example a.out, test1, x1)."
+        two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on what works and what does not yet, and argv[1] and argv[2] as the page names them.'
+        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment and are descriptive. Expected: comments on what works and what does not yet, and argv[1] and argv[2] as the page names them.'
+      - description: "Files and organization"
+        one: "Files are missing or dumped together with build output or old copies."
+        two: 'The main files are present, with a few stray or misplaced items. Expected: your .c file, Makefile and a sample input.'
+        three: 'Only the files needed for the draft are included, in a clear layout. Expected: your .c file, Makefile and a sample input.'
   rubric:
-    - weight: 63
-      description: Program Correctness
-      preemerging: Code does not compile or execute, or produces critical errors.
-      beginning: Code compiles and executes but contains significant logic errors, leading to incorrect results.
-      progressing: Code compiles, executes, and produces correct results in most cases but may have minor issues.
-      proficient: Code is correct, produces accurate results, and handles edge cases effectively. 
-    - weight: 13.5
-      description: Makefile and Compilation
-      preemerging: No Makefile provided or compilation issues. 
-      beginning: Basic Makefile provided but with errors or missing targets. 
-      progressing: Functional Makefile, minor issues with targets or dependencies. 
-      proficient: Well-structured Makefile, enabling seamless compilation without errors. 
-    - weight: 13.5
-      description: Documentation (README)
-      preemerging: No README or severely lacking in information. 
-      beginning: Basic README provided but lacking essential information or clarity. 
-      progressing: Good README, covers most essential aspects with minor omissions or clarity issues. 
-      proficient: Comprehensive, clear, and detailed README, providing complete instructions on program usage. 
+    - weight: 8
+      description: 'Open the input file and size the buffer: open, fstat, malloc size+1, null terminator'
+      preemerging: "The input file is not opened with open, or the program crashes before reading."
+      beginning: "The file is read, but the size is hard-coded or the buffer is a fixed array."
+      progressing: "The file is opened and the buffer is allocated, but the size is off by one or the terminator is missing."
+      proficient: "argv[1] is opened with open, fstat gives the size, a buffer of size plus 1 is malloc'ed, and the last byte is set to the null terminator."
+    - weight: 6
+      description: "Read the contents with read (or rio_readn) into the buffer"
+      preemerging: "File contents are never read into the buffer."
+      beginning: "Only part of the file is read, or fread or fgets is used instead of the required system calls."
+      progressing: "The file is read fully in normal cases, but a short read or an error return is not handled."
+      proficient: "The whole file is read into the buffer with read or rio_readn, short reads are handled, and the return value is checked."
+    - weight: 8
+      description: 'Command-line arguments and the search prompt: argc check, argv names, fgets'
+      preemerging: "File names are hard-coded and the program does not use argv or fgets."
+      beginning: "The file names are read from argv, but without checking argc, or the search word is hard-coded."
+      progressing: "The arguments are used correctly, but the argc check or the error exit code is missing."
+      proficient: "argc is checked before argv is used, a usage error is printed and the program exits nonzero when it is too small, argv[1] and argv[2] are the read and write files, and fgets reads the search word."
+    - weight: 10
+      description: "Tokenize by newline, then by space"
+      preemerging: "No tokenizing is done, or the code reads past the ends of the arrays."
+      beginning: "Only lines, or only words, are tokenized, so matching works for some inputs."
+      progressing: "Lines and words are split correctly in normal cases, but a blank line or trailing space causes a wrong or crashing result."
+      proficient: "The buffer is split into lines with strtok (or the tokenize helper), each line is split into words, and the count parameter is used to bound both loops."
+    - weight: 10
+      description: "Match words with strcmp and print each matching line once"
+      preemerging: "No matching lines are found or printed."
+      beginning: "Matching works for some cases, but prints non-matching lines or misses matches."
+      progressing: "Matching lines print, but a line with the word twice prints twice, or case or trailing newline causes a missed match."
+      proficient: "A line is printed exactly once when any word equals the search word (using strcmp), and lines with no match are skipped."
+    - weight: 8
+      description: 'Write matches to the output file: O_CREAT, O_RDWR, 0666'
+      preemerging: "No output file is created."
+      beginning: "The output file is created but left empty or written only sometimes."
+      progressing: "The file is created and written, but with wrong flags or permissions, or a line is missing or mangled."
+      proficient: "argv[2] is created with O_CREAT and O_RDWR and permissions 0666, and the matching lines are written to it, and the file holds exactly what the screen printed."
+    - weight: 6
+      description: 'Cleanup and error handling: close, free, return codes'
+      preemerging: "Nothing is freed or closed, and failures crash the program."
+      beginning: "Some memory is freed, or system calls are unchecked."
+      progressing: "Memory is freed and files are closed, but one leak or unchecked failure remains."
+      proficient: "Every file is closed, every malloc'ed buffer and token array is freed, system call failures print a message, and valgrind shows no leaks."
+    - weight: 6
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, including csapp.c when used, and make test prints pass/fail output for a known word."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a source file, the Makefile or the README missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with your .c file(s), csapp.c and csapp.h if used, the Makefile, the README and a sample input file); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code).'
+      proficient: 'Complete and clear: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the .c source (and csapp.c and csapp.h if used), Makefile, README, and a sample input file.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the code is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "One clear source layout (main, tokenize and helper functions in a sensible order) with the Makefile and README at the top of the submission; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (argv[1] is the file to read and argv[2] the file to write, helper names such as tokenize, and descriptive variable names), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (argv[1] is the file to read and argv[2] the file to write, helper names such as tokenize, and descriptive variable names), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
     - weight: 10
       description: "Use of first-draft feedback"
       preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."

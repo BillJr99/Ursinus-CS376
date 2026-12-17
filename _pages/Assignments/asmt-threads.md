@@ -18,53 +18,141 @@ info:
     rubric:
       - description: "Plan"
         one: "No plan yet."
-        two: "A plan with gaps: some steps, but not how you will test them."
-        three: "A clear plan: the steps, the data you need, and how you will check it works."
-      - description: "Working start"
-        one: "Little or no code runs yet."
-        two: "Part of the program runs, or it runs only on the simplest case."
-        three: "The core of the program runs on a simple case, and you can show it."
+        two: 'A plan with gaps: some steps, but not how you will test them.'
+        three: 'A clear plan: the steps, the data you need, and how you will check it works.'
+      - description: "Part 1 counter program"
+        one: "No threaded counter program yet."
+        two: "The threads run, but the counts or loops differ from the assignment."
+        three: "100 threads each add 1 to a shared counter 1000 times, and you report the first results."
+      - description: "Part 2 started"
+        one: "Part 2 is not started."
+        two: "Part 2 has a student function, but the seat limit or waiting room is missing."
+        three: "Part 2 has the seat counter with a mutex, and a plan for the waiting list of locks."
       - description: "Questions for feedback"
         one: "No questions or notes."
         two: "A question or a blocker is described, but not what you tried."
         three: "Specific questions about what is hard, with what you already tried."
+      - description: "Submitted on time"
+        one: "Submitted after the first-draft due date, or not at all."
+        two: "Submitted within one day after the first-draft due date."
+        three: "Submitted on or before the first-draft due date and time."
+      - description: "Documentation and naming"
+        one: "No comments or notes explaining the draft, and names ignore the assignment (for example a.out, test1, x1)."
+        two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on locks and the questions you can answer so far, and ThreadData with an id field and the mutex and counter names from the page.'
+        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment and are descriptive. Expected: comments on locks and the questions you can answer so far, and ThreadData with an id field and the mutex and counter names from the page.'
+      - description: "Files and organization"
+        one: "Files are missing or dumped together with build output or old copies."
+        two: 'The main files are present, with a few stray or misplaced items. Expected: your .c files, Makefile and notes.'
+        three: 'Only the files needed for the draft are included, in a clear layout. Expected: your .c files, Makefile and notes.'
   rubric:
-    - weight: 18
-      description: Program Correctness
-      preemerging: The program does not compile or runs with significant errors.
-      beginning: The program compiles but does not function as expected, showing incorrect behavior or outputs.
-      progressing: The program runs with minor issues; some elements of thread coordination or synchronization are not implemented correctly.
-      proficient: The program runs correctly, handling thread synchronization effectively and producing accurate outputs as per the assignment requirements.
-    - weight: 18
-      description: Proper Thread Coordination
-      preemerging: Thread coordination is absent or implemented incorrectly, leading to severe race conditions or deadlocks.
-      beginning: Basic thread coordination is implemented, but it's prone to occasional race conditions or inefficiencies.
-      progressing: Thread coordination is mostly correct, with minor issues in handling synchronization or resource sharing.
-      proficient: Excellent implementation of thread coordination, demonstrating a strong understanding of synchronization mechanisms, preventing race conditions and deadlocks.
-    - weight: 18
-      description: Answering Assignment Questions
-      preemerging: Responses to the assignment questions are missing or largely incorrect.
-      beginning: Partially correct responses to the assignment questions, but lacking in detail or accuracy.
-      progressing: Responses address most of the assignment questions accurately, with some gaps in thoroughness or detail.
-      proficient: Comprehensive and accurate responses to all assignment questions, demonstrating deep understanding and analysis.
-    - weight: 9
-      description: Inclusion of Valgrind Report
-      preemerging: No Valgrind report is included in the submission.
-      beginning: A Valgrind report is included but is incomplete or shows significant memory leaks or errors.
-      progressing: The Valgrind report is complete, showing minor memory issues or warnings.
-      proficient: A comprehensive Valgrind report is included, demonstrating effective memory management with no leaks or errors.
-    - weight: 13.5
-      description: Writing a README
-      preemerging: README is absent or lacks basic instructions on how to run the program.
-      beginning: README includes some instructions, but they are unclear or incomplete.
-      progressing: README is well-written with clear instructions on running the program, but lacks some details or explanations.
-      proficient: A comprehensive README is provided, with detailed, clear instructions on how to run the program and explanations of its functionality.
-    - weight: 13.5
-      description: Providing a Makefile
-      preemerging: No Makefile is provided, or it fails to compile the program.
-      beginning: Makefile is provided but has errors or lacks functionality for easy compilation.
-      progressing: Makefile compiles the program correctly but lacks advanced features or is not fully optimized.
-      proficient: An excellent Makefile is provided, facilitating easy compilation and offering features such as clean, build, and test options.
+    - weight: 6
+      description: 'Part 1 program: 100 threads, 1000 increments each, volatile shared counter'
+      preemerging: "No thread program for Part 1 is submitted."
+      beginning: "The threads run, but the counts, thread number or loop differ from the assignment."
+      progressing: "The program runs as described, but the pointer increment is written wrongly or the volatile explanation is thin."
+      proficient: "One threaded function runs in 100 pthreads, each adds 1 to a volatile shared counter 1000 times with the increment written correctly ((*p)++ or *p += 1), and the writeup explains why volatile is used."
+    - weight: 5
+      description: "Part 1 timing and counter results over 10 runs"
+      preemerging: "No run results are reported."
+      beginning: "Some runs are reported, but there is no average or only one result is shown."
+      progressing: "The runs and the average are given, but one number is missing or the counts per run are not listed."
+      proficient: "The unlocked version is run 10 times; each run's counter and the average runtime are reported in a table or list."
+    - weight: 6
+      description: 'Mutex versions: lock inside the loop, then once per thread'
+      preemerging: "No mutex version fixes the counter."
+      beginning: "Only one mutex version works or reports results."
+      progressing: "Both versions work and give 100000, but one average or the comparison is missing."
+      proficient: "Two fixed versions exist (lock inside the loop, then lock once per thread outside it), each gives 100000, and each has its 10-run average and a comparison of speeds with the first version."
+    - weight: 5
+      description: 'Mutex setup: pthread_mutex_init and pthread_mutex_destroy'
+      preemerging: "Mutexes are not initialized or destroyed."
+      beginning: "Some mutexes use pthread_mutex_init, and others use the static initializer."
+      progressing: "init and destroy are used, but one mutex is not destroyed or freed, or a return value is ignored."
+      proficient: "Every mutex is created with pthread_mutex_init (return code checked) and released with pthread_mutex_destroy, malloc'ed mutexes are freed, and the static initializer is not used."
+    - weight: 8
+      description: 'Part 2: office hours counter with three seats'
+      preemerging: "No office hours simulation is submitted."
+      beginning: "A student thread runs, but the limit of 3 is not enforced."
+      progressing: "The seat limit works in most runs, but the counter is read or changed once without the lock."
+      proficient: "A shared volatile counter protected by a mutex lets a student enter when the count is under 3, and the student decrements it when leaving; the output shows at most 3 students in the office."
+    - weight: 8
+      description: 'Part 2: waiting room as a linked list of locks'
+      preemerging: "There is no waiting room."
+      beginning: "A list of locks exists, but students block or wake incorrectly."
+      progressing: "The waiting room works in normal runs, but the wake-up order, the destroy or the free is wrong in one case."
+      proficient: "A student who finds 3 inside mallocs a mutex, locks it twice, adds it to the head of a linked list, and blocks; a leaving student removes the tail lock, unlocks it, destroys and frees it, and the count stays the same on a wake-up."
+    - weight: 5
+      description: 'Deadlock and race freedom: lock before checking and updating shared data'
+      preemerging: "Shared data is not protected."
+      beginning: "Some shared updates are unprotected, and runs sometimes hang or give wrong counts."
+      progressing: "Locking is correct in most places, with one check made before taking the lock."
+      proficient: "The mutex is taken before every check and update of the counters and the list, and released just before blocking on another lock; runs finish without deadlock."
+    - weight: 4
+      description: "Logging with thread ids"
+      preemerging: "No log output explains what threads do."
+      beginning: "Some logging exists, but without ids."
+      progressing: "Most events are logged with ids, but one is missing."
+      proficient: "Each thread has an id in its ThreadData, and the output logs arrival, entering, waiting and leaving with that id so a reader can follow the order."
+    - weight: 6
+      description: 'Answers to the assignment questions: runtimes, results, observations'
+      preemerging: "The questions are not answered."
+      beginning: "Some answers are given, but without numbers or reasons."
+      progressing: "Most questions are answered with numbers, with one answer missing or unsupported."
+      proficient: "The written answers give each requested number and observation (counter values, averages, how much slower, what changed when locks move) and tie each one to your results."
+    - weight: 5
+      description: 'Valgrind reports: thread checker and leak check'
+      preemerging: "No valgrind report is included."
+      beginning: "One report is included, or the reports lack the command and a short reading of them."
+      progressing: "Two of the three reports are included, with commands."
+      proficient: "A helgrind report for the unlocked program (showing the race), a helgrind report for Part 2, and a leak-check report with no leaks are included, each with the command you ran."
+    - weight: 4
+      description: 'Makefile: build and run targets'
+      preemerging: "No Makefile is submitted."
+      beginning: "A build target works, but run or test is missing."
+      progressing: "Three of the four targets work for both programs."
+      proficient: "make, make run, make test and make clean exist, build both programs, run them with observable output, and clean up."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a program, the Makefile, the writeup or a valgrind report missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with the .c files, Makefile, README or writeup and the valgrind reports); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that answers the questions, says how to build and run each part, and explains the volatile and locking choices, plus comments at each lock and unlock).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that answers the questions, says how to build and run each part, and explains the volatile and locking choices, plus comments at each lock and unlock).'
+      proficient: 'Complete and clear: a README that answers the questions, says how to build and run each part, and explains the volatile and locking choices, plus comments at each lock and unlock. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the Part 1 and Part 2 programs, Makefile, README with answers, and the valgrind reports.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the files is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Part 1 and Part 2 programs are separate, clearly named files with the Makefile, README and reports beside them; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (ThreadData with an id field, the numstudents counter and descriptive names for locks, lists and functions), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (ThreadData with an id field, the numstudents counter and descriptive names for locks, lists and functions), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
     - weight: 10
       description: "Use of first-draft feedback"
       preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."

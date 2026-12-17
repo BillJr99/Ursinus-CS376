@@ -13,36 +13,102 @@ info:
     - Create and modify files using the C standard I/O interface
 
   rubric:
-    - weight: 30
-      description: Implementation of SQL-like Operations
-      preemerging: No implementation of SQL-like operations.
-      beginning: Basic implementation of one or two SQL-like operations with significant issues. 
-      progressing: Partial implementation of most SQL-like operations with minor issues. 
-      proficient: Full implementation of all specified SQL-like operations functioning correctly. 
-    - weight: 20
-      description: Design and Construction of File I/O System
-      preemerging: Ineffective or non-existent file I/O system. 
-      beginning: Basic file I/O functionality with significant limitations or errors. 
-      progressing: Functional file I/O system with some limitations or minor errors. 
-      proficient: Robust and efficient file I/O system with no significant issues. 
-    - weight: 20
-      description: Database Table Management (Create and Drop Table)
-      preemerging: No functionality for creating or dropping tables. 
-      beginning: Basic functionality for table creation or deletion with major issues. 
-      progressing: Good functionality for managing tables, minor issues in creation or deletion processes. 
-      proficient: Fully functional and efficient table management system, including creation and deletion. 
-    - weight: 15
-      description: Makefile and Compilation
-      preemerging: No Makefile provided or compilation issues. 
-      beginning: Basic Makefile provided but with errors or missing targets. 
-      progressing: Functional Makefile, minor issues with targets or dependencies. 
-      proficient: Well-structured Makefile, enabling seamless compilation without errors. 
-    - weight: 15
-      description: Documentation (README)
-      preemerging: No README or severely lacking in information. 
-      beginning: Basic README provided but lacking essential information or clarity. 
-      progressing: Good README, covers most essential aspects with minor omissions or clarity issues. 
-      proficient: Comprehensive, clear, and detailed README, providing complete instructions on program usage. 
+    - weight: 8
+      description: 'Command loop: fgets input, tokenize, dispatch on the first token'
+      preemerging: "There is no command loop."
+      beginning: "Some commands are recognized, with hard-coded input or one handler missing."
+      progressing: "Commands dispatch correctly, but an unknown or empty command is not handled."
+      proficient: "A loop reads each command with fgets, tokenizes it, and calls CREATE, INSERT, SELECT, DELETE or DROP handlers from the first token, and reports an unknown command without crashing."
+    - weight: 6
+      description: 'Database file from argv[1]: argc check and create if missing'
+      preemerging: "No database file is created."
+      beginning: "A file is used, but its name is hard-coded."
+      progressing: "The database file is named from argv[1], but the argc check or the create-if-missing case is incomplete."
+      proficient: "argc is checked, a message and nonzero exit result when the name is missing, and the database named by argv[1] is created when it does not exist and reloaded when it does."
+    - weight: 10
+      description: 'CREATE TABLE and DROP TABLE: multiple tables per database'
+      preemerging: "Tables cannot be created or dropped."
+      beginning: "CREATE works, but DROP is missing or leaks, or the reverse."
+      progressing: "Both commands work for one table, but several tables or the saved file are handled wrongly."
+      proficient: "CREATE TABLE TableName FIELDS [..] makes a table with its field names, several tables can coexist, DROP TABLE removes one and frees its memory, and both are saved to the file."
+    - weight: 10
+      description: 'INSERT INTO: values stored in field order'
+      preemerging: "INSERT is not implemented."
+      beginning: "Rows insert only for some tables, or values go to the wrong fields."
+      progressing: "Rows insert correctly, but a wrong value count or a missing table is not handled."
+      proficient: "INSERT INTO TableName (v1,v2,...) adds a row with each value in its field, rejects a wrong number of values with a message, and the row persists after restart."
+    - weight: 10
+      description: "SELECT * FROM table WHERE field=value"
+      preemerging: "SELECT is not implemented."
+      beginning: "SELECT prints rows, but the WHERE filter is wrong or works for only the first field."
+      progressing: "Matching rows print, but no match or an unknown field is not handled."
+      proficient: "SELECT prints exactly the rows where the field equals the value, prints the field names, handles no matches and an unknown field, and works on any field."
+    - weight: 8
+      description: "DELETE FROM table WHERE field=value"
+      preemerging: "DELETE is not implemented."
+      beginning: "DELETE removes the wrong rows or all rows."
+      progressing: "Matching rows are removed, but a non-match, an unknown field or the saved file is mishandled."
+      proficient: "DELETE removes exactly the rows that match, leaves the others, frees their memory, and the change is saved to the file."
+    - weight: 10
+      description: "File format and file I/O with standard library calls only"
+      preemerging: "Data is never written to or read from a file."
+      beginning: "Data is saved, but not reloaded correctly, or outside libraries are used."
+      progressing: "Saving and loading work, but the format is fragile (for example a value with a space or comma breaks it)."
+      proficient: "The data is written and read back with fopen, fgets, fprintf, fread or the CSAPP functions (no CSV or JSON libraries), in a format you describe, and the database survives a restart."
+    - weight: 6
+      description: 'In-memory structures: malloc, free and no leaks'
+      preemerging: "Fixed arrays are used and nothing is managed."
+      beginning: "Memory is allocated, but most of it is never freed."
+      progressing: "Memory is managed, with one small leak."
+      proficient: "Tables and rows are malloc'ed structures that are freed on DROP, DELETE and exit, and valgrind shows no leaks or invalid accesses."
+    - weight: 4
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test runs a scripted set of commands and prints pass/fail output."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a source file, the Makefile or the README missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with the .c and .h files, the Makefile, the README and a sample command script); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that gives your file format, how to build and run, the supported commands with an example of each, and comments at the non-trivial points).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that gives your file format, how to build and run, the supported commands with an example of each, and comments at the non-trivial points).'
+      proficient: 'Complete and clear: a README that gives your file format, how to build and run, the supported commands with an example of each, and comments at the non-trivial points. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the source files, Makefile, README and the sample command script used by make test.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the code is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Parsing, table logic and file I/O are in separate functions or files, in a logical order, with a sample script and README at the top; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the database file is named from argv[1], the commands match the page's spelling, and functions are named for what they do), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the database file is named from argv[1], the commands match the page's spelling, and functions are named for what they do), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
 
   readings:
     - rlink: https://csapp.cs.cmu.edu/3e/ics3/code/include/csapp.h

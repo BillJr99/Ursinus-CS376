@@ -12,18 +12,84 @@ info:
     - To manipulate the source code of the Linux kernel
 
   rubric:
-  - weight: 80
-    description: Code Functionality
-    preemerging: Test cases or reproduction steps are not given or are not appropriate
-    beginning: A reasonable attempt is made with feasible test cases documented in the README
-    progressing: Code works and appropriate test cases given in the README pass with minor adjustments 
-    proficient: Code works when the patch or source files are applied, and testing succeeds with the appropriate steps given in the README, along with my own test cases
-  - weight: 20
-    description: Code Documentation and README
-    preemerging: Both the README and documentation are lacking
-    beginning: Either the README or documentation are lacking
-    progressing: A README and code documentation are provided 
-    proficient: A README and code documentation are provided and appropriate
+    - weight: 14
+      description: 'Patch file: single diff or git diff of your real changes'
+      preemerging: "No patch file is submitted."
+      beginning: "A patch exists, but it fails to apply or is missing part of the change."
+      progressing: "The patch applies, but it also holds unrelated changes or many 'Only in' lines."
+      proficient: "One patch file made with diff -ruB against pristine_linux (or git diff between your commits) applies cleanly to the pristine tree and contains only your real source changes."
+    - weight: 16
+      description: "The printme kernel parameter in init/main.c"
+      preemerging: "The parameter is not added."
+      beginning: "A variable is added, but it is not connected to the command line."
+      progressing: "The parameter is parsed, but it is set in a different way from reset_devices or stays set without the argument."
+      proficient: "A printme parameter is declared and parsed from the kernel command line the same way as reset_devices, and it is 1 only when printme is passed."
+    - weight: 16
+      description: "printk after calibrate_delay() in start_kernel()"
+      preemerging: "No printk is added."
+      beginning: "A printk exists, but it prints every boot or never prints."
+      progressing: "The message prints when printme is set, but it is in a different spot or the wording differs slightly."
+      proficient: "The code after calibrate_delay() in start_kernel() prints exactly \"Hello World from Me!\\n\" with printk when printme is 1, and only then."
+    - weight: 8
+      description: "Kernel built with EXTRAVERSION .19-LASTNAME"
+      preemerging: "No custom kernel is built."
+      beginning: "A build is attempted but never installed or booted."
+      progressing: "The kernel builds and installs, but the EXTRAVERSION is wrong."
+      proficient: "The kernel is built with make -j2 EXTRAVERSION='.19-LASTNAME', installed with make install and update-grub, and uname -r shows your last name."
+    - weight: 14
+      description: "Verification with and without printme (dmesg evidence)"
+      preemerging: "No verification is given."
+      beginning: "The result is described, but no output is shown."
+      progressing: "Evidence is given for the printme boot, but not for the normal boot."
+      proficient: "The README shows dmesg | grep -i \"Hello World from Me\" printing the message on a boot with printme, and printing nothing on a normal boot."
+    - weight: 4
+      description: "Kernel boots normally without the parameter"
+      preemerging: "The custom kernel does not boot."
+      beginning: "The kernel boots only after a manual workaround."
+      progressing: "The kernel boots, but with errors you do not mention."
+      proficient: "The custom kernel boots to a login prompt without printme and is the one used in the dmesg evidence."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or the patch file or the README missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (the single patch file and the README, as the page directs, and not the whole kernel tree or the disk image); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that lists the steps you ran, the dmesg evidence with and without printme, and any problems and how you fixed them, plus clear comments on the lines you added to main.c).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that lists the steps you ran, the dmesg evidence with and without printme, and any problems and how you fixed them, plus clear comments on the lines you added to main.c).'
+      proficient: 'Complete and clear: a README that lists the steps you ran, the dmesg evidence with and without printme, and any problems and how you fixed them, plus clear comments on the lines you added to main.c. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the patch file and the README with dmesg evidence.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the patch is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "The patch changes only init/main.c in the kernel tree, in one hunk per change, with the README beside it; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the printme parameter, the exact Hello World from Me! message, and a patch file with a descriptive name such as printme.patch), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the printme parameter, the exact Hello World from Me! message, and a patch file with a descriptive name such as printme.patch), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
 
   readings:
     - rlink: https://elixir.bootlin.com/linux/v2.6.22.19/source

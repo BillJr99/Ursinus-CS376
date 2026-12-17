@@ -15,36 +15,102 @@ info:
     - Demonstrate that arrays cannot grow on their own because they are fixed in memory
 
   rubric:
-    - weight: 40
-      description: Program Correctness
-      preemerging: Program does not compile or runs with critical errors that prevent functionality testing.
-      beginning: Program compiles but has major functional errors or missing key components.
-      progressing: Program runs with minor errors. Basic functionality is implemented, but there are issues in output or behavior.
-      proficient: Program runs correctly with no errors. All specified functionalities are correctly implemented and produce accurate results.
-    - weight: 20
-      description: Memory Management
-      preemerging: Numerous memory leaks and errors. No evidence of effort to manage memory correctly.
-      beginning: Some memory leaks are evident. Minimal effort to manage memory is observed.
-      progressing: Minor memory leaks. Demonstrates an understanding of memory management, but with some oversights.
-      proficient: No memory leaks. Efficient and correct use of memory management techniques. Valgrind report is clean with no issues reported.
-    - weight: 10
-      description: Valgrind Reports
-      preemerging: No Valgrind report submitted or report shows critical memory management issues.
-      beginning: Valgrind report submitted, but shows several memory management issues.
-      progressing: Valgrind report indicates minor memory issues, demonstrating some proficiency in memory management.
-      proficient: Clean Valgrind report with no memory errors or leaks, indicating thorough and effective memory management.
-    - weight: 20
-      description: Implementation of Arraylist Structures
-      preemerging: Incomplete or incorrect implementation of both versions of the arraylist structure.
-      beginning: Basic implementation of one version of the arraylist structure, but with significant errors or omissions.
-      progressing: Correct implementation of one version of the arraylist structure, or partial implementation of both versions.
-      proficient: Correct and efficient implementation of both versions of the arraylist structure.
-    - weight: 10
-      description: Writeup and Submission
-      preemerging: An incomplete submission is provided
-      beginning: The program is submitted, but not according to the directions in one or more ways (for example, because it is lacking a readme writeup or missing answers to written questions)
-      progressing: The program is submitted according to the directions with a minor omission or correction needed, including a readme writeup describing the solution and answering nearly all questions posed in the instructions
-      proficient: The program is submitted according to the directions, including a readme writeup describing the solution and answering all questions posed in the instructions
+    - weight: 6
+      description: 'Part 1.1: malloc an int array, fill, print, free; valgrind report'
+      preemerging: "The task is not attempted."
+      beginning: "The array is used, but it is not freed or printed."
+      progressing: "The program is correct, but the valgrind report is missing or shows a leak."
+      proficient: "An array of 10 ints is malloc'ed, filled, printed and freed, and the valgrind report shows no leaks and is included in the submission."
+    - weight: 7
+      description: 'Part 1.2: char** with 10 strings of 15 chars; strcpy, print, free'
+      preemerging: "The task is not attempted."
+      beginning: "The strings are printed, but the array is not built as asked, or memory leaks."
+      progressing: "The strings work, but the report is missing or one buffer is not freed."
+      proficient: "Ten char* each point to a 15-character buffer holding a null-terminated word, all printed and all freed, with a clean valgrind report included."
+    - weight: 7
+      description: 'Part 1.3: sort() using pointer arithmetic only'
+      preemerging: "No sort is implemented."
+      beginning: "The sort works for some arrays, or it mostly uses array notation."
+      progressing: "The array sorts correctly, but array notation appears in one place."
+      proficient: "sort takes an int pointer and size, sorts the array correctly, and reads and writes elements with *(a+n), never a[n]."
+    - weight: 8
+      description: 'Part 1.4: sort a linked list by swapping nodes'
+      preemerging: "No list sort is implemented."
+      beginning: "Values are swapped instead of nodes, or the sort fails on some lists."
+      progressing: "The list sorts, but one case (head or last node) fails."
+      proficient: "A list of structs with an int and a ListNode pointer is sorted by moving nodes (not copying values) and the head is updated when it moves."
+    - weight: 12
+      description: 'swap(): adjacent and non-adjacent nodes, head and NULL neighbors'
+      preemerging: "swap is not implemented."
+      beginning: "swap works only for one case, or leaves a broken list in others."
+      progressing: "swap works for adjacent and non-adjacent middle nodes, with the head or tail case failing."
+      proficient: "swap takes the head by pointer and updates every prev and next pointer correctly for adjacent nodes, non-adjacent nodes, the head, the tail and NULL neighbors, and your tests show each case."
+    - weight: 12
+      description: 'Part 2: ArrayList struct with add, remove and get using malloc and realloc'
+      preemerging: "The ArrayList is not implemented."
+      beginning: "Add and get work, but growth beyond 10 or remove fails."
+      progressing: "The functions work, but growth or a parameter update is wrong in one case."
+      proficient: "A struct holds the array, its capacity (starting at 10) and its count; add grows the array with realloc and persists the change, remove and get work, and the struct is passed by pointer."
+    - weight: 7
+      description: 'Part 2: timing experiment, grow by 1 versus doubling'
+      preemerging: "No timing is reported."
+      beginning: "Only one strategy is timed."
+      progressing: "Both are timed and reported, but the explanation is thin or unsupported."
+      proficient: "Both growth strategies are timed with time for 100000 or more adds, the times are given, and the writeup explains what you observed and why."
+    - weight: 9
+      description: 'Part 3: bug hunt, three programs diagnosed and fixed'
+      preemerging: "One or no bug is addressed."
+      beginning: "Two bugs are found and fixed with evidence."
+      progressing: "Three bugs are fixed, but evidence or explanation is missing for one."
+      proficient: "For each of the three programs you give the commands you ran (debugger and valgrind), the report, a description of the bug, and the fixed code."
+    - weight: 4
+      description: 'Makefile: make with -g, make run, make test under valgrind, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test runs the programs under valgrind --leak-check=full and compiles with -g."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a source file, the Makefile, a valgrind report or the writeup missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with all .c and .h files, the Makefile, the README or writeup and the valgrind reports); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README or writeup, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code).'
+      proficient: 'Complete and clear: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the Part 1, Part 2 and Part 3 programs, Makefile, writeup and valgrind reports.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the parts is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Each part has its own clearly named file or folder, with the writeup, reports and Makefile at the top level; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (functions named sort and swap as the page says, an ArrayList struct with add, remove and get, and clear variable names), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (functions named sort and swap as the page says, an ArrayList struct with add, remove and get, and clear variable names), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
       
   readings:  
     - rlink: "https://web.archive.org/web/20260213233031/http://www.tutorialspoint.com/cprogramming/index.htm"

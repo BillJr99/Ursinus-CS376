@@ -27,6 +27,103 @@ info:
     d:
       - Complete the tutorial system call
 
+  rubric:
+    - weight: 6
+      description: "Tutorial syscall mygetpid builds, boots and prints the right pid"
+      preemerging: "The tutorial syscall is not done."
+      beginning: "The syscall is added, but it does not run."
+      progressing: "The syscall works, but the pid matches only after a fix you note."
+      proficient: "The tutorial syscall is registered, the kernel boots with it, and the test program prints a PID that matches ps."
+    - weight: 10
+      description: 'Task 1: steal sets uid and euid to 0 for a pid'
+      preemerging: "steal is not implemented."
+      beginning: "steal modifies the current task rather than the requested pid."
+      progressing: "steal works for a running pid, but errors are not returned for a bad pid."
+      proficient: "steal takes a pid_t, finds the task_struct by pid, sets uid and euid to 0, returns 0 on success and an error otherwise, and the test shows a new bash prompt as root."
+    - weight: 10
+      description: 'Task 2: quad quadruples the timeslice'
+      preemerging: "quad is not implemented."
+      beginning: "A timeslice is changed, but not quadrupled or not for the requested pid."
+      progressing: "quad works, but the return value or the error case is wrong."
+      proficient: "quad finds the task by pid, multiplies its timeslice by 4, returns the new timeslice, and a spin process shows the change; a bad pid returns an error."
+    - weight: 10
+      description: 'Task 3: swipe moves timeslice from a victim and its children'
+      preemerging: "swipe is not implemented."
+      beginning: "Some timeslice moves, but the amounts are wrong."
+      progressing: "The victim's timeslice moves, but its children are not included or the check fails once."
+      proficient: "swipe rejects target equal to victim, sets the victim and its children (except target) to 0, adds their timeslices to the target, and returns the amount taken."
+    - weight: 9
+      description: 'Task 4: zombify and the written explanation'
+      preemerging: "zombify is not implemented."
+      beginning: "zombify works, but the writeup is missing or generic."
+      progressing: "zombify works and the writeup covers part of the explanation."
+      proficient: "zombify sets exit_state to EXIT_ZOMBIE for the target, a top run shows the zombie, and the writeup explains what do_exit() does that zombify skips (such as the SIGCHLD to the parent) and why wait() still reaps it."
+    - weight: 10
+      description: 'Task 5: myjoin sleeps until the target exits'
+      preemerging: "myjoin is not implemented."
+      beginning: "The caller sleeps, but it is never woken, or it wakes immediately."
+      progressing: "Joining works, but one error case or the wake-up is incomplete."
+      proficient: "myjoin sets the caller TASK_INTERRUPTIBLE with sleep_on until the target exits, do_exit wakes the joiner, and errors for a missing, dead or zombie target are returned."
+    - weight: 8
+      description: 'Task 6: forcewrite ignores permissions, plus a paragraph on differences'
+      preemerging: "forcewrite is not implemented."
+      beginning: "The write works only for some files, or the paragraph is missing."
+      progressing: "The write works, but the paragraph does not say why."
+      proficient: "forcewrite writes to a read-only file by fd, based on sys_write, and the paragraph says exactly what you changed or omitted and why."
+    - weight: 6
+      description: "Wrapper library and a user test program for each syscall"
+      preemerging: "No wrappers or tests are submitted."
+      beginning: "Wrappers exist for half of the syscalls."
+      progressing: "Every wrapper exists, but one test program is missing."
+      proficient: "mysyscalls.c has a wrapper for every syscall (pid passed as long), and each has a test program that takes its input from the command line and shows the result."
+    - weight: 3
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test runs each test program and prints pass/fail output."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or the kernel patch, the wrapper library, a test program, the Makefile or the writeup missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a patch of your kernel changes, mysyscalls.c and the test programs, the Makefile and the README or writeup); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No writeup or README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a writeup that answers the zombify and forcewrite questions, says how to apply the patch, build and run each test, plus comments on each syscall).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a writeup that answers the zombify and forcewrite questions, says how to apply the patch, build and run each test, plus comments on each syscall).'
+      proficient: 'Complete and clear: a writeup that answers the zombify and forcewrite questions, says how to apply the patch, build and run each test, plus comments on each syscall. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the kernel patch, mysyscalls.c, a test program for each syscall, Makefile and writeup.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the syscalls is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Each syscall has its own function in the kernel patch, wrapper and test program, in task order, with the Makefile and writeup at the top level; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the syscalls named steal, quad, swipe, zombify, myjoin and forcewrite exactly as the page spells them), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the syscalls named steal, quad, swipe, zombify, myjoin and forcewrite exactly as the page spells them), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
   readings:
     - rlink: https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/
       rtitle: "Implementing a System Call on Linux 2.6 for i386"

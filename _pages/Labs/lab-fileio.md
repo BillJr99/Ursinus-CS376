@@ -10,24 +10,96 @@ info:
     - Create and modify files using the C standard I/O interface
 
   rubric:
-    - weight: 70
-      description: Program Correctness
-      preemerging: Code does not compile or execute, or produces critical errors.
-      beginning: Code compiles and executes but contains significant logic errors, leading to incorrect results.
-      progressing: Code compiles, executes, and produces correct results in most cases but may have minor issues.
-      proficient: Code is correct, produces accurate results, and handles edge cases effectively. 
-    - weight: 15
-      description: Makefile and Compilation
-      preemerging: No Makefile provided or compilation issues. 
-      beginning: Basic Makefile provided but with errors or missing targets. 
-      progressing: Functional Makefile, minor issues with targets or dependencies. 
-      proficient: Well-structured Makefile, enabling seamless compilation without errors. 
-    - weight: 15
-      description: Documentation (README)
-      preemerging: No README or severely lacking in information. 
-      beginning: Basic README provided but lacking essential information or clarity. 
-      progressing: Good README, covers most essential aspects with minor omissions or clarity issues. 
-      proficient: Comprehensive, clear, and detailed README, providing complete instructions on program usage. 
+    - weight: 8
+      description: "FlightLog data structure with the six fields"
+      preemerging: "No struct is defined."
+      beginning: "One or two required fields are missing."
+      progressing: "The struct has all fields, but one has a size that truncates normal input."
+      proficient: "A struct holds date, aircraft type, departure, arrival, flight time and remarks, using fixed-size character arrays (or field-by-field I/O) sized for the expected input."
+    - weight: 14
+      description: 'Add new flight logs: prompt, validate and append to the file'
+      preemerging: "Records cannot be added."
+      beginning: "Records are written, but the file is overwritten each time."
+      progressing: "Records are appended, but input is not validated or one long value overflows."
+      proficient: "The user enters each field, the input is checked (empty or too-long values rejected with a message), and the record is appended to the file so earlier records are kept."
+    - weight: 12
+      description: 'Search by date: read each record and print matches'
+      preemerging: "Search is not implemented."
+      beginning: "Search reads the file, but prints all records or only the first match."
+      progressing: "Matches print, but the no-match message is missing or one match is skipped."
+      proficient: "The program reads every record from the file, compares the date string to the input, and prints the full record for each match, with a message when none match."
+    - weight: 12
+      description: 'Print record N: fseek by record number times struct size'
+      preemerging: "Record lookup by number is missing."
+      beginning: "A record prints, but the offset is wrong, so the wrong record appears."
+      progressing: "The right record prints, but a bad number is not handled."
+      proficient: "The user gives a record number, the program multiplies it by the struct size, seeks there, reads one record and prints it, and handles a number past the end of the file."
+    - weight: 8
+      description: 'Deep copy: no pointer values written to the file'
+      preemerging: "The file does not hold usable records."
+      beginning: "A struct with pointers is written whole, so the file holds addresses."
+      progressing: "Content is stored, but a restart shows one wrong or partial field."
+      proficient: "Records are stored by content (fixed arrays or one read or write per field), no raw pointer is written to the file, and the program reads back what it wrote after a restart."
+    - weight: 4
+      description: 'Reliable reads and writes: rio_readn and rio_writen or short-count handling'
+      preemerging: "Return values are ignored."
+      beginning: "Some return values are checked."
+      progressing: "Reads and writes are checked, but short counts are not handled."
+      proficient: "Reads and writes use rio_readn and rio_writen (or loops that handle short counts) and check return values."
+    - weight: 8
+      description: "Interactive menu loop and persistence"
+      preemerging: "There is no way to choose an action."
+      beginning: "Each run does one fixed action."
+      progressing: "The menu works, but exits after one action or mishandles a bad choice."
+      proficient: "The program offers add, search and print choices in a loop until the user quits, and the log file persists between runs."
+    - weight: 6
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test adds, searches and prints records and shows pass/fail output."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a source file, the Makefile or the README missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with the .c file(s), csapp.c and csapp.h if used, the Makefile and the README); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that explains the record layout, how to build and run, and example use of add, search and print, plus comments at the non-trivial points).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that explains the record layout, how to build and run, and example use of add, search and print, plus comments at the non-trivial points).'
+      proficient: 'Complete and clear: a README that explains the record layout, how to build and run, and example use of add, search and print, plus comments at the non-trivial points. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the source, csapp.c and csapp.h if used, Makefile and README.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the code is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Struct definition, add, search and print functions are separate and in logical order, with the Makefile and README at the top level; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the FlightLog struct with the page's field names and function names that say add, search and print), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the FlightLog struct with the page's field names and function names that say add, search and print), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
 
   readings:
     - rlink: https://csapp.cs.cmu.edu/3e/ics3/code/include/csapp.h

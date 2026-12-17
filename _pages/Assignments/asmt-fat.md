@@ -18,47 +18,123 @@ info:
     rubric:
       - description: "Plan"
         one: "No plan yet."
-        two: "A plan with gaps: some steps, but not how you will test them."
-        three: "A clear plan: the steps, the data you need, and how you will check it works."
-      - description: "Working start"
-        one: "Little or no code runs yet."
-        two: "Part of the program runs, or it runs only on the simplest case."
-        three: "The core of the program runs on a simple case, and you can show it."
+        two: 'A plan with gaps: some steps, but not how you will test them.'
+        three: 'A clear plan: the steps, the data you need, and how you will check it works.'
+      - description: "Boot sector read"
+        one: "The boot sector is not read."
+        two: "The boot sector is read, but several fields are wrong."
+        three: "The boot sector is read with the struct and its key fields print correctly."
+      - description: "Root directory listing"
+        one: "No directory entries are listed."
+        two: "Some entries are listed, with wrong names or dates, or the offset is off."
+        three: "The root directory is located and entries are listed for the sample image."
       - description: "Questions for feedback"
         one: "No questions or notes."
         two: "A question or a blocker is described, but not what you tried."
         three: "Specific questions about what is hard, with what you already tried."
+      - description: "Submitted on time"
+        one: "Submitted after the first-draft due date, or not at all."
+        two: "Submitted within one day after the first-draft due date."
+        three: "Submitted on or before the first-draft due date and time."
+      - description: "Documentation and naming"
+        one: "No comments or notes explaining the draft, and names ignore the assignment (for example a.out, test1, x1)."
+        two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on the offset arithmetic and what is left to do, and BootStrapSector.h as the page names it.'
+        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment and are descriptive. Expected: comments on the offset arithmetic and what is left to do, and BootStrapSector.h as the page names it.'
+      - description: "Files and organization"
+        one: "Files are missing or dumped together with build output or old copies."
+        two: 'The main files are present, with a few stray or misplaced items. Expected: your .c and .h files, Makefile and notes.'
+        three: 'Only the files needed for the draft are included, in a clear layout. Expected: your .c and .h files, Makefile and notes.'
   rubric:
-    - weight: 27
-      description: Program Correctness
-      preemerging: Code does not compile or execute, or produces critical errors.
-      beginning: Code compiles and executes but contains significant logic errors, leading to incorrect results.
-      progressing: Code compiles, executes, and produces correct results in most cases but may have minor issues.
-      proficient: Code is correct, produces accurate results, and handles edge cases effectively.
-    - weight: 18
-      description: Listing the FAT File Entries
-      preemerging: No evidence of listing FAT file entries.
-      beginning: Partial listing of FAT file entries with major issues or inaccuracies.
-      progressing: Successfully lists FAT file entries with minor issues or improvements needed.
-      proficient: Accurately lists all FAT file entries with clear and well-organized output.
-    - weight: 18
-      description: "Capstone Task (choose one): Undelete, fsck Chain Verifier, or Defragmenter"
-      preemerging: No capstone task is attempted, or the chosen task does not run.
-      beginning: A capstone task is attempted but does not correctly follow the FAT cluster chain (e.g., ignores end-of-chain markers or the 12-bit packing).
-      progressing: The chosen capstone task follows the cluster chain and produces correct results on the sample image, with minor gaps in edge cases (fragmented files, empty files, or the final partial cluster).
-      proficient: The chosen capstone task correctly follows the cluster chain, handles end-of-chain and edge cases, and its output is verified against hexdump with the chain arithmetic explained in the README.
-    - weight: 13.5
-      description: Makefile (make, make run, make test, make clean)
-      preemerging: Absence of a Makefile, or the Makefile does not compile the program.
-      beginning: A Makefile is provided but is missing required targets (run, test, or clean) or fails to build.
-      progressing: A Makefile that builds and provides most required targets, but one target is missing or does not behave as described.
-      proficient: A complete Makefile providing make, make run, make test, and make clean, each behaving as documented, automating compilation, testing, and cleanup.
-    - weight: 13.5
-      description: README
-      preemerging: Absence of a README or README lacks essential information.
-      beginning: Partial README with significant gaps in explaining how to run the software and its development.
-      progressing: Complete README with clear instructions on running the software and its development process.
-      proficient: An exemplary README that provides comprehensive guidance on software execution, development, and design decisions.
+    - weight: 8
+      description: 'Boot sector structure: BootStrapSector.h read with fread'
+      preemerging: "The boot sector is not read, or values are hard-coded."
+      beginning: "Some boot sector fields are printed, but several are wrong or read byte by byte without the struct."
+      progressing: "The struct is read, but one multi-byte value is combined in the wrong byte order."
+      proficient: "A header defines the boot sector struct, it is read with one fread, and multi-byte fields (bytes per sector, reserved sectors, FAT count, sectors per FAT, root entries) are combined correctly from their bytes."
+    - weight: 7
+      description: 'Root directory offset: reserved sectors plus FATs, then fseek'
+      preemerging: "The root directory is not located."
+      beginning: "An offset is computed, but it is off, so entries are read from the wrong place."
+      progressing: "The offset is right for samplefat.bin, but is hard-coded in part or breaks on another image."
+      proficient: "The root directory offset is computed from the boot sector values (reserved sectors plus number of FATs times sectors per FAT, times bytes per sector) and fseek reaches it correctly."
+    - weight: 8
+      description: 'msdosdir listing: valid entries in 8.3 form'
+      preemerging: "No file listing is produced."
+      beginning: "Some entries are listed, but empty or deleted entries appear, or names are garbled."
+      progressing: "Most entries are listed, but a name or extension is formatted wrongly, or one valid entry is skipped."
+      proficient: "Every in-use root entry is listed with its name and extension, empty and deleted entries are skipped, and the output for samplefat.bin matches the page's example."
+    - weight: 7
+      description: "Converting date, time and size fields"
+      preemerging: "Raw numbers are printed with no conversion."
+      beginning: "Only one of date, time or size is converted correctly."
+      progressing: "Dates and sizes are right in most cases, with one field (for example seconds or the year base) wrong."
+      proficient: "The packed date and time fields are converted to year, month, day, hour, minute and second, and the 4-byte size is converted correctly, for every listed entry."
+    - weight: 9
+      description: 'Following the FAT cluster chain: 12-bit entries to end-of-chain'
+      preemerging: "The FAT is not read, or chains are not followed."
+      beginning: "A chain is followed for a simple case, but it does not stop at the end-of-chain marker or reads the wrong entries."
+      progressing: "The chain is followed correctly for most files, but the odd or even unpacking is wrong for some entries."
+      proficient: "Given a starting cluster, the code reads each 12-bit FAT entry (even and odd cases unpacked correctly) and follows the chain until an end-of-chain value (0xFF8 to 0xFFF)."
+    - weight: 13
+      description: "Capstone task (your choice of undelete, fsck-style verifier or defragmenter)"
+      preemerging: "No capstone option is implemented, or it does not run."
+      beginning: "The option is started and follows chains, but its result is incomplete or wrong on the sample image."
+      progressing: "The option works for the main case, but misses one required report or case (for example lost clusters, or a file that spans many clusters)."
+      proficient: 'The one option you chose works as its section describes, runs on the sample image, and shows its result: undelete recovers a deleted file''s bytes into a new file with a replacement first letter; the verifier reports chain lengths, cross-linked and lost clusters; the defragmenter reports each file''s fragmentation.'
+    - weight: 4
+      description: 'Modular design: helper functions and header files'
+      preemerging: "All logic is in one long main with copied blocks."
+      beginning: "A few helpers exist, but most logic sits in main."
+      progressing: "Some helpers exist, but one function still does several jobs."
+      proficient: "The code is split into helper functions and headers (for example read boot sector, read directory entry, next cluster), each doing one job, and main reads as a short outline."
+    - weight: 6
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test runs against the sample image and prints pass/fail output."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a source file, a header, the Makefile or the README missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with the source files, headers, Makefile and README, without the disk image if it is a course file); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that says how to build and run the listing and your capstone option, what output to expect, and which option you chose, plus comments at the non-trivial points such as offset arithmetic).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that says how to build and run the listing and your capstone option, what output to expect, and which option you chose, plus comments at the non-trivial points such as offset arithmetic).'
+      proficient: 'Complete and clear: a README that says how to build and run the listing and your capstone option, what output to expect, and which option you chose, plus comments at the non-trivial points such as offset arithmetic. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: main.c, BootStrapSector.h and any other headers, the capstone code, Makefile, and README.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the source is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Headers, the listing code and the capstone code are in clearly separate files or sections, in a logical order; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (BootStrapSector.h as given, msdosdir for the listing, and descriptive names for the helper functions and the chosen capstone program), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (BootStrapSector.h as given, msdosdir for the listing, and descriptive names for the helper functions and the chosen capstone program), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
     - weight: 10
       description: "Use of first-draft feedback"
       preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."

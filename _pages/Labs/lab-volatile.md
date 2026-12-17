@@ -13,36 +13,96 @@ info:
     - Apply mutex locks to achieve correct synchronization where volatile alone fails
 
   rubric:
-    - weight: 25
-      description: Reproducing and Documenting the Bug
-      preemerging: The broken program is not run, or no observations of its incorrect behavior are recorded.
-      beginning: The broken program is run, but observations are vague or the incorrect output is not documented across multiple runs.
-      progressing: The broken program is run multiple times with recorded (and varying) incorrect counter values, but the observations lack analysis.
-      proficient: The broken program is run many times with a clear table of varying incorrect results, plus a helgrind report that documents the data race.
-    - weight: 25
-      description: Explaining Visibility, Atomicity, and Reordering
-      preemerging: The three concepts are not addressed or are conflated with one another.
-      beginning: At least one concept is described, but with significant inaccuracy.
-      progressing: All three concepts are described correctly but with limited connection to the observed program behavior.
-      proficient: All three concepts are explained accurately, distinguished from one another, and tied directly to the program's observed failures.
-    - weight: 25
-      description: Correct Synchronized Solution
-      preemerging: No working solution is provided, or it still produces incorrect results.
-      beginning: A solution is attempted with a mutex but it deadlocks, leaks, or still races.
-      progressing: A mutex-based solution produces the correct count but has minor issues (e.g., missing destroy, over-locking).
-      proficient: A mutex-based solution reliably produces the correct count with no leaks and a clean helgrind report, and correctly explains why volatile alone was insufficient.
-    - weight: 15
-      description: Writeup and README
-      preemerging: An incomplete submission is provided.
-      beginning: The program is submitted but is missing the required writeup or answers.
-      progressing: A README is provided describing the solution and answering nearly all questions.
-      proficient: A README is provided that describes the solution and answers all questions posed in the instructions.
     - weight: 10
-      description: Makefile
-      preemerging: No Makefile is provided, or it fails to build the programs.
-      beginning: A Makefile is provided but is missing required targets.
-      progressing: A Makefile builds the programs and runs at least one of the required targets.
-      proficient: A Makefile provides make, make run, make test, and make clean, each behaving as described.
+      description: 'Pass 1: broken program built and run 10 times with a results table'
+      preemerging: "The broken program is not run."
+      beginning: "A few counts are mentioned, without a table."
+      progressing: "The table is present, but with fewer than 10 runs or no expected column."
+      proficient: "The broken counter program is built with -pthread and run 10 times, and a table lists each run's final count next to the expected 2000000."
+    - weight: 8
+      description: 'Pass 1: helgrind report showing the race on counter'
+      preemerging: "No helgrind report is given."
+      beginning: "The report is mentioned, but not included."
+      progressing: "The report is included, but it is not tied to the line or the cause."
+      proficient: "The helgrind output with the command you ran is in the writeup and your sentence names the line that races."
+    - weight: 8
+      description: 'Pass 2: volatile version run 10 times with results'
+      preemerging: "Pass 2 is not done."
+      beginning: "The volatile change is made, but results are not recorded."
+      progressing: "The runs are given, but with fewer than 10 or no comparison to Pass 1."
+      proficient: "The counter is made volatile, the program is run 10 more times, and a table shows the count is still wrong and still varies."
+    - weight: 14
+      description: "Explaining visibility, atomicity and reordering"
+      preemerging: "No explanation is given."
+      beginning: "volatile is said to fail, but the reasons are vague or mix up the three problems."
+      progressing: "Two of the three problems are explained correctly, and the cause is identified."
+      proficient: "The writeup states why volatile did not fix the count, explains the three problems separately (visibility, atomicity, reordering), and names the lost-update failure as an atomicity problem."
+    - weight: 14
+      description: 'Pass 3: mutex solution prints 2000000 every run'
+      preemerging: "No mutex solution is submitted."
+      beginning: "A mutex is used, but runs still give wrong counts sometimes."
+      progressing: "The result is right, but the mutex is not destroyed or created with init."
+      proficient: "A pthread_mutex_t created with pthread_mutex_init and destroyed with pthread_mutex_destroy protects the increment, and ten runs all print 2000000."
+    - weight: 6
+      description: 'Pass 3: helgrind clean on the mutex version'
+      preemerging: "No report is included."
+      beginning: "The report is mentioned only."
+      progressing: "The report is included but still shows a warning that you do not explain."
+      proficient: "The helgrind report for the mutex version shows no race and is included with its command."
+    - weight: 8
+      description: "Reflection questions answered in the README"
+      preemerging: "The questions are not answered."
+      beginning: "Two are answered, or the answers are one sentence each."
+      progressing: "All three are answered, with one lacking a reason or timing."
+      proficient: 'All three questions are answered: why the mutex works (atomicity versus visibility), where the slowdown comes from with timings from time, and whether volatile is still needed.'
+    - weight: 4
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test builds and runs the broken, volatile and mutex versions and prints their counts."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or a program version, the Makefile, the helgrind reports or the README missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with the three .c versions, the Makefile, and the README with your tables, helgrind reports and answers); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README with the tables, helgrind commands and reports, and answers to the reflection questions, plus comments on each version saying what changed).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README with the tables, helgrind commands and reports, and answers to the reflection questions, plus comments on each version saying what changed).'
+      proficient: 'Complete and clear: a README with the tables, helgrind commands and reports, and answers to the reflection questions, plus comments on each version saying what changed. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the broken, volatile and mutex programs, Makefile, README and helgrind reports.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the three versions is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Each pass has its own clearly named source file, and the README follows the order of the passes; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (counter programs named for their version (for example counter_broken, counter_volatile, counter_mutex) and descriptive variables), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (counter programs named for their version (for example counter_broken, counter_volatile, counter_mutex) and descriptive variables), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
 
   readings:
     - rlink: https://computing.llnl.gov/tutorials/pthreads/

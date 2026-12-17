@@ -15,35 +15,123 @@ info:
     rubric:
       - description: "Plan"
         one: "No plan yet."
-        two: "A plan with gaps: some steps, but not how you will test them."
-        three: "A clear plan: the steps, the data you need, and how you will check it works."
-      - description: "Working start"
-        one: "Little or no code runs yet."
-        two: "Part of the program runs, or it runs only on the simplest case."
-        three: "The core of the program runs on a simple case, and you can show it."
+        two: 'A plan with gaps: some steps, but not how you will test them.'
+        three: 'A clear plan: the steps, the data you need, and how you will check it works.'
+      - description: "Script starts and loops"
+        one: "No script file, or it does not run."
+        two: "A Bash script with a shebang runs, but it does not loop or does not read CPU usage."
+        three: "The script runs in a while loop and prints a CPU usage value read with top."
+      - description: "Comparison started"
+        one: "No comparison yet."
+        two: "A comparison is written but gives wrong results on decimal values."
+        three: "The threshold comparison with bc is written and prints one of the two messages."
       - description: "Questions for feedback"
         one: "No questions or notes."
         two: "A question or a blocker is described, but not what you tried."
         three: "Specific questions about what is hard, with what you already tried."
+      - description: "Submitted on time"
+        one: "Submitted after the first-draft due date, or not at all."
+        two: "Submitted within one day after the first-draft due date."
+        three: "Submitted on or before the first-draft due date and time."
+      - description: "Documentation and naming"
+        one: "No comments or notes explaining the draft, and names ignore the assignment (for example a.out, test1, x1)."
+        two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on what is working and what is not, and cpu_monitor.sh and the variable names from the page.'
+        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment and are descriptive. Expected: comments on what is working and what is not, and cpu_monitor.sh and the variable names from the page.'
+      - description: "Files and organization"
+        one: "Files are missing or dumped together with build output or old copies."
+        two: 'The main files are present, with a few stray or misplaced items. Expected: cpu_monitor.sh and any notes.'
+        three: 'Only the files needed for the draft are included, in a clear layout. Expected: cpu_monitor.sh and any notes.'
   rubric:
-    - weight: 54
-      description: Algorithm Implementation
-      preemerging: The algorithm fails on the test inputs due to major issues, or the program fails to compile and/or run
-      beginning: The algorithm fails on the test inputs due to one or more minor issues
-      progressing: The algorithm is implemented to solve the problem correctly according to given test inputs, but would fail if executed in a general case due to a minor issue or omission in the algorithm design or implementation
-      proficient: A reasonable algorithm is implemented to solve the problem which correctly solves the problem according to the given test inputs, and would be reasonably expected to solve the problem in the general case
-    - weight: 27
-      description: Code Quality and Documentation
-      preemerging: Code commenting and structure are absent, or code structure departs significantly from best practice, and/or the code departs significantly from the style guide
-      beginning: Code commenting and structure is limited in ways that reduce the readability of the program, and/or there are minor departures from the style guide
-      progressing: Code documentation is present that re-states the explicit code definitions, and/or code is written that mostly adheres to the style guide
-      proficient: Code is documented at non-trivial points in a manner that enhances the readability of the program, and code is written according to the style guide
-    - weight: 9
-      description: Writeup and Submission
-      preemerging: An incomplete submission is provided
-      beginning: The program is submitted, but not according to the directions in one or more ways (for example, because it is lacking a readme writeup or missing answers to written questions)
-      progressing: The program is submitted according to the directions with a minor omission or correction needed, including a readme writeup describing the solution and answering nearly all questions posed in the instructions
-      proficient: The program is submitted according to the directions, including a readme writeup describing the solution and answering all questions posed in the instructions
+    - weight: 5
+      description: 'Script file: cpu_monitor.sh with the #!/bin/bash line, made executable'
+      preemerging: "No script file is submitted, or it is not a Bash script."
+      beginning: "The script exists but only runs after edits, or is not executable and has no shebang."
+      progressing: "The script runs, but the shebang is missing or wrong, or you must call bash by hand."
+      proficient: 'The file is named cpu_monitor.sh, starts with #!/bin/bash, is executable (chmod a+x), and runs as ./cpu_monitor.sh.'
+    - weight: 4
+      description: 'Variables: previous_cpu_usage and threshold declared'
+      preemerging: "Neither variable is declared; values are hard-coded throughout."
+      beginning: "Only one of the two variables is declared, and the other value is typed inline."
+      progressing: "Both variables exist, but the threshold is typed in more than one place."
+      proficient: "previous_cpu_usage starts at 0 and threshold is a named variable (10 by default) that you can change in one place."
+    - weight: 7
+      description: 'Monitoring loop: while true with a sleep'
+      preemerging: "There is no loop."
+      beginning: "The script checks once, or loops without any sleep so it uses the CPU heavily."
+      progressing: "The loop runs, but the sleep is missing or the loop ends after one pass in some cases."
+      proficient: "A while true loop runs the check, then sleeps 10 seconds, and keeps running until stopped."
+    - weight: 14
+      description: 'Fetching CPU usage: top with grep and awk (your platform''s version)'
+      preemerging: "CPU usage is hard-coded, random, or not read from the system."
+      beginning: "top is called, but the value is not parsed into a single number, so the later comparison fails or is wrong."
+      progressing: "The value comes from top and awk, but averages only some cores, or leaves a stray % sign or text that breaks the comparison."
+      proficient: "current_cpu_usage is read with top, grep and awk (or the Mac version with sed) and averages user plus system over all cores; the printed value matches top on your machine."
+    - weight: 14
+      description: 'Comparing and alerting: bc comparison and warning message'
+      preemerging: "There is no comparison, or the script always prints the same message."
+      beginning: "A comparison exists, but it uses string or integer tests that fail on decimal values, or only one branch prints."
+      progressing: "The comparison works for most values, but a message is missing the value or the threshold, or the wrong branch prints in a boundary case."
+      proficient: "The if statement uses bc to test whether current exceeds previous plus threshold; the warning prints the current value and the threshold, and the else branch prints that usage is below the threshold."
+    - weight: 5
+      description: "Updating the previous value each pass"
+      preemerging: "The previous value is never updated."
+      beginning: "The previous value is updated only the first time."
+      progressing: "The previous value is updated, but in the wrong place, so one pass compares against stale data."
+      proficient: "previous_cpu_usage is set to current_cpu_usage at the end of every pass, and a run with a CPU spike triggers the warning once."
+    - weight: 8
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets exist and do what the Makefile Requirements table says (make makes the script executable, run starts it, test runs a scenario with visible output, clean removes logs)."
+    - weight: 5
+      description: "make test scenario with observable output"
+      preemerging: "make test is missing or does not run the script."
+      beginning: "make test runs the script but prints nothing you can check, or never ends."
+      progressing: "make test runs and prints output, but it exercises only one message."
+      proficient: "make test runs the script against a scenario that triggers both the warning and the below-threshold message (for example by running a CPU-heavy command) and prints what it saw."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or the script, the Makefile or the writeup missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip of cpu_monitor.sh, the Makefile and the README or writeup, as the page says); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README or comments, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: comments at the non-trivial points of the script and a short README that says how to run it and what output to expect).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: comments at the non-trivial points of the script and a short README that says how to run it and what output to expect).'
+      proficient: 'Complete and clear: comments at the non-trivial points of the script and a short README that says how to run it and what output to expect. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: cpu_monitor.sh, Makefile, and the README or writeup.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the script is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "The script reads top to bottom (variables, loop, fetch, compare, update), with blank lines and indentation separating the steps and the zip holds the files at one level; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the script is named cpu_monitor.sh and the variables are previous_cpu_usage, current_cpu_usage and threshold), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the script is named cpu_monitor.sh and the variables are previous_cpu_usage, current_cpu_usage and threshold), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
     - weight: 10
       description: "Use of first-draft feedback"
       preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."

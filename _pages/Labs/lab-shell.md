@@ -14,42 +14,102 @@ info:
     - Develop a deeper understanding of system calls like fork(), exec(), and waitpid().
 
   rubric:
-    - weight: 40
-      description: Functionality - Ability to execute commands, handle redirection, and manage processes correctly.
-      preemerging: Shell does not compile or run. 
-      beginning: Shell compiles but has significant issues in executing most commands.
-      progressing: Shell executes some commands but struggles with either redirection or process management. 
-      proficient: Shell executes commands correctly, handles both input and output redirection well, and manages processes effectively. 
-    - weight: 20
-      description: Signal Handling - Correct implementation and handling of SIGINT and SIGCHLD.
-      preemerging: No signal handling implemented. 
-      beginning: Partial or incorrect implementation of one signal. 
-      progressing: Handles both signals, but with issues in forwarding or reaping processes. 
-      proficient: Correctly implements handling of both SIGINT and SIGCHLD, including forwarding and process reaping. 
+    - weight: 12
+      description: 'Part 1: UNIX commands (find, chmod, sed, pipes, ps)'
+      preemerging: "Few or none of the commands are given."
+      beginning: "About half of the commands are present and right."
+      progressing: "Most commands are present and right, with two or three wrong or missing."
+      proficient: 'Every requested command is written and shown working: find files, find directories, chmod 600 on files and 755 on directories, sed foo to bar, ls piped to sort, du piped to a numeric sort, ls piped to wc, and ps with grep and cut for your pids.'
+    - weight: 3
+      description: 'Part 2: vimtutor completed'
+      preemerging: "vimtutor is not mentioned."
+      beginning: "vimtutor is mentioned as started or planned."
+      progressing: "The README says you did vimtutor, without any detail."
+      proficient: "Your README says you completed vimtutor and names one thing you learned."
+    - weight: 6
+      description: "Shell prompt and main loop"
+      preemerging: "There is no loop."
+      beginning: "The prompt prints, but the shell runs only one command."
+      progressing: "The loop works, but an empty line or end of input breaks it."
+      proficient: "The shell prints a prompt, reads a line, runs it, and loops until end of input or exit, handling an empty line without error."
+    - weight: 12
+      description: 'Command execution: fork, execvp, wait with arguments'
+      preemerging: "Commands do not run."
+      beginning: "Commands without arguments run."
+      progressing: "Commands with arguments run, but a failed exec leaves a second shell running."
+      proficient: "A child is forked, execvp runs the command with its arguments (for example ls -l /home), the parent waits for it, and a failed exec prints an error and exits the child."
     - weight: 10
-      description: Makefile - Inclusion and functionality of a Makefile for compiling the shell.
-      preemerging: No Makefile provided. 
-      beginning: Makefile provided but with errors or missing targets. 
-      progressing: Makefile works but lacks proper organization or documentation. 
-      proficient: Makefile is well-organized, documented, and compiles the shell correctly. 
+      description: 'Input and output redirection: < and >'
+      preemerging: "Redirection is not implemented."
+      beginning: "Redirection is parsed, but the files are not connected to the command."
+      progressing: "Output redirection works, but input redirection fails or the reverse."
+      proficient: 'cat < input.txt > output.txt works: the shell opens the files, duplicates them onto standard input and output in the child, and the right content is read and written.'
+    - weight: 8
+      description: 'SIGINT handling: forward Ctrl+C to the foreground process'
+      preemerging: "Ctrl+C ends the shell."
+      beginning: "Ctrl+C is caught, but the foreground process is not signaled."
+      progressing: "Ctrl+C is caught and forwarded, but the shell misbehaves when no child is running."
+      proficient: "Ctrl+C does not end the shell; it is sent to the running foreground process with kill, and does nothing when no process is running."
     - weight: 10
-      description: Exploring the Unix Shell - Completion and understanding of tasks in the "Exploring the Unix Shell" section.
-      preemerging: Tasks not attempted or largely incorrect. 
-      beginning: Tasks attempted but with significant errors or misunderstandings. 
-      progressing: Tasks mostly completed with minor errors or misunderstandings.
-      proficient: Tasks completed correctly with a clear understanding demonstrated. 
-    - weight: 10
-      description: Code Quality - Organization, readability, and commenting of the code.
-      preemerging: Code is disorganized, poorly commented, and difficult to read. 
-      beginning: Code has some organization and comments but lacks clarity. 
-      progressing: Code is mostly well-organized and commented, with some areas lacking clarity. 
-      proficient: Code is well-organized, clearly written, and thoroughly commented. 
-    - weight: 10
-      description: Documentation - Quality of the report explaining the implementation, signal handling, and process management.
-      preemerging: No report or largely off-topic. 
-      beginning: Report provided but lacks detail or contains significant inaccuracies. 
-      progressing: Report covers key aspects but lacks depth or clarity in some areas. 
-      proficient: Comprehensive, clear, and accurate report of the implementation. 
+      description: "SIGCHLD handling and reaping with waitpid"
+      preemerging: "SIGCHLD is not handled."
+      beginning: "waitpid is called once, so zombies remain after several commands."
+      progressing: "Children are reaped, but the signal forwarding step is missing."
+      proficient: "A SIGCHLD handler forwards the signal as the page asks and loops on waitpid so no zombie children remain."
+    - weight: 6
+      description: 'Makefile: make, make run, make test, make clean'
+      preemerging: "No Makefile is submitted."
+      beginning: "One or two targets work; the others are missing or fail."
+      progressing: "Three of the four targets work as described."
+      proficient: "All four targets work as the Makefile Requirements table says, and make test runs your shell with input redirected from a file of sample commands and prints the output."
+    - weight: 5
+      description: "Test script of sample commands"
+      preemerging: "No sample commands file is included."
+      beginning: "A sample file exists with one or two cases."
+      progressing: "A sample file covers three of those four."
+      proficient: "A sample commands file covers a plain command, one with arguments, redirection, and Ctrl+C or a child exit, and make test uses it."
+    - weight: 5
+      description: "Submitted on time"
+      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
+      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
+      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
+      proficient: "Submitted on or before the due date and time, with no late penalty."
+    - weight: 4
+      description: "Submission logistics"
+      preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
+      beginning: 'Several directions are not followed: for example the wrong file type, work split across repeated or separate submissions, or the shell source, the Makefile, the Part 1 commands or the report missing from the submission.'
+      progressing: "One submission in the right place, with one small slip, such as a file that needs renaming or a link that does not open."
+      proficient: "One Canvas submission in the format the assignment asks for (a zip with the .c file(s), the Makefile, the sample commands file, the Part 1 command list and the README or report); every file and link opens on the first try."
+    - weight: 6
+      description: "Documentation"
+      preemerging: "No README or report, and the code has almost no comments."
+      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code).'
+      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code).'
+      proficient: 'Complete and clear: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code. It says what each part does and why, how to build and run, and what output to expect.'
+    - weight: 4
+      description: "All required files included"
+      preemerging: "Half or more of the required items are missing or will not open."
+      beginning: "One or two required items are missing or will not open."
+      progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
+      proficient: 'Every required item is present, complete and opens: the shell source, Makefile, sample commands file, Part 1 commands and the report.'
+    - weight: 3
+      description: "Nothing extraneous"
+      preemerging: 'The real files are buried in clutter: build output, compiled binaries, virtual environments, large data or old copies.'
+      beginning: "Several unneeded items are included, such as object files, core dumps, editor or OS files (.DS_Store, *.swp) or duplicate copies."
+      progressing: "One or two stray items are included, for example one compiled binary or a backup file."
+      proficient: 'Only the required files are included: no build output, compiled files, core dumps, editor or OS files, duplicate or old copies, large data files, or secrets.'
+    - weight: 3
+      description: "Organization"
+      preemerging: "Files are dumped without structure, or one file mixes unrelated work so a reader cannot find anything."
+      beginning: 'A structure exists but is inconsistent: the shell code is hard to follow, or indentation and formatting change from file to file.'
+      progressing: "The layout is clear, with one inconsistency in order, indentation or file placement."
+      proficient: "Prompt loop, parsing, execution, redirection and signal handlers are separate functions in a logical order; order, indentation and formatting are consistent, and a reader finds each part without asking."
+    - weight: 3
+      description: "Naming"
+      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
+      beginning: "Many names are unclear or ignore what the assignment asks for (the prompt, function and variable names are descriptive, such as foreground_pid for the running child), and some are cryptic single letters."
+      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
+      proficient: "Names follow the assignment exactly (the prompt, function and variable names are descriptive, such as foreground_pid for the running child), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
 
   readings:
     - rlink: "../files/lectures/shellipc.pptx"
