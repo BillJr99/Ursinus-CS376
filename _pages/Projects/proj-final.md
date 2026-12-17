@@ -72,10 +72,10 @@ info:
       proficient: "One Canvas submission in the format the assignment asks for (one Canvas submission per group with the slides, the demo files or recording link, and a list of all group members); every file and link opens on the first try."
     - weight: 6
       description: "Documentation"
-      preemerging: "No slides with sources or a demo README, and the code has almost no comments."
-      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: slides that cite the chapter and any sources, and a short README on how to run the demo).'
-      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: slides that cite the chapter and any sources, and a short README on how to run the demo).'
-      proficient: 'Complete and clear: slides that cite the chapter and any sources, and a short README on how to run the demo. It says what each part does and why, how to build and run, and what output to expect.'
+      preemerging: "No sources on the slides and no demo README, so nobody can reproduce the demo."
+      beginning: "The slides give few sources, or the README leaves out how to run the demo."
+      progressing: "The slides cite the chapter and the README explains the demo, with one gap or unclear passage."
+      proficient: "Complete and clear: slides that cite the chapter and any sources, and a short README on how to run the demo. It explains what each part does and why."
     - weight: 4
       description: "All required files included"
       preemerging: "Half or more of the required items are missing or will not open."

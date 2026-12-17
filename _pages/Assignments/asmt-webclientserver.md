@@ -56,7 +56,7 @@ info:
       progressing: "404 is sent for missing files, but malformed or non-GET requests are not handled."
       proficient: "A missing file gets HTTP/1.1 404 Not Found, and a non-GET or malformed request gets an appropriate error code (such as 400 or 405) with a short body."
     - weight: 6
-      description: 'Robust error handling: network errors, bad input, cleanup'
+      description: 'Error handling: network errors, bad input, cleanup'
       preemerging: "Return values are not checked."
       beginning: "Some return values are checked, and a bad request crashes the server."
       progressing: "Most failures are handled, with one crash or leak left."
@@ -81,10 +81,10 @@ info:
       proficient: "One Canvas submission in the format the assignment asks for (a zip with the client and server source, the Makefile and the README, and the web files your tests use); every file and link opens on the first try."
     - weight: 6
       description: "Documentation"
-      preemerging: "No README, and the code has almost no comments."
-      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that says how to build and run the client and the server, with example commands and what each response looks like, plus comments at the non-trivial points).'
-      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that says how to build and run the client and the server, with example commands and what each response looks like, plus comments at the non-trivial points).'
-      proficient: 'Complete and clear: a README that says how to build and run the client and the server, with example commands and what each response looks like, plus comments at the non-trivial points. It says what each part does and why, how to build and run, and what output to expect.'
+      preemerging: "No README, and almost no comments in the code."
+      beginning: "The documentation is thin: it restates the code or leaves out how to build and run it."
+      progressing: "The documentation covers the main parts and how to build and run, with one gap or unclear passage."
+      proficient: "Complete and clear: a README that says how to build and run the client and the server, with example commands and what each response looks like, plus comments at the non-trivial points. It explains what each part does and why."
     - weight: 4
       description: "All required files included"
       preemerging: "Half or more of the required items are missing or will not open."

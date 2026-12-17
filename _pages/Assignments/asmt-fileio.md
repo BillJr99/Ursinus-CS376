@@ -103,10 +103,10 @@ info:
       proficient: "One Canvas submission in the format the assignment asks for (a zip with your .c file(s), csapp.c and csapp.h if used, the Makefile, the README and a sample input file); every file and link opens on the first try."
     - weight: 6
       description: "Documentation"
-      preemerging: "No README, and the code has almost no comments."
-      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code).'
-      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code).'
-      proficient: 'Complete and clear: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code. It says what each part does and why, how to build and run, and what output to expect.'
+      preemerging: "No README, and almost no comments in the code."
+      beginning: "The documentation is thin: it restates the code or leaves out how to build and run it."
+      progressing: "The documentation covers the main parts and how to build and run, with one gap or unclear passage."
+      proficient: "Complete and clear: a README that says how to build, run and test the program and what each argument does, plus comments at the non-trivial points of the code. It explains what each part does and why."
     - weight: 4
       description: "All required files included"
       preemerging: "Half or more of the required items are missing or will not open."

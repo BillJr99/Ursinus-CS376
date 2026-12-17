@@ -57,10 +57,10 @@ info:
       proficient: "One Canvas submission in the format the assignment asks for (one Canvas submission with your survey answers, your answers to the syllabus questions and the headshot attached, plus the quiz taken in Canvas); every file and link opens on the first try."
     - weight: 4
       description: "Documentation"
-      preemerging: "No numbering or labels on your answers, and the code has almost no comments."
-      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: answers numbered to match the questions so the grader can match each one (there is no README)).'
-      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: answers numbered to match the questions so the grader can match each one (there is no README)).'
-      proficient: 'Complete and clear: answers numbered to match the questions so the grader can match each one (there is no README). It says what each part does and why, how to build and run, and what output to expect.'
+      preemerging: "No numbering or labels on your answers, so the grader cannot match them to the questions."
+      beginning: "Some answers are numbered or labeled, but others are not."
+      progressing: "Answers are numbered to match the questions, with one that is hard to match."
+      proficient: "Complete and clear: answers numbered to match the questions so the grader can match each one. There is no README to write."
     - weight: 4
       description: "Nothing extraneous"
       preemerging: "Half or more of the required items are missing or will not open."

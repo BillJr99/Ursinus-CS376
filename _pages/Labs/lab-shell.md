@@ -82,10 +82,10 @@ info:
       proficient: "One Canvas submission in the format the assignment asks for (a zip with the .c file(s), the Makefile, the sample commands file, the Part 1 command list and the README or report); every file and link opens on the first try."
     - weight: 6
       description: "Documentation"
-      preemerging: "No README or report, and the code has almost no comments."
-      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code).'
-      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code).'
-      proficient: 'Complete and clear: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code. It says what each part does and why, how to build and run, and what output to expect.'
+      preemerging: "No README or report, and almost no comments in the code."
+      beginning: "The documentation is thin: it restates the code or leaves out how to build and run it."
+      progressing: "The documentation covers the main parts and how to build and run, with one gap or unclear passage."
+      proficient: "Complete and clear: a README or report that lists the Part 1 commands, explains how the shell handles processes, redirection and the two signals, and says how to build and run, plus comments in the code. It explains what each part does and why."
     - weight: 4
       description: "All required files included"
       preemerging: "Half or more of the required items are missing or will not open."

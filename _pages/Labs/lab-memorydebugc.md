@@ -83,10 +83,10 @@ info:
       proficient: "One Canvas submission in the format the assignment asks for (a zip with all .c and .h files, the Makefile, the README or writeup and the valgrind reports); every file and link opens on the first try."
     - weight: 6
       description: "Documentation"
-      preemerging: "No README or writeup, and the code has almost no comments."
-      beginning: 'The documentation is present but thin: it restates the code or leaves out how to build and run it (expected: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code).'
-      progressing: 'Documentation covers the main parts and how to build and run, with one gap or unclear passage (expected: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code).'
-      proficient: 'Complete and clear: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code. It says what each part does and why, how to build and run, and what output to expect.'
+      preemerging: "No README or writeup, and almost no comments in the code."
+      beginning: "The documentation is thin: it restates the code or leaves out how to build and run it."
+      progressing: "The documentation covers the main parts and how to build and run, with one gap or unclear passage."
+      proficient: "Complete and clear: a README or writeup that covers each part, includes the valgrind reports and commands you ran, answers the timing question, and explains the bug fixes, plus comments at the pointer-heavy code. It explains what each part does and why."
     - weight: 4
       description: "All required files included"
       preemerging: "Half or more of the required items are missing or will not open."
