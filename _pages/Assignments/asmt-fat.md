@@ -13,38 +13,58 @@ info:
     - Employ principles of code modularity and best practices in program development, encompassing the creation of structured helper functions, adherence to coding standards, and the efficient handling of data.
     - Apply problem-solving skills and critical thinking to address challenges associated with little-endian representation, parsing 12-bit entries, and potential exploration of advanced tasks such as subdirectory support, while critically evaluating program design and performance.
 
+  first_draft:
+    description: "A short first draft, scored 1 to 3 in each category. Submit it by its due date and use the feedback in your final draft."
+    rubric:
+      - description: "Plan"
+        one: "No plan yet."
+        two: "A plan with gaps: some steps, but not how you will test them."
+        three: "A clear plan: the steps, the data you need, and how you will check it works."
+      - description: "Working start"
+        one: "Little or no code runs yet."
+        two: "Part of the program runs, or it runs only on the simplest case."
+        three: "The core of the program runs on a simple case, and you can show it."
+      - description: "Questions for feedback"
+        one: "No questions or notes."
+        two: "A question or a blocker is described, but not what you tried."
+        three: "Specific questions about what is hard, with what you already tried."
   rubric:
-    - weight: 30
+    - weight: 27
       description: Program Correctness
       preemerging: Code does not compile or execute, or produces critical errors.
       beginning: Code compiles and executes but contains significant logic errors, leading to incorrect results.
       progressing: Code compiles, executes, and produces correct results in most cases but may have minor issues.
       proficient: Code is correct, produces accurate results, and handles edge cases effectively.
-    - weight: 20
+    - weight: 18
       description: Listing the FAT File Entries
       preemerging: No evidence of listing FAT file entries.
       beginning: Partial listing of FAT file entries with major issues or inaccuracies.
       progressing: Successfully lists FAT file entries with minor issues or improvements needed.
       proficient: Accurately lists all FAT file entries with clear and well-organized output.
-    - weight: 20
+    - weight: 18
       description: "Capstone Task (choose one): Undelete, fsck Chain Verifier, or Defragmenter"
       preemerging: No capstone task is attempted, or the chosen task does not run.
       beginning: A capstone task is attempted but does not correctly follow the FAT cluster chain (e.g., ignores end-of-chain markers or the 12-bit packing).
       progressing: The chosen capstone task follows the cluster chain and produces correct results on the sample image, with minor gaps in edge cases (fragmented files, empty files, or the final partial cluster).
       proficient: The chosen capstone task correctly follows the cluster chain, handles end-of-chain and edge cases, and its output is verified against hexdump with the chain arithmetic explained in the README.
-    - weight: 15
+    - weight: 13.5
       description: Makefile (make, make run, make test, make clean)
       preemerging: Absence of a Makefile, or the Makefile does not compile the program.
       beginning: A Makefile is provided but is missing required targets (run, test, or clean) or fails to build.
       progressing: A Makefile that builds and provides most required targets, but one target is missing or does not behave as described.
       proficient: A complete Makefile providing make, make run, make test, and make clean, each behaving as documented, automating compilation, testing, and cleanup.
-    - weight: 15
+    - weight: 13.5
       description: README
       preemerging: Absence of a README or README lacks essential information.
       beginning: Partial README with significant gaps in explaining how to run the software and its development.
       progressing: Complete README with clear instructions on running the software and its development process.
       proficient: An exemplary README that provides comprehensive guidance on software execution, development, and design decisions.
-
+    - weight: 10
+      description: "Use of first-draft feedback"
+      preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."
+      beginning: "The feedback is mentioned, but the revision changes little."
+      progressing: "The revision changes things in response to the feedback, and a short note says what changed and why."
+      proficient: "The revision responds to the feedback throughout, and a short reflection says what changed, what did not, and why."
   readings:
     - rlink: https://web.archive.org/web/20070524053621/https://alumnus.caltech.edu/~pje/dosfiles.html
       rtitle: "A description of the DOS File System"

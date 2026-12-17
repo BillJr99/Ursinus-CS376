@@ -210,6 +210,11 @@ schedule:
         dlink: "Labs/MemoryDebugC"
         points: 100
         rubricpath: "_pages/Labs/lab-memorydebugc.md"
+      - dtitle: "Homework Assignment: Shell Scripting First Draft Due"
+        dlink: "Assignments/ShellScripting"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-shellscripting.md"
+        rubricsection: first_draft
   - week: "2"
     date: "0"
     title: "Introduction to C Programming, gdb, and Valgrind"
@@ -237,6 +242,11 @@ schedule:
         dlink: "Assignments/FileIO"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fileio.md"
+      - dtitle: "Homework Assignment: File I/O First Draft Due"
+        dlink: "Assignments/FileIO"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-fileio.md"
+        rubricsection: first_draft
   - week: "3"
     date: "1"
     title: "File I/O"
@@ -307,6 +317,11 @@ schedule:
       - dtitle: "Final Exam: Final Exam Handed Out"
         dlink: "Projects/FinalExam"
         points: 100        
+      - dtitle: "Homework Assignment: Threaded Programming First Draft Due"
+        dlink: "Assignments/Threads"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-threads.md"
+        rubricsection: first_draft
     readings:
       - rtitle: "Cooperating Sequential Processes by Dijkstra, Part 1"
         rlink: "http://www.cs.utexas.edu/users/EWD/transcriptions/EWD01xx/EWD123.html"
@@ -415,6 +430,11 @@ schedule:
         dlink: "Assignments/FAT"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fat.md"
+      - dtitle: "Homework Assignment: FAT File System First Draft Due"
+        dlink: "Assignments/FAT"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-fat.md"
+        rubricsection: first_draft
     readings:
       - rtitle: "FAT Booting"
         rlink: "http://www.win.tue.nl/%7Eaeb/linux/fs/fat/fat-1.html"

@@ -13,44 +13,64 @@ info:
     - Evaluate the performance impact of different synchronization techniques
     - Implement correct concurrent programs that coordinate using semaphores and condition variables
         
+  first_draft:
+    description: "A short first draft, scored 1 to 3 in each category. Submit it by its due date and use the feedback in your final draft."
+    rubric:
+      - description: "Plan"
+        one: "No plan yet."
+        two: "A plan with gaps: some steps, but not how you will test them."
+        three: "A clear plan: the steps, the data you need, and how you will check it works."
+      - description: "Working start"
+        one: "Little or no code runs yet."
+        two: "Part of the program runs, or it runs only on the simplest case."
+        three: "The core of the program runs on a simple case, and you can show it."
+      - description: "Questions for feedback"
+        one: "No questions or notes."
+        two: "A question or a blocker is described, but not what you tried."
+        three: "Specific questions about what is hard, with what you already tried."
   rubric:
-    - weight: 20
+    - weight: 18
       description: Program Correctness
       preemerging: The program does not compile or runs with significant errors.
       beginning: The program compiles but does not function as expected, showing incorrect behavior or outputs.
       progressing: The program runs with minor issues; some elements of thread coordination or synchronization are not implemented correctly.
       proficient: The program runs correctly, handling thread synchronization effectively and producing accurate outputs as per the assignment requirements.
-    - weight: 20
+    - weight: 18
       description: Proper Thread Coordination
       preemerging: Thread coordination is absent or implemented incorrectly, leading to severe race conditions or deadlocks.
       beginning: Basic thread coordination is implemented, but it's prone to occasional race conditions or inefficiencies.
       progressing: Thread coordination is mostly correct, with minor issues in handling synchronization or resource sharing.
       proficient: Excellent implementation of thread coordination, demonstrating a strong understanding of synchronization mechanisms, preventing race conditions and deadlocks.
-    - weight: 20
+    - weight: 18
       description: Answering Assignment Questions
       preemerging: Responses to the assignment questions are missing or largely incorrect.
       beginning: Partially correct responses to the assignment questions, but lacking in detail or accuracy.
       progressing: Responses address most of the assignment questions accurately, with some gaps in thoroughness or detail.
       proficient: Comprehensive and accurate responses to all assignment questions, demonstrating deep understanding and analysis.
-    - weight: 10
+    - weight: 9
       description: Inclusion of Valgrind Report
       preemerging: No Valgrind report is included in the submission.
       beginning: A Valgrind report is included but is incomplete or shows significant memory leaks or errors.
       progressing: The Valgrind report is complete, showing minor memory issues or warnings.
       proficient: A comprehensive Valgrind report is included, demonstrating effective memory management with no leaks or errors.
-    - weight: 15
+    - weight: 13.5
       description: Writing a README
       preemerging: README is absent or lacks basic instructions on how to run the program.
       beginning: README includes some instructions, but they are unclear or incomplete.
       progressing: README is well-written with clear instructions on running the program, but lacks some details or explanations.
       proficient: A comprehensive README is provided, with detailed, clear instructions on how to run the program and explanations of its functionality.
-    - weight: 15
+    - weight: 13.5
       description: Providing a Makefile
       preemerging: No Makefile is provided, or it fails to compile the program.
       beginning: Makefile is provided but has errors or lacks functionality for easy compilation.
       progressing: Makefile compiles the program correctly but lacks advanced features or is not fully optimized.
       proficient: An excellent Makefile is provided, facilitating easy compilation and offering features such as clean, build, and test options.
-
+    - weight: 10
+      description: "Use of first-draft feedback"
+      preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."
+      beginning: "The feedback is mentioned, but the revision changes little."
+      progressing: "The revision changes things in response to the feedback, and a short note says what changed and why."
+      proficient: "The revision responds to the feedback throughout, and a short reflection says what changed, what did not, and why."
   readings:
     - rlink: https://makefiletutorial.com/
       rtitle: Makefile Tutorial

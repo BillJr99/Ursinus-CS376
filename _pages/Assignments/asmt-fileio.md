@@ -9,26 +9,46 @@ info:
   goals:
     - Create and modify files using the C standard I/O interface
 
+  first_draft:
+    description: "A short first draft, scored 1 to 3 in each category. Submit it by its due date and use the feedback in your final draft."
+    rubric:
+      - description: "Plan"
+        one: "No plan yet."
+        two: "A plan with gaps: some steps, but not how you will test them."
+        three: "A clear plan: the steps, the data you need, and how you will check it works."
+      - description: "Working start"
+        one: "Little or no code runs yet."
+        two: "Part of the program runs, or it runs only on the simplest case."
+        three: "The core of the program runs on a simple case, and you can show it."
+      - description: "Questions for feedback"
+        one: "No questions or notes."
+        two: "A question or a blocker is described, but not what you tried."
+        three: "Specific questions about what is hard, with what you already tried."
   rubric:
-    - weight: 70
+    - weight: 63
       description: Program Correctness
       preemerging: Code does not compile or execute, or produces critical errors.
       beginning: Code compiles and executes but contains significant logic errors, leading to incorrect results.
       progressing: Code compiles, executes, and produces correct results in most cases but may have minor issues.
       proficient: Code is correct, produces accurate results, and handles edge cases effectively. 
-    - weight: 15
+    - weight: 13.5
       description: Makefile and Compilation
       preemerging: No Makefile provided or compilation issues. 
       beginning: Basic Makefile provided but with errors or missing targets. 
       progressing: Functional Makefile, minor issues with targets or dependencies. 
       proficient: Well-structured Makefile, enabling seamless compilation without errors. 
-    - weight: 15
+    - weight: 13.5
       description: Documentation (README)
       preemerging: No README or severely lacking in information. 
       beginning: Basic README provided but lacking essential information or clarity. 
       progressing: Good README, covers most essential aspects with minor omissions or clarity issues. 
       proficient: Comprehensive, clear, and detailed README, providing complete instructions on program usage. 
-
+    - weight: 10
+      description: "Use of first-draft feedback"
+      preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."
+      beginning: "The feedback is mentioned, but the revision changes little."
+      progressing: "The revision changes things in response to the feedback, and a short note says what changed and why."
+      proficient: "The revision responds to the feedback throughout, and a short reflection says what changed, what did not, and why."
   readings:
     - rlink: https://csapp.cs.cmu.edu/3e/ics3/code/include/csapp.h
       rtitle: "csapp.h"
