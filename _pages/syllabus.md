@@ -185,6 +185,7 @@ schedule:
       - dtitle: "Homework Assignment: Warmup Handed Out"
         dlink: "Assignments/Written/Warmup"
         points: 15
+        rubricpath: "_pages/Assignments/asmt-warmup.md"
   - week: "1"
     date: "0"
     title: "Introduction to C Programming, gdb, and Valgrind"
@@ -193,6 +194,7 @@ schedule:
       - dtitle: "Homework Assignment: Warmup Due"
         dlink: "Assignments/Written/Warmup"
         points: 15
+        rubricpath: "_pages/Assignments/asmt-warmup.md"
       - dtitle: "Homework Assignment: Shell Scripting Handed Out"
         dlink: "Assignments/ShellScripting"
         points: 100
@@ -317,6 +319,7 @@ schedule:
       - dtitle: "Final Exam: Final Exam Handed Out"
         dlink: "Projects/FinalExam"
         points: 100        
+        rubricpath: "_pages/Projects/proj-final.md"
       - dtitle: "Homework Assignment: Threaded Programming First Draft Due"
         dlink: "Assignments/Threads"
         points: 9
@@ -381,6 +384,7 @@ schedule:
       - dtitle: "Lab: System Calls and Processes in the Linux Kernel Handed Out"
         dlink: "Projects/SyscallProcess"
         points: 100
+        rubricpath: "_pages/Projects/proj-syscallprocess.md"
     readings:
       - rtitle: "Linux Kernel Internals - Linux Task Management"
         rlink: "http://tldp.org/LDP/lki/lki-2.html"
@@ -410,6 +414,7 @@ schedule:
       - dtitle: "Lab: System Calls and Processes in the Linux Kernel Due"
         dlink: "Projects/SyscallProcess"
         points: 100
+        rubricpath: "_pages/Projects/proj-syscallprocess.md"
       - dtitle: "Lab: Interprocess Communication via a Mailbox Handed Out"
         dlink: "Projects/Mailbox"
         points: 100
@@ -478,6 +483,7 @@ schedule:
       - dtitle: "Final Exam: Final Exam Due"
         dlink: "Projects/FinalExam"
         points: 100                
+        rubricpath: "_pages/Projects/proj-final.md"
     readings:
       - rtitle: "Memory Management"
         rlink: "https://web.archive.org/web/20241006234120/http://www.informit.com/articles/article.aspx?p=336868"

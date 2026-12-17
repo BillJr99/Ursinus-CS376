@@ -617,6 +617,19 @@ Include a `Makefile` supporting the following standard targets:
 | `make test`  | Build if needed and run your test cases (e.g., listing plus your capstone on the sample image), printing observable pass/fail output. |
 | `make clean` | Remove all executables, object files, extracted files, and core dumps so a fresh `make` starts clean. |
 
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `fat-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - `main.c`, `BootStrapSector.h` and any other source and header files you wrote
+   - The source for the capstone option you chose (A, B or C), and say which option in the README
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` that says how to build and run, which capstone option you chose, and what output to expect
+2. Name your files as this page directs. Where the page gives no name, use `fat-<lastname>`, for example `fat-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+4. Do not include the disk image (`samplefat.bin`); it is a course file. Your `make test` may assume it sits in the same folder.
+
 ## Glossary
 
 - **Cluster** - the smallest unit of disk space a file occupies; a file is a chain of clusters.

@@ -493,3 +493,11 @@ apt-key update: https://www.linuxquestions.org/questions/linux-software-2/unable
 update certificates: https://serverfault.com/questions/891734/debian-wheezy-outdated-root-certificates
 debugging: https://nickdesaulniers.github.io/blog/2018/10/24/booting-a-custom-linux-kernel-in-qemu-and-debugging-it-with-gdb/
 -->
+
+## What to Turn In
+
+Make one Canvas submission for this project. You work on your own.
+
+1. The single patch file you made in the section above, named `printme.patch`. It should apply cleanly to the pristine kernel tree and change only `init/main.c`.
+2. A `README` that lists the steps you ran, shows the `dmesg | grep -i "Hello World from Me"` output with and without the `printme` parameter, and describes any problems you hit and how you fixed them.
+3. Do not submit the whole kernel tree, the `.qcow2` disk image, `bzImage` or other build output. The gdb section is practice for debugging; the README and patch are what you submit.

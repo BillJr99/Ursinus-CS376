@@ -310,3 +310,15 @@ Your submission must include a `Makefile` supporting the following standard targ
 | `make run`   | Build if needed and run your primary program with a representative default input.      |
 | `make test`  | Build if needed and run your test cases (e.g., the stadium counter under helgrind), printing observable pass/fail output. |
 | `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean.   |
+
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `threads-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - The `.c` files for Part 1 and Part 2
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` (or writeup) with your answers to the questions on this page
+   - The valgrind (helgrind) reports for the racy Part 1 program and for your corrected programs
+2. Name your files as this page directs. Where the page gives no name, use `threads-<lastname>`, for example `threads-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

@@ -264,6 +264,13 @@ Even though this deliverable is a shell script rather than a compiled program, i
 | `make test`  | Run the script against a representative scenario, printing observable output.|
 | `make clean` | Remove any log or temporary files the script produced.                      |
 
-## Submitting Your Work
+## What to Turn In
 
-You can zip up your file(s) to submit them using a zip program of your choice.
+Make one Canvas submission for this assignment. You work on your own.
+
+1. A single zip file named `shellscripting-<lastname>.zip` (for example `shellscripting-mongan.zip`), with these files at one level:
+   - `cpu_monitor.sh`, with the `#!/bin/bash` line, runnable as `./cpu_monitor.sh`
+   - `Makefile` with the four targets in the Makefile Requirements table above
+   - A short `README` (or writeup) that says how to run the script and what output to expect
+2. For the first draft, submit your work so far (for example `cpu_monitor.sh` and a few notes with your questions) by the first-draft due date. For the final draft, add a short note in the README on what you changed in response to the feedback.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

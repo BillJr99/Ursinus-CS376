@@ -310,6 +310,17 @@ Include a `Makefile` supporting the following standard targets:
 | `make test`  | Build if needed and run both versions (and/or helgrind), showing pass/fail output.|
 | `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
 
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `volatile-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - The three `.c` versions: the broken program, the `volatile` attempt and the mutex fix
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` with your tables of ten runs, the helgrind reports and your answers to the questions
+2. Name your files as this page directs. Where the page gives no name, use `volatile-<lastname>`, for example `volatile-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+
 ## Glossary
 
 - **Race condition** - a bug where the result depends on the unpredictable interleaving of threads.

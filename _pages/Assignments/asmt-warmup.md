@@ -178,3 +178,12 @@ Take the Syllabus Quiz in Canvas.  It is built from this course's syllabus, so r
     - b) No. Nothing is accepted then, even with a late penalty or an accommodation
     - c) Yes, if I email the instructor first
     - d) Only during final exams week, not after it
+
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own.
+
+1. A text entry or document with your numbered answers to the personal survey (questions 1 to 12) and to the syllabus questions (1 to 10), plus the headshot picture attached to the same submission.
+2. Take the Syllabus Quiz in Canvas. It is a separate Canvas quiz, not part of the file.
+3. Post your introduction on the Canvas Introductions discussion forum and reply to at least one other person's introduction.
+4. No other files or documentation are needed.

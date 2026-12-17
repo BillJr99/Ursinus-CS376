@@ -227,6 +227,18 @@ insertIntoTable(head, "TableName", values, 3);
 4. These functions take parameters that you will be able to produce from the rest of the tokens.  For example, for a `CREATE`, you will have the list of fields at the end of the statement.  You can `malloc` an array of strings and populate that array with each string in the list.
 5. Create a file named the database name (which you got from `argv[1]`; being careful to check that `argc` is at least 2 at the beginning of main, and printing and error message and returning a non-zero value if it is not).  It's ok to replace this file each time you run the program.  Write the contents of the file from the linked list.
 
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `minidb-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - Your `.c` and `.h` files
+   - `Makefile` with the targets in the table below
+   - `README` that says how to build and run and what output to expect
+   - The sample command script that `make test` runs
+2. Name your files as this page directs. Where the page gives no name, use `minidb-<lastname>`, for example `minidb-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+
 ## Makefile
 
 Be sure to include a Makefile with your submission that builds and tests your program.  If you prefer, you can include a shell script of test cases that you execute via the Makefile.

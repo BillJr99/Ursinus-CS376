@@ -113,3 +113,13 @@ tags:
 > **Core Concepts - why this matters.** This final project ties together the essential OS topics of the course by having you study and present a working operating-system kernel from the ground up. Whichever chapter you choose - boot process, segmentation, interrupts, or process management - you will connect it back to the kernel internals, scheduling, memory, and file-system concepts you practiced all semester.
 
 In a group of up to 3 members, choose a chapter(s) of the [539 Kernel](https://539kernel.com/A_Journey_in_Creating_an_Operating_System_Kernel_The_539kernel_Book.pdf) book and present a 20 minute presentation and demo of the features of that chapter of the book.
+
+## What to Turn In
+
+This is a group project of up to 3 members, presented in the final exam period (see the syllabus for the date and time). Make one Canvas submission per group; one member submits for the group.
+
+1. The slides, in PDF or PowerPoint format, named for the course, chapter and group, for example `CS376-Final-Chapter5-slides.pdf`. The slides cite the 539 Kernel chapter you chose and any other sources.
+2. The demo files, or a link to a recording of the demo.
+3. A short `README` that says how to run the demo and what output to expect.
+4. A list of all group members.
+5. Leave out build output, compiled files, editor and OS files, large data files and old copies.

@@ -440,6 +440,19 @@ Include a `Makefile` that builds your user-space wrapper library and test progra
 | `make test`  | Build if needed and run your test programs, printing observable pass/fail output.    |
 | `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
 
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `syscallprocess-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - One patch file of your kernel changes (made with `diff` or `git diff`), not the whole kernel tree
+   - `mysyscalls.c` and its header, and one test program for each syscall (`steal`, `quad`, `swipe`, `zombify`, `myjoin` and `forcewrite`)
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` or writeup that says how to build and run, and what each test shows
+2. Name your files as this page directs. Where the page gives no name, use `syscallprocess-<lastname>`, for example `syscallprocess-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+4. Do not include the kernel tree or the disk image.
+
 ## Glossary
 
 - **System call (syscall)** - the controlled entry point through which user programs request kernel services.

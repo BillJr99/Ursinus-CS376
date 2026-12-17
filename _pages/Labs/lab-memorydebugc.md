@@ -356,3 +356,15 @@ Include a `Makefile` with your submission supporting the following standard targ
 | `make run`   | Build if needed and run your primary program.                                        |
 | `make test`  | Build if needed and run your programs under Valgrind (`valgrind --leak-check=full`), showing observable output. |
 | `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
+
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `memorydebugc-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - All `.c` and `.h` files for Part 1, Part 2 and Part 3
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` (or writeup) with the commands you ran and what you found in the Bug Hunt
+   - The valgrind reports
+2. Name your files as this page directs. Where the page gives no name, use `memorydebugc-<lastname>`, for example `memorydebugc-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

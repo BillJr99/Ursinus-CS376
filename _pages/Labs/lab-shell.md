@@ -347,3 +347,16 @@ if (need_output_redirection) {
 Remember to check for the need for redirection by checking your tokens for the `<` or `>` character, and parse the input and output file names from the command input. You will remove the `<` or `>` token and the next token from the command line argument list if you encounter them.  This redirection logic should be placed in the child process code, right before the call to `execvp()`.
 
 Test this feature with commands such as `ls > output.txt` (which should create a file called `output.txt` with the contents of the output of the `ls` program), and `wc < output.txt` (which will read the `output.txt` file you just created and count the number of lines, words, and characters in the file).
+
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `shell-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - Your shell source (`.c` files)
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - The sample commands file that `make test` feeds to your shell
+   - The list of Part 1 commands you ran
+   - `README` or report that explains how your shell handles processes, redirection and the two signals, and how to build and run it
+2. Name your files as this page directs. Where the page gives no name, use `shell-<lastname>`, for example `shell-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

@@ -349,6 +349,19 @@ Include a `Makefile` that builds your user-space wrapper library and test progra
 | `make test`  | Build if needed and run your test cases, printing observable pass/fail output.       |
 | `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
 
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `mailbox-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - One patch file of your kernel changes (made with `diff` or `git diff`, as in the booting project), not the whole kernel tree
+   - The user-space wrapper library (`mailbox.c` and its header) and your test program or programs
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` that says how to build and run and what output to expect
+2. Name your files as this page directs. Where the page gives no name, use `mailbox-<lastname>`, for example `mailbox-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+4. Do not include the kernel tree or the disk image.
+
 ## Glossary
 
 - **Interprocess communication (IPC)** - mechanisms that let separate processes exchange data; here, a mailbox.

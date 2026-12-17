@@ -418,3 +418,16 @@ Your submission must include a `Makefile` supporting the following standard targ
 | `make run`   | Build if needed and run your program against a sample input and output file.          |
 | `make test`  | Build if needed and run your test cases (e.g., search for a known word in a sample file), printing observable pass/fail output. |
 | `make clean` | Remove all executables, object files, generated output files, and core dumps.        |
+
+## What to Turn In
+
+Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+
+1. A single zip file named `fileio-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+   - Your `.c` source file or files
+   - `csapp.c` and `csapp.h`, if you used them
+   - `Makefile` with the targets in the Makefile Requirements table above
+   - `README` that says how to build and run and what output to expect
+   - A sample input file that your `make run` and `make test` use
+2. Name your files as this page directs. Where the page gives no name, use `fileio-<lastname>`, for example `fileio-mongan.zip`.
+3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
