@@ -140,11 +140,11 @@ goals:
 
 grade_breakdown:
 - category: "Homework Assignments"
-  weight: "36%"
+  weight: "35%"
 - category: "Labs"
-  weight: "40.5%"
+  weight: "40%"
 - category: "Final Exam"
-  weight: "13.5%"
+  weight: "15%"
 - category: "On-Time Submissions"
   weight: "10%"
 
