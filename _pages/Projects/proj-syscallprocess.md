@@ -120,10 +120,10 @@ info:
       proficient: "Each syscall has its own function in the kernel patch, wrapper and test program, in task order, with the Makefile and writeup at the top level; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (the syscalls named steal, quad, swipe, zombify, myjoin and forcewrite exactly as the page spells them), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (the syscalls named steal, quad, swipe, zombify, myjoin and forcewrite exactly as the page spells them), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names the assignment specifies are ignored, and other names are cryptic or misleading (for example a.out, test1, x1, final2)."
+      beginning: "Several names the assignment specifies are not used (the syscalls named steal, quad, swipe, zombify, myjoin and forcewrite exactly as the page spells them), or many other names are unclear, and some are cryptic single letters."
+      progressing: "The names the assignment specifies are used, and other names are descriptive, with a few exceptions or one inconsistency."
+      proficient: "The names the assignment specifies are used exactly (the syscalls named steal, quad, swipe, zombify, myjoin and forcewrite exactly as the page spells them); every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
   readings:
     - rlink: https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/
       rtitle: "Implementing a System Call on Linux 2.6 for i386"
@@ -444,12 +444,12 @@ Include a `Makefile` that builds your user-space wrapper library and test progra
 
 Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
 
-1. A single zip file named `syscallprocess-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
    - One patch file of your kernel changes (made with `diff` or `git diff`), not the whole kernel tree
    - `mysyscalls.c` and its header, and one test program for each syscall (`steal`, `quad`, `swipe`, `zombify`, `myjoin` and `forcewrite`)
    - `Makefile` with the targets in the Makefile Requirements table above
    - `README` or writeup that says how to build and run, and what each test shows
-2. Name your files as this page directs. Where the page gives no name, use `syscallprocess-<lastname>`, for example `syscallprocess-mongan.zip`.
+2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
 3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
 4. Do not include the kernel tree or the disk image.
 

@@ -105,10 +105,10 @@ info:
       proficient: "Parsing, table logic and file I/O are in separate functions or files, in a logical order, with a sample script and README at the top; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (the database file is named from argv[1], the commands match the page's spelling, and functions are named for what they do), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (the database file is named from argv[1], the commands match the page's spelling, and functions are named for what they do), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names the assignment specifies are ignored, and other names are cryptic or misleading (for example a.out, test1, x1, final2)."
+      beginning: "Several names the assignment specifies are not used (the database file is named from argv[1], the commands match the page's spelling, and functions are named for what they do), or many other names are unclear, and some are cryptic single letters."
+      progressing: "The names the assignment specifies are used, and other names are descriptive, with a few exceptions or one inconsistency."
+      proficient: "The names the assignment specifies are used exactly (the database file is named from argv[1], the commands match the page's spelling, and functions are named for what they do); every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
 
   readings:
     - rlink: https://csapp.cs.cmu.edu/3e/ics3/code/include/csapp.h
@@ -231,12 +231,12 @@ insertIntoTable(head, "TableName", values, 3);
 
 Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
 
-1. A single zip file named `minidb-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
    - Your `.c` and `.h` files
    - `Makefile` with the targets in the table below
    - `README` that says how to build and run and what output to expect
    - The sample command script that `make test` runs
-2. Name your files as this page directs. Where the page gives no name, use `minidb-<lastname>`, for example `minidb-mongan.zip`.
+2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
 3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
 
 ## Makefile

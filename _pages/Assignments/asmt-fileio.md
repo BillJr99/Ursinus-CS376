@@ -33,9 +33,9 @@ info:
         two: "Submitted within one day after the first-draft due date."
         three: "Submitted on or before the first-draft due date and time."
       - description: "Documentation and naming"
-        one: "No comments or notes explaining the draft, and names ignore the assignment (for example a.out, test1, x1)."
+        one: "No comments or notes explaining the draft, and names are cryptic (for example a.out, test1, x1)."
         two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on what works and what does not yet, and argv[1] and argv[2] as the page names them.'
-        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment and are descriptive. Expected: comments on what works and what does not yet, and argv[1] and argv[2] as the page names them.'
+        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment where it specifies them and are descriptive and consistent elsewhere. Expected: comments on what works and what does not yet, and argv[1] and argv[2] as the page names them.'
       - description: "Files and organization"
         one: "Files are missing or dumped together with build output or old copies."
         two: 'The main files are present, with a few stray or misplaced items. Expected: your .c file, Makefile and a sample input.'
@@ -127,10 +127,10 @@ info:
       proficient: "One clear source layout (main, tokenize and helper functions in a sensible order) with the Makefile and README at the top of the submission; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (argv[1] is the file to read and argv[2] the file to write, helper names such as tokenize, and descriptive variable names), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (argv[1] is the file to read and argv[2] the file to write, helper names such as tokenize, and descriptive variable names), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names the assignment specifies are ignored, and other names are cryptic or misleading (for example a.out, test1, x1, final2)."
+      beginning: "Several names the assignment specifies are not used (argv[1] is the file to read and argv[2] the file to write, helper names such as tokenize, and descriptive variable names), or many other names are unclear, and some are cryptic single letters."
+      progressing: "The names the assignment specifies are used, and other names are descriptive, with a few exceptions or one inconsistency."
+      proficient: "The names the assignment specifies are used exactly (argv[1] is the file to read and argv[2] the file to write, helper names such as tokenize, and descriptive variable names); every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
     - weight: 10
       description: "Use of first-draft feedback"
       preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."
@@ -423,11 +423,11 @@ Your submission must include a `Makefile` supporting the following standard targ
 
 Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
 
-1. A single zip file named `fileio-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
    - Your `.c` source file or files
    - `csapp.c` and `csapp.h`, if you used them
    - `Makefile` with the targets in the Makefile Requirements table above
    - `README` that says how to build and run and what output to expect
    - A sample input file that your `make run` and `make test` use
-2. Name your files as this page directs. Where the page gives no name, use `fileio-<lastname>`, for example `fileio-mongan.zip`.
+2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
 3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

@@ -96,10 +96,10 @@ info:
       proficient: "The slides follow a clear order (chapter overview, concepts, code, demo, connections), and the demo files sit in one folder; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (files named for the course, chapter and group (for example CS376-Final-Chapter5-slides)), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (files named for the course, chapter and group (for example CS376-Final-Chapter5-slides)), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names are cryptic or misleading (for example a.out, test1, x1, final2), with no convention you can follow."
+      beginning: "Many names are unclear, or the convention changes from file to file, and some are cryptic single letters."
+      progressing: "Names are descriptive and mostly consistent, with a few exceptions."
+      proficient: "Any names the assignment specifies are used exactly; every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
   readings:
     - rlink: "https://539kernel.com/A_Journey_in_Creating_an_Operating_System_Kernel_The_539kernel_Book.pdf"
       rtitle: "The 539 Kernel by Md Q Hussain"
@@ -118,7 +118,7 @@ In a group of up to 3 members, choose a chapter(s) of the [539 Kernel](https://5
 
 This is a group project of up to 3 members, presented in the final exam period (see the syllabus for the date and time). Make one Canvas submission per group; one member submits for the group.
 
-1. The slides, in PDF or PowerPoint format, named for the course, chapter and group, for example `CS376-Final-Chapter5-slides.pdf`. The slides cite the 539 Kernel chapter you chose and any other sources.
+1. The slides, in PDF or PowerPoint format, named clearly and consistently (for example `CS376-Final-Chapter5-slides.pdf`). The slides cite the 539 Kernel chapter you chose and any other sources.
 2. The demo files, or a link to a recording of the demo.
 3. A short `README` that says how to run the demo and what output to expect.
 4. A list of all group members.

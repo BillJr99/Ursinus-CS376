@@ -34,9 +34,9 @@ info:
         two: "Submitted within one day after the first-draft due date."
         three: "Submitted on or before the first-draft due date and time."
       - description: "Documentation and naming"
-        one: "No comments or notes explaining the draft, and names ignore the assignment (for example a.out, test1, x1)."
+        one: "No comments or notes explaining the draft, and names are cryptic (for example a.out, test1, x1)."
         two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on what is working and what is not, and cpu_monitor.sh and the variable names from the page.'
-        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment and are descriptive. Expected: comments on what is working and what is not, and cpu_monitor.sh and the variable names from the page.'
+        three: 'Comments or notes explain what exists, what is missing, and how to run it, and names follow the assignment where it specifies them and are descriptive and consistent elsewhere. Expected: comments on what is working and what is not, and cpu_monitor.sh and the variable names from the page.'
       - description: "Files and organization"
         one: "Files are missing or dumped together with build output or old copies."
         two: 'The main files are present, with a few stray or misplaced items. Expected: cpu_monitor.sh and any notes.'
@@ -128,10 +128,10 @@ info:
       proficient: "The script reads top to bottom (variables, loop, fetch, compare, update), with blank lines and indentation separating the steps and the zip holds the files at one level; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (the script is named cpu_monitor.sh and the variables are previous_cpu_usage, current_cpu_usage and threshold), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (the script is named cpu_monitor.sh and the variables are previous_cpu_usage, current_cpu_usage and threshold), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names the assignment specifies are ignored, and other names are cryptic or misleading (for example a.out, test1, x1, final2)."
+      beginning: "Several names the assignment specifies are not used (the script is named cpu_monitor.sh and the variables are previous_cpu_usage, current_cpu_usage and threshold), or many other names are unclear, and some are cryptic single letters."
+      progressing: "The names the assignment specifies are used, and other names are descriptive, with a few exceptions or one inconsistency."
+      proficient: "The names the assignment specifies are used exactly (the script is named cpu_monitor.sh and the variables are previous_cpu_usage, current_cpu_usage and threshold); every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
     - weight: 10
       description: "Use of first-draft feedback"
       preemerging: "No sign that the first-draft feedback was read, and the revision does not mention it."
@@ -268,7 +268,7 @@ Even though this deliverable is a shell script rather than a compiled program, i
 
 Make one Canvas submission for this assignment. You work on your own.
 
-1. A single zip file named `shellscripting-<lastname>.zip` (for example `shellscripting-mongan.zip`), with these files at one level:
+1. A single zip file (name it clearly), with these files at one level:
    - `cpu_monitor.sh`, with the `#!/bin/bash` line, runnable as `./cpu_monitor.sh`
    - `Makefile` with the four targets in the Makefile Requirements table above
    - A short `README` (or writeup) that says how to run the script and what output to expect

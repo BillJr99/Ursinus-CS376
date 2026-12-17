@@ -81,10 +81,10 @@ info:
       proficient: "Survey answers and syllabus answers sit in two clearly labeled sections, in the order of the questions; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (the headshot file has a sensible name and any pseudonym you asked to use is used consistently), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (the headshot file has a sensible name and any pseudonym you asked to use is used consistently), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names are cryptic or misleading (for example a.out, test1, x1, final2), with no convention you can follow."
+      beginning: "Many names are unclear, or the convention changes from file to file, and some are cryptic single letters."
+      progressing: "Names are descriptive and mostly consistent, with a few exceptions."
+      proficient: "Any names the assignment specifies are used exactly; every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
   
 tags:
   - introduction

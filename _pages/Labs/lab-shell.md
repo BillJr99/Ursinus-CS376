@@ -106,10 +106,10 @@ info:
       proficient: "Prompt loop, parsing, execution, redirection and signal handlers are separate functions in a logical order; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (the prompt, function and variable names are descriptive, such as foreground_pid for the running child), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (the prompt, function and variable names are descriptive, such as foreground_pid for the running child), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names are cryptic or misleading (for example a.out, test1, x1, final2), with no convention you can follow."
+      beginning: "Many names are unclear, or the convention changes from file to file, and some are cryptic single letters."
+      progressing: "Names are descriptive and mostly consistent, with a few exceptions."
+      proficient: "Any names the assignment specifies are used exactly; every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
 
   readings:
     - rlink: "../files/lectures/shellipc.pptx"
@@ -352,11 +352,11 @@ Test this feature with commands such as `ls > output.txt` (which should create a
 
 Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
 
-1. A single zip file named `shell-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
    - Your shell source (`.c` files)
    - `Makefile` with the targets in the Makefile Requirements table above
    - The sample commands file that `make test` feeds to your shell
    - The list of Part 1 commands you ran
    - `README` or report that explains how your shell handles processes, redirection and the two signals, and how to build and run it
-2. Name your files as this page directs. Where the page gives no name, use `shell-<lastname>`, for example `shell-mongan.zip`.
+2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
 3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

@@ -107,10 +107,10 @@ info:
       proficient: "Each part has its own clearly named file or folder, with the writeup, reports and Makefile at the top level; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (functions named sort and swap as the page says, an ArrayList struct with add, remove and get, and clear variable names), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (functions named sort and swap as the page says, an ArrayList struct with add, remove and get, and clear variable names), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names the assignment specifies are ignored, and other names are cryptic or misleading (for example a.out, test1, x1, final2)."
+      beginning: "Several names the assignment specifies are not used (functions named sort and swap as the page says, an ArrayList struct with add, remove and get, and clear variable names), or many other names are unclear, and some are cryptic single letters."
+      progressing: "The names the assignment specifies are used, and other names are descriptive, with a few exceptions or one inconsistency."
+      proficient: "The names the assignment specifies are used exactly (functions named sort and swap as the page says, an ArrayList struct with add, remove and get, and clear variable names); every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
       
   readings:  
     - rlink: "https://web.archive.org/web/20260213233031/http://www.tutorialspoint.com/cprogramming/index.htm"
@@ -361,10 +361,10 @@ Include a `Makefile` with your submission supporting the following standard targ
 
 Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
 
-1. A single zip file named `memorydebugc-<lastname>.zip`, with the files below at one level (no extra enclosing folders):
+1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
    - All `.c` and `.h` files for Part 1, Part 2 and Part 3
    - `Makefile` with the targets in the Makefile Requirements table above
    - `README` (or writeup) with the commands you ran and what you found in the Bug Hunt
    - The valgrind reports
-2. Name your files as this page directs. Where the page gives no name, use `memorydebugc-<lastname>`, for example `memorydebugc-mongan.zip`.
+2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
 3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.

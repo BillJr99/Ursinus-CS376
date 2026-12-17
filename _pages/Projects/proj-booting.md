@@ -86,10 +86,10 @@ info:
       proficient: "The patch changes only init/main.c in the kernel tree, in one hunk per change, with the README beside it; order, indentation and formatting are consistent, and a reader finds each part without asking."
     - weight: 3
       description: "Naming"
-      preemerging: "Names ignore the assignment and the style guide (for example a.out, test1, x1, final2)."
-      beginning: "Many names are unclear or ignore what the assignment asks for (the printme parameter, the exact Hello World from Me! message, and a patch file with a descriptive name such as printme.patch), and some are cryptic single letters."
-      progressing: "Names follow the assignment and are descriptive, with a few exceptions."
-      proficient: "Names follow the assignment exactly (the printme parameter, the exact Hello World from Me! message, and a patch file with a descriptive name such as printme.patch), identifiers are descriptive and in one consistent style, and any commits have meaningful messages."
+      preemerging: "Names the assignment specifies are ignored, and other names are cryptic or misleading (for example a.out, test1, x1, final2)."
+      beginning: "Several names the assignment specifies are not used (the printme parameter, the exact Hello World from Me! message, and a patch file with a descriptive name such as printme.patch), or many other names are unclear, and some are cryptic single letters."
+      progressing: "The names the assignment specifies are used, and other names are descriptive, with a few exceptions or one inconsistency."
+      proficient: "The names the assignment specifies are used exactly (the printme parameter, the exact Hello World from Me! message, and a patch file with a descriptive name such as printme.patch); every other name is descriptive and follows one reasonable convention of your choosing, applied consistently, and any commits have meaningful messages."
 
   readings:
     - rlink: https://elixir.bootlin.com/linux/v2.6.22.19/source
@@ -498,6 +498,6 @@ debugging: https://nickdesaulniers.github.io/blog/2018/10/24/booting-a-custom-li
 
 Make one Canvas submission for this project. You work on your own.
 
-1. The single patch file you made in the section above, named `printme.patch`. It should apply cleanly to the pristine kernel tree and change only `init/main.c`.
+1. The single patch file you made in the section above, named clearly (for example `printme.patch`). It should apply cleanly to the pristine kernel tree and change only `init/main.c`.
 2. A `README` that lists the steps you ran, shows the `dmesg | grep -i "Hello World from Me"` output with and without the `printme` parameter, and describes any problems you hit and how you fixed them.
 3. Do not submit the whole kernel tree, the `.qcow2` disk image, `bzImage` or other build output. The gdb section is practice for debugging; the README and patch are what you submit.
