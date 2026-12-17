@@ -48,18 +48,18 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This lab reinforces the essential OS topic of *file organization and record-oriented I/O*. As you `fwrite`/`fread` fixed-size records and `fseek` to a record by number, you are exercising the file offset that the kernel tracks in `struct file`. To connect this user-space work to the kernel structures underneath, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
+> **Core Concepts - why this matters.** This lab reinforces the essential OS topic of *file organization and record-oriented I/O*. As you `fwrite`/`fread` fixed-size records and `fseek` to a record by number, you are exercising the file offset that the kernel tracks in `struct file`. To connect this user-space work to the kernel structures underneath, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
 
 The goal is to create a simple Flight Logbook System that allows users (pilots) to store and manage their flight records. This system should enable the addition, modification, viewing, and searching of flight logs. Each log entry will represent a flight, containing details such as date, aircraft type, departure and arrival locations, flight time, and any remarks.
 
 Begin by creating a data structure that stores the following items:
 
-* Date
-* Aircraft Type
-* Departure
-* Arrival
-* Flight Time
-* Remarks
+- Date
+- Aircraft Type
+- Departure
+- Arrival
+- Flight Time
+- Remarks
 
 ## What to Do
 
@@ -184,8 +184,8 @@ In the provided code snippets, a deep copy issue is inherently avoided by using 
 
 To deal with short counts, you can use the built-in loops of `rio_readn` and `rio_writen` in the `csapp.c` and `csapp.h` file.  The `rio_readn` and `rio_writen` functions are part of the Robust I/O (RIO) package provided by the "Computer Systems: A Programmer's Perspective" (CS:APP) textbook. These functions are designed to handle the complexities and potential partial read/write issues associated with Unix I/O operations known as **short counts**. They provide a more reliable way to perform reading and writing operations on files, network sockets, and other I/O channels.  They are designed to mirror the standard `read` and `write` functions, and work as follows:
 
-* `rio_readn`: This function attempts to read n bytes from a file descriptor into a user buffer. It deals with the partial read problem by continuing to read until all n bytes have been read or an end-of-file (EOF) is reached.
-* `rio_writen`: Conversely, this function writes n bytes from a user buffer to a file descriptor. It addresses the partial write issue by continuing to write until all n bytes have been written.
+- `rio_readn`: This function attempts to read n bytes from a file descriptor into a user buffer. It deals with the partial read problem by continuing to read until all n bytes have been read or an end-of-file (EOF) is reached.
+- `rio_writen`: Conversely, this function writes n bytes from a user buffer to a file descriptor. It addresses the partial write issue by continuing to write until all n bytes have been written.
 
 ### Using `rio_readn`
 

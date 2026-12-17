@@ -10,7 +10,7 @@ info:
     - Explain HTTP request and response structures, including methods, headers, and bodies, through the practical implementation of an HTTP client and server.
     - Use sockets for creating and managing connections between a client and a server.
     - Handle errors in network communication, including interpreting and responding with appropriate HTTP status codes, particularly in server-side operations.
-    -  Utilize file input/output operations in a networked environment, such as reading and serving files from a server, reinforcing understanding of file handling in conjunction with network programming.
+    - Utilize file input/output operations in a networked environment, such as reading and serving files from a server, reinforcing understanding of file handling in conjunction with network programming.
     
   rubric:
   - weight: 15
@@ -77,11 +77,11 @@ tags:
 
 ---
 
-# Assignment: Building an HTTP Client and Server
+## Assignment: Building an HTTP Client and Server
 
 ## Overview
 
-> **Core Concepts — why this matters.** This assignment reinforces the essential OS topics of *interprocess communication over sockets*, *the client-server model*, and *the system-call interface to the network stack* (`socket`, `bind`, `listen`, `accept`, `connect`, `read`/`write`). Sockets are file descriptors too, so the same `read`/`write` and file-descriptor concepts from the [File I/O assignment](FileIO) and the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures) apply directly here — you are just reading and writing to a network endpoint instead of a disk file.
+> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *interprocess communication over sockets*, *the client-server model*, and *the system-call interface to the network stack* (`socket`, `bind`, `listen`, `accept`, `connect`, `read`/`write`). Sockets are file descriptors too, so the same `read`/`write` and file-descriptor concepts from the [File I/O assignment](FileIO) and the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures) apply directly here - you are just reading and writing to a network endpoint instead of a disk file.
 
 In this assignment, you will develop a basic HTTP client and a corresponding HTTP server. This exercise aims to deepen your understanding of HTTP protocols, network sockets, and the client-server model. By the end of this assignment, you will have a functional understanding of HTTP headers, bodies, and error codes, along with practical experience in handling network communications.
 
@@ -154,11 +154,11 @@ $ ./httpServer 8080
 ```
 
 ### Additional Guidelines
-* **Error Handling:** Implement robust error handling for both client and server, including handling network errors and malformed requests.
-* **HTTP Headers and Bodies:**
-  * **Client:** Ensure proper formatting of the HTTP request headers.
-  * **Server:** Include necessary headers in the response, such as Content-Type.
-* **HTTP Error Codes:** The server should be able to handle common HTTP errors, such as 404 Not Found.
+- **Error Handling:** Implement robust error handling for both client and server, including handling network errors and malformed requests.
+- **HTTP Headers and Bodies:**
+  - **Client:** Ensure proper formatting of the HTTP request headers.
+  - **Server:** Include necessary headers in the response, such as Content-Type.
+- **HTTP Error Codes:** The server should be able to handle common HTTP errors, such as 404 Not Found.
 
 ## Part 3: Makefile
 

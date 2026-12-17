@@ -48,7 +48,7 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This assignment reinforces the essential OS topic of *the file abstraction and system-level I/O*. Every `open`, `read`, and `close` you write here trips a chain of kernel data structures — the per-process file-descriptor table, `struct file`, `dentry`, and `inode`. To see what happens on the kernel side of the calls you are making, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures); it explains why a file descriptor is "just an int" and where the file offset actually lives.
+> **Core Concepts - why this matters.** This assignment reinforces the essential OS topic of *the file abstraction and system-level I/O*. Every `open`, `read`, and `close` you write here trips a chain of kernel data structures - the per-process file-descriptor table, `struct file`, `dentry`, and `inode`. To see what happens on the kernel side of the calls you are making, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures); it explains why a file descriptor is "just an int" and where the file offset actually lives.
 
 In this assignment, you will open a text file, get its size, `malloc` a buffer, and read the contents of the file into that buffer.  
 
@@ -232,8 +232,8 @@ void trim(char* s) {
 
 To deal with short counts, you can use the built-in loops of `rio_readn` and `rio_writen` in the `csapp.c` and `csapp.h` file.  The `rio_readn` and `rio_writen` functions are part of the Robust I/O (RIO) package provided by the "Computer Systems: A Programmer's Perspective" (CS:APP) textbook. These functions are designed to handle the complexities and potential partial read/write issues associated with Unix I/O operations known as **short counts**. They provide a more reliable way to perform reading and writing operations on files, network sockets, and other I/O channels.  They are designed to mirror the standard `read` and `write` functions, and work as follows:
 
-* `rio_readn`: This function attempts to read n bytes from a file descriptor into a user buffer. It deals with the partial read problem by continuing to read until all n bytes have been read or an end-of-file (EOF) is reached.
-* `rio_writen`: Conversely, this function writes n bytes from a user buffer to a file descriptor. It addresses the partial write issue by continuing to write until all n bytes have been written.
+- `rio_readn`: This function attempts to read n bytes from a file descriptor into a user buffer. It deals with the partial read problem by continuing to read until all n bytes have been read or an end-of-file (EOF) is reached.
+- `rio_writen`: Conversely, this function writes n bytes from a user buffer to a file descriptor. It addresses the partial write issue by continuing to write until all n bytes have been written.
 
 ### Using `rio_readn`
 

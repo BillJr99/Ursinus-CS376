@@ -69,7 +69,7 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This assignment reinforces the essential OS topics of *file-system on-disk layout*, *the File Allocation Table as a linked list of clusters*, and *binary data parsing with endianness*. The FAT is the historical ancestor of every file system's block-allocation scheme; understanding how a file's data is scattered across clusters and chained together in a table is exactly the intuition you need for modern file systems, and for the kernel file structures in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
+> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *file-system on-disk layout*, *the File Allocation Table as a linked list of clusters*, and *binary data parsing with endianness*. The FAT is the historical ancestor of every file system's block-allocation scheme; understanding how a file's data is scattered across clusters and chained together in a table is exactly the intuition you need for modern file systems, and for the kernel file structures in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
 
 We have been asked to recover data from floppies that use an old version of Microsoft's DOS file system called FAT12 (i.e. does not have support for long file names, so you can consider all files to have names of up to 8 characters with a 3 character extension). The entire contents of these floppies have been extracted and are stored as separate Unix files.
 However, the data files within each floppy volume are still stored within the Unix file in the format used by the MSDOS file system.
@@ -77,12 +77,12 @@ However, the data files within each floppy volume are still stored within the Un
 You will read the MSDOS FAT12 file system specification so that you can build the following:
 
 1. **(Required)** List all the files on the disk image (`msdosdir`).
-2. **(Required — choose ONE) A capstone task** that follows the FAT cluster chain: an **undelete** tool, an **fsck-style chain verifier**, or a **defragmenter**. These are described in the [Capstone Task](#capstone-task-choose-one) section below.
-3. **(Extra Credit)** Extract the contents of all files to your local filesystem (`msdosextr`). This is now optional extra credit — pursue it if you finish the required work and want to go further.
+2. **(Required - choose ONE) A capstone task** that follows the FAT cluster chain: an **undelete** tool, an **fsck-style chain verifier**, or a **defragmenter**. These are described in the [Capstone Task](#capstone-task-choose-one) section below.
+3. **(Extra Credit)** Extract the contents of all files to your local filesystem (`msdosextr`). This is now optional extra credit - pursue it if you finish the required work and want to go further.
 
-> **This is a UDL choice point.** The three capstone options exercise the same core skill — walking a file's chain of clusters through the FAT — but let you pick the framing that motivates you most (data recovery, integrity checking, or performance). Choose the **one** that appeals to you; you are not expected to do more than one.
+> **This is a UDL choice point.** The three capstone options exercise the same core skill - walking a file's chain of clusters through the FAT - but let you pick the framing that motivates you most (data recovery, integrity checking, or performance). Choose the **one** that appeals to you; you are not expected to do more than one.
 
-# Listing the File Entries
+## Listing the File Entries
 
 For example, assuming that the floppy image was named [samplefat.bin](../files/asmt-fat/samplefat.bin), we should be able to do the following:
 
@@ -327,9 +327,9 @@ fileSize |= (unsigned int)sizeArray[2] << 16;
 fileSize |= (unsigned int)sizeArray[3] << 24;  // Most significant byte
 ```
 
-# Following the FAT Cluster Chain
+## Following the FAT Cluster Chain
 
-Both the required capstone task and the extra-credit extraction rely on the same core skill: starting from a file's **starting cluster number** (from its directory entry) and walking the chain of clusters in the File Allocation Table until you hit the end-of-chain marker. This section explains how the FAT stores that chain. Read it carefully — the [Capstone Task](#capstone-task-choose-one) below builds directly on it.
+Both the required capstone task and the extra-credit extraction rely on the same core skill: starting from a file's **starting cluster number** (from its directory entry) and walking the chain of clusters in the File Allocation Table until you hit the end-of-chain marker. This section explains how the FAT stores that chain. Read it carefully - the [Capstone Task](#capstone-task-choose-one) below builds directly on it.
 
 ## The 12 in FAT12
 There are a few silly nuances in the way the data is represented that you'll want to make sure you're aware of. Particularly, FAT12 stores things in 1.5 bytes, and you'll need to shift and parse accordingly. 
@@ -414,7 +414,7 @@ By following these steps, you can use `hexdump` to view and analyze directory en
 Wrap this up in a for loop for each entry found in `msdoslist`, and you have the extract program!
 
 
-# Capstone Task (Choose One)
+## Capstone Task (Choose One)
 
 After you can list files, choose **one** of the following. All three walk a file's cluster chain through the FAT; they differ only in what they *do* with that chain. Pick the one that motivates you most.
 
@@ -422,9 +422,9 @@ After you can list files, choose **one** of the following. All three walk a file
 
 When DOS deletes a file it does **not** erase the data. It does two things: (1) it replaces the first byte of the directory entry's filename with the marker byte `0xE5`, and (2) it frees the file's FAT chain by zeroing the entries. Your undelete tool recovers a deleted file by:
 
-1. Finding directory entries whose first filename byte is `0xE5` (these are the deleted files the [listing suggestions](#suggestions) told you to *skip* — now you seek them out).
+1. Finding directory entries whose first filename byte is `0xE5` (these are the deleted files the [listing suggestions](#suggestions) told you to *skip* - now you seek them out).
 2. Reading the starting cluster from the directory entry (this field usually survives deletion).
-3. Reading the file size from the directory entry, and reading that many bytes of **consecutive** clusters starting at the starting cluster (because the FAT chain is gone, assume the file was contiguous — a common and reasonable simplification).
+3. Reading the file size from the directory entry, and reading that many bytes of **consecutive** clusters starting at the starting cluster (because the FAT chain is gone, assume the file was contiguous - a common and reasonable simplification).
 4. Writing the recovered bytes to a new file, prompting the user for a replacement first character of the filename.
 
 ## Option B: fsck-Style Chain Verifier
@@ -451,12 +451,12 @@ Every option needs two calculations. Work them with concrete numbers the first t
 
 **Where does the data region start?** Suppose the boot sector gives you:
 
-* reserved sectors = `1`
-* number of FATs = `2`
-* sectors per FAT = `9`
-* root directory entries = `224`
-* bytes per sector = `512`
-* sectors per cluster = `1`
+- reserved sectors = `1`
+- number of FATs = `2`
+- sectors per FAT = `9`
+- root directory entries = `224`
+- bytes per sector = `512`
+- sectors per cluster = `1`
 
 Compute the byte offset of the data region (cluster 2, the first data cluster) in numbered micro-steps:
 
@@ -496,19 +496,19 @@ while cluster is not an end-of-chain marker (< 0xFF8):
 
 ## Getting Started
 
-1. `hexdump -C samplefat.bin | less` and locate the boot sector fields — confirm you can read "512" as the bytes `00 02` (little-endian). This proves you understand endianness before you write parsing code.
+1. `hexdump -C samplefat.bin | less` and locate the boot sector fields - confirm you can read "512" as the bytes `00 02` (little-endian). This proves you understand endianness before you write parsing code.
 2. Implement `msdosdir` (listing) first and match its output to the sample above. **Expected checkpoint:** your list shows 27 files with the right sizes.
-3. Add a helper that, given a cluster number, returns its byte offset (the arithmetic above) — test it by `hexdump`ing a known cluster and comparing.
-4. Add a helper that, given a cluster number, returns the next cluster from the FAT (the 12-bit unpacking) — test it by printing a whole chain and checking it ends at an end-of-chain marker.
+3. Add a helper that, given a cluster number, returns its byte offset (the arithmetic above) - test it by `hexdump`ing a known cluster and comparing.
+4. Add a helper that, given a cluster number, returns the next cluster from the FAT (the 12-bit unpacking) - test it by printing a whole chain and checking it ends at an end-of-chain marker.
 5. Only then implement your chosen capstone.
 
 ## Common Pitfalls
 
-* **Forgetting clusters start at 2.** The `(N - 2)` term is essential; omitting it reads the wrong cluster.
-* **Getting the 12-bit packing backwards.** Re-read [The 12 in FAT12](#the-12-in-fat12): for bytes `UV WX YZ`, the two entries are `XUV` and `YZW`.
-* **Ignoring the end-of-chain marker,** so your loop runs off the end. Stop at `>= 0xFF8`.
-* **Reading past the file size on the last cluster.** Use `filesize mod clustersize` to truncate the final cluster.
-* **Little-endian confusion** when combining two bytes into one integer. `(high << 8) | low`.
+- **Forgetting clusters start at 2.** The `(N - 2)` term is essential; omitting it reads the wrong cluster.
+- **Getting the 12-bit packing backwards.** Re-read [The 12 in FAT12](#the-12-in-fat12): for bytes `UV WX YZ`, the two entries are `XUV` and `YZW`.
+- **Ignoring the end-of-chain marker,** so your loop runs off the end. Stop at `>= 0xFF8`.
+- **Reading past the file size on the last cluster.** Use `filesize mod clustersize` to truncate the final cluster.
+- **Little-endian confusion** when combining two bytes into one integer. `(high << 8) | low`.
 
 ## Makefile Requirements
 
@@ -523,10 +523,10 @@ Include a `Makefile` supporting the following standard targets:
 
 ## Glossary
 
-* **Cluster** — the smallest unit of disk space a file occupies; a file is a chain of clusters.
-* **FAT (File Allocation Table)** — a table with one entry per cluster; each entry is either the *next* cluster in a file's chain or an end-of-chain marker. It is a linked list stored as an array.
-* **End-of-chain marker** — a FAT value (`0xFF8`–`0xFFF` in FAT12) meaning "last cluster of this file."
-* **Directory entry** — a 32-byte record holding a file's name, attributes, starting cluster, and size.
-* **Little-endian** — byte ordering where the least significant byte comes first (why 512 appears as `00 02`).
-* **Fragmentation** — the condition of a file whose clusters are not stored consecutively on disk.
-* **Cross-linked clusters** — a corruption where one cluster is claimed by two files' chains.
+- **Cluster** - the smallest unit of disk space a file occupies; a file is a chain of clusters.
+- **FAT (File Allocation Table)** - a table with one entry per cluster; each entry is either the *next* cluster in a file's chain or an end-of-chain marker. It is a linked list stored as an array.
+- **End-of-chain marker** - a FAT value (`0xFF8`–`0xFFF` in FAT12) meaning "last cluster of this file."
+- **Directory entry** - a 32-byte record holding a file's name, attributes, starting cluster, and size.
+- **Little-endian** - byte ordering where the least significant byte comes first (why 512 appears as `00 02`).
+- **Fragmentation** - the condition of a file whose clusters are not stored consecutively on disk.
+- **Cross-linked clusters** - a corruption where one cluster is claimed by two files' chains.

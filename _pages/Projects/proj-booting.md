@@ -44,7 +44,7 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This project reinforces the essential OS topics of *the kernel as a privileged program*, *the boot process*, and *building and installing system software*. Everything else this semester runs on top of the kernel you build here — so getting comfortable with the compile/install/boot cycle now pays off in every later kernel project. Once you can boot your own kernel, the [Debugging the Kernel](#debugging-the-kernel-with-qemu-and-gdb) section shows you how to set breakpoints inside it with gdb.
+> **Core Concepts - why this matters.** This project reinforces the essential OS topics of *the kernel as a privileged program*, *the boot process*, and *building and installing system software*. Everything else this semester runs on top of the kernel you build here - so getting comfortable with the compile/install/boot cycle now pays off in every later kernel project. Once you can boot your own kernel, the [Debugging the Kernel](#debugging-the-kernel-with-qemu-and-gdb) section shows you how to set breakpoints inside it with gdb.
 
 In this sequence of projects, you will manipulate and modify the Linux Kernel to become familiar with the structures and functionality of the kernel.  The kernel is nothing more than a program that runs at boot time and manages the resources and programs that you will use.  These projects were inspired by SIGCSE 2010, Dr. Michael Haungs of California Polytechnic State University, Robert Hess of Oregon State University, and Carolyna Ayala of Algonquin College.  Thanks also to Gaylord Holder and Keith Horrocks from Drexel University for their work in automating virtual machine creation and updating the directions found here.
 
@@ -61,12 +61,12 @@ Windows users may find it more convenient to add their qemu installation directo
 
 If the image is not already downloaded in your environment, you can download the base installation image from the multi-part zip file below.  Download each of the 6 image parts, and open and extract the `001` file in the zip program of your choice, or concatenate the files together into a single `base.zip` file with a command like `cat base.zip.00? > base.zip`, and extract the resulting file.  This will extract the `base.qcow` file.
 
-* [base.zip.001](../files/proj-booting/base.zip.001)
-* [base.zip.002](../files/proj-booting/base.zip.002)
-* [base.zip.003](../files/proj-booting/base.zip.003)
-* [base.zip.004](../files/proj-booting/base.zip.004)
-* [base.zip.005](../files/proj-booting/base.zip.005)
-* [base.zip.006](../files/proj-booting/base.zip.006)
+- [base.zip.001](../files/proj-booting/base.zip.001)
+- [base.zip.002](../files/proj-booting/base.zip.002)
+- [base.zip.003](../files/proj-booting/base.zip.003)
+- [base.zip.004](../files/proj-booting/base.zip.004)
+- [base.zip.005](../files/proj-booting/base.zip.005)
+- [base.zip.006](../files/proj-booting/base.zip.006)
 
 On Linux or mac, here is a one-liner that accomplishes all of this:
 
@@ -92,11 +92,11 @@ To boot your image, run the following command:
 
 There are several parts here:
 
-* `qemu-system-x86_64`: This is the qemu client in which your virtual machine will boot.  We are booting a 64-bit virtual machine, so we run the client for `x86_64` architectures.  
-    * **Note**: If you have access to `kvm`, you can replace this word with `kvm` any time it is used.  **It is worth trying this to see if your machine supports it, because it will run much faster this way!**
-* `-display curses`: This causes the machine to boot in text mode, which can be a bit faster and more convenient than popping up a window.  It is optional and can be removed if your installation does not support it. 
-* `-drive file=local.qcow2`: This points to the virtual disk you just created (which is automatically linked to `base.qcow2` from earlier).
-* `-m 1024M -smp 8 -accel tcg`: These specify how much memory, how many CPU cores, and the underlying virtualization accelerator to use, respectively.  These are also optional and may be removed selectively as needed.
+- `qemu-system-x86_64`: This is the qemu client in which your virtual machine will boot.  We are booting a 64-bit virtual machine, so we run the client for `x86_64` architectures.  
+    - **Note**: If you have access to `kvm`, you can replace this word with `kvm` any time it is used.  **It is worth trying this to see if your machine supports it, because it will run much faster this way!**
+- `-display curses`: This causes the machine to boot in text mode, which can be a bit faster and more convenient than popping up a window.  It is optional and can be removed if your installation does not support it. 
+- `-drive file=local.qcow2`: This points to the virtual disk you just created (which is automatically linked to `base.qcow2` from earlier).
+- `-m 1024M -smp 8 -accel tcg`: These specify how much memory, how many CPU cores, and the underlying virtualization accelerator to use, respectively.  These are also optional and may be removed selectively as needed.
 
 ### Step 5 - Logging In
 
@@ -113,16 +113,16 @@ When you are done, you can quit the virtual machine by becoming the root user (e
 
 ### Quick Build Checklist
 
-If you just want the minimal sequence, here it is. Each step is expanded in the "What's happening under the hood" subsections that follow — read those the first time, then return to this checklist for later builds.
+If you just want the minimal sequence, here it is. Each step is expanded in the "What's happening under the hood" subsections that follow - read those the first time, then return to this checklist for later builds.
 
 1. **Configure once** (first build only): `cd linux-2.6.22.19`, download the provided `.config` and `Makefile`, then `make oldconfig`.
-2. **Build:** `make -j2 EXTRAVERSION='.19-LASTNAME' C=0` — produces `arch/x86_64/boot/bzImage`.
+2. **Build:** `make -j2 EXTRAVERSION='.19-LASTNAME' C=0` - produces `arch/x86_64/boot/bzImage`.
 3. **Install and boot:**
-   * *Inside the VM:* `su`, then `make install`, `update-grub`, `reboot`, and pick your named kernel in GRUB.
-   * *Outside the VM (kvm):* skip install; boot with `-kernel linux-2.6.22.19/arch/x86_64/boot/bzImage -append 'root=/dev/hda1 ro'`.
+   - *Inside the VM:* `su`, then `make install`, `update-grub`, `reboot`, and pick your named kernel in GRUB.
+   - *Outside the VM (kvm):* skip install; boot with `-kernel linux-2.6.22.19/arch/x86_64/boot/bzImage -append 'root=/dev/hda1 ro'`.
 4. **Re-build after any source change:** repeat step 2 (and step 3 to install). You do **not** need to re-run step 1.
 
-> **Optional — What's happening under the hood.** The subsections below explain the disk-image setup, the configuration files, the meaning of each build flag, and how GRUB selects a kernel. You do not need to memorize them, but reading them once will demystify the checklist above.
+> **Optional - What's happening under the hood.** The subsections below explain the disk-image setup, the configuration files, the meaning of each build flag, and how GRUB selects a kernel. You do not need to memorize them, but reading them once will demystify the checklist above.
 
 Within the virtual machine, in the `user` account home directory, you will see a `linux-2.6.22.19` directory and a `pristine_linux` directory, which contain the Linux Kernel source code.  It is included twice so that you have a convenient backup of the original source code.
 
@@ -241,27 +241,27 @@ To get your feet wet, you'll make a small change to the kernel source tree.  Spe
 
 Specifically, if the new printme argument is set, you'll print `"Hello World from Me!"` to the screen during boot time.  Here's what to do:
 
-* `cd linux-2.6.22.19`
-* `cd init`
-* `vim main.c`
-* Look at how kernel command line `reset_devices` is coded. This provides an example of how you should code the `printme` kernel parameter.  Search for `reset_devices` everywhere in this file by typing `/reset_devices` and pressing the `n` character to cycle through the next instance of the string.  Everywhere you find `reset_devices`, copy the block and change `reset_devices` to `printme`.  Note that there are a couple of instances of this variable, so look closely and replicate the entire block that you find for each instance!
-* After the `calibrate_delay()` call in the `start_kernel()` function, add code to check for the `printme` parameter by checking if `printme` is equal to `1`, and `printk("Hello World from Me!\n");` if it is set.
-* Save and exit.
+- `cd linux-2.6.22.19`
+- `cd init`
+- `vim main.c`
+- Look at how kernel command line `reset_devices` is coded. This provides an example of how you should code the `printme` kernel parameter.  Search for `reset_devices` everywhere in this file by typing `/reset_devices` and pressing the `n` character to cycle through the next instance of the string.  Everywhere you find `reset_devices`, copy the block and change `reset_devices` to `printme`.  Note that there are a couple of instances of this variable, so look closely and replicate the entire block that you find for each instance!
+- After the `calibrate_delay()` call in the `start_kernel()` function, add code to check for the `printme` parameter by checking if `printme` is equal to `1`, and `printk("Hello World from Me!\n");` if it is set.
+- Save and exit.
 
 ### Step 2 - Building and Installing the Kernel
 
 Build and boot the kernel as before:
 
-* `cd ~/linux-2.6.22.19`
-* `make -j2 EXTRAVERSION='.19-LASTNAME' C=0`
+- `cd ~/linux-2.6.22.19`
+- `make -j2 EXTRAVERSION='.19-LASTNAME' C=0`
 
 ### Working within the Virtual Machine
 
 If you are working within the virtual machine, install your kernel like this:
-* `su`
-* `make install`
-* `update-grub`
-* `reboot`
+- `su`
+- `make install`
+- `update-grub`
+- `reboot`
 
 From within the virtual machine, when the kernel reboots, arrow down to your kernel but don't press enter just yet.  Press `e` instead to edit the boot parameters.  Arrow down to the bottom line and to the far right of that line.  Insert the word `printme` there (with a space after whatever came before).  Continue booting by pressing `Control-X`.  Note that you'll normally be able to simply press enter to boot your kernel, since we won't do much with boot parameters from here on out.
 
@@ -279,7 +279,7 @@ Then, boot normally without adding this `printme` parameter (by hitting enter in
 
 ## Debugging the Kernel with QEMU and gdb
 
-When your kernel misbehaves you cannot attach a normal debugger to it — it *is* the thing that runs debuggers. Instead, QEMU can act as a **remote gdb server**: it exposes the virtual machine's CPU to gdb over a socket, so you can set breakpoints inside kernel code, single-step it, and inspect kernel variables, all from your host. This is the same technique used to debug real kernels and is invaluable for the later kernel projects.
+When your kernel misbehaves you cannot attach a normal debugger to it - it *is* the thing that runs debuggers. Instead, QEMU can act as a **remote gdb server**: it exposes the virtual machine's CPU to gdb over a socket, so you can set breakpoints inside kernel code, single-step it, and inspect kernel variables, all from your host. This is the same technique used to debug real kernels and is invaluable for the later kernel projects.
 
 ### Why This Matters
 
@@ -295,12 +295,12 @@ qemu-system-x86_64 -drive file=local.qcow2 -m 1024M \
   -s -S
 ```
 
-* `-s` is shorthand for "open a gdb server on TCP port **1234**."
-* `-S` tells QEMU to **freeze the CPU at startup** and wait — nothing runs until you tell gdb to continue. (Capital `S` for "Stop.")
+- `-s` is shorthand for "open a gdb server on TCP port **1234**."
+- `-S` tells QEMU to **freeze the CPU at startup** and wait - nothing runs until you tell gdb to continue. (Capital `S` for "Stop.")
 
 ### Step 2 - Attach gdb to the Running Kernel
 
-In a second terminal, from your kernel source directory, launch gdb on the **unstripped** kernel image (`vmlinux`, which contains debug symbols — not the compressed `bzImage`):
+In a second terminal, from your kernel source directory, launch gdb on the **unstripped** kernel image (`vmlinux`, which contains debug symbols - not the compressed `bzImage`):
 
 ```
 gdb linux-2.6.22.19/vmlinux
@@ -327,7 +327,7 @@ When the kernel reaches `start_kernel`, execution stops and you can inspect stat
 (gdb) backtrace                 # see the call stack
 ```
 
-This is the same gdb workflow you learned in [GDB and Valgrind](../GDBValgrind) — the only difference is that the program under debug is the entire kernel, reached over a remote connection.
+This is the same gdb workflow you learned in [GDB and Valgrind](../GDBValgrind) - the only difference is that the program under debug is the entire kernel, reached over a remote connection.
 
 ### Alternative: The Bochs Built-in Debugger
 
@@ -335,9 +335,9 @@ This is the same gdb workflow you learned in [GDB and Valgrind](../GDBValgrind) 
 
 ### Common Pitfalls
 
-* **Pointing gdb at `bzImage` instead of `vmlinux`.** `bzImage` is compressed and has no usable symbols; always debug against `vmlinux`.
-* **Forgetting `-S`,** so the kernel boots past your breakpoint before gdb attaches. Use `-S` to freeze until you are ready.
-* **A symbol mismatch** because you rebuilt the kernel but attached to an old `vmlinux`. Always debug the exact image you booted.
+- **Pointing gdb at `bzImage` instead of `vmlinux`.** `bzImage` is compressed and has no usable symbols; always debug against `vmlinux`.
+- **Forgetting `-S`,** so the kernel boots past your breakpoint before gdb attaches. Use `-S` to freeze until you are ready.
+- **A symbol mismatch** because you rebuilt the kernel but attached to an old `vmlinux`. Always debug the exact image you booted.
 
 ## Create a diff Patch File for Submission
 
@@ -352,7 +352,7 @@ cd ~
 diff -ruB linux-2.6.22.19 pristine_linux >my.patch
 ```
 
-> **You do not need to `make clean` before diffing.** The `-r` flag makes `diff` recurse the trees, and because `pristine_linux` was never built, any object files (`.o`, `.cmd`, `bzImage`, etc.) exist **only** in your built `linux-2.6.22.19` tree. With `diff -ruB`, files that appear in just one tree are reported with a single `Only in linux-2.6.22.19: ...` line rather than a full binary dump, so they add only a trivial one-liner to your patch and do not bloat it. (The `-B` flag additionally ignores changes that only add or remove blank lines.) Cleaning first does no harm, but it is not necessary — you can generate a usable patch at any time.
+> **You do not need to `make clean` before diffing.** The `-r` flag makes `diff` recurse the trees, and because `pristine_linux` was never built, any object files (`.o`, `.cmd`, `bzImage`, etc.) exist **only** in your built `linux-2.6.22.19` tree. With `diff -ruB`, files that appear in just one tree are reported with a single `Only in linux-2.6.22.19: ...` line rather than a full binary dump, so they add only a trivial one-liner to your patch and do not bloat it. (The `-B` flag additionally ignores changes that only add or remove blank lines.) Cleaning first does no harm, but it is not necessary - you can generate a usable patch at any time.
 >
 > If you would still prefer a spotless patch with no `Only in ...` noise at all, you *may* run `make clean` in `linux-2.6.22.19` first, but this is optional:
 >

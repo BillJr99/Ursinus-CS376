@@ -62,18 +62,18 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This assignment reinforces the essential OS topics of *persistent storage*, *file-based data structures*, and *serialization/deserialization* across the file-system interface. A database is ultimately just structured bytes on disk plus code that seeks, reads, and writes them — the same file abstraction explored in the [File I/O assignment](FileIO) and, on the kernel side, in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
+> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *persistent storage*, *file-based data structures*, and *serialization/deserialization* across the file-system interface. A database is ultimately just structured bytes on disk plus code that seeks, reads, and writes them - the same file abstraction explored in the [File I/O assignment](FileIO) and, on the kernel side, in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
 
 In this assignment, you will write a mini-database program in the C language that uses basic file I/O.  You may choose any file format you like, including flat file, XML, JSON, comma separated values, binary files, or a format of your own choosing, but you must support the following:
 
-* Some SQL-like operations, namely:
-  * `SELECT * FROM TableName WHERE field1=value1`
-  * `DELETE FROM TableName WHERE field1=value1`
-  * `INSERT INTO TableName (value1,value2,value3)`
+- Some SQL-like operations, namely:
+  - `SELECT * FROM TableName WHERE field1=value1`
+  - `DELETE FROM TableName WHERE field1=value1`
+  - `INSERT INTO TableName (value1,value2,value3)`
   
-* Creation and deletion of multiple tables per database:
-  * `CREATE TABLE TableName FIELDS [Field1,Field2,...]`
-  * `DROP TABLE TableName`
+- Creation and deletion of multiple tables per database:
+  - `CREATE TABLE TableName FIELDS [Field1,Field2,...]`
+  - `DROP TABLE TableName`
 
 You must use only the standard library file operations (no CSV or json libraries, etc.).  You may use the CSAPP file I/O libraries.  To read a string from the console, you can use the line `fgets(buf, 1024, stdin);` from `stdio.h`, assuming that `buf` is `malloc`'ed to `1024` bytes. 
 

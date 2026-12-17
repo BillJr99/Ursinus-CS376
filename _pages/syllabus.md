@@ -471,7 +471,7 @@ university:
   academicyear: "2023-24"
   fall:
   - kname: "Add Deadline"
-    kdate: "2023/09/8"
+    kdate: "2023/09/08"
     kdisplay: true
   - kname: "Mid Semester Grades Posted"
     kdate: "2023/10/13"
@@ -480,7 +480,7 @@ university:
     kdate: "2023/10/25"
     kdisplay: true  
   - kname: "Reading Day"
-    kdate: "2023/12/9"
+    kdate: "2023/12/09"
     kdisplay: true     
   - kname: "Finals Week Begins"
     kdate: "2023/12/11"
@@ -493,13 +493,13 @@ university:
     kdate: "2024/01/30"
     kdisplay: true
   - kname: "Mid Semester Grades Posted"
-    kdate: "2024/03/1"
+    kdate: "2024/03/01"
     kdisplay: false    
   - kname: "Drop with a W Deadline"
     kdate: "2024/03/20"
     kdisplay: true    
   - kname: "Reading Day"
-    kdate: "2024/05/2"
+    kdate: "2024/05/02"
     kdisplay: false    
   - kname: "Finals Week Begins"
     kdate: "2024/05/03"
@@ -525,19 +525,22 @@ university:
   - date: "2023/11/26"
   springholidays:
   - date: "2024/01/15"  
-  - date: "2024/03/4"  
-  - date: "2024/03/5"  
-  - date: "2024/03/6"  
-  - date: "2024/03/7"  
-  - date: "2024/03/8" 
+  - date: "2024/03/04"  
+  - date: "2024/03/05"  
+  - date: "2024/03/06"  
+  - date: "2024/03/07"  
+  - date: "2024/03/08" 
   
+tags:
+  - syllabus
+  - course
 ---
 
 Welcome to CS376: Operating Systems!
 
 ## Essential Topics Roadmap
 
-Everything in this course orbits a small set of **essential operating-system topics**. The lectures introduce each one, and the labs, assignments, and projects reinforce it with hands-on practice. When you open any lab or assignment, look for its **Core Concepts** callout at the top — it names exactly which of these essential topics that activity reinforces, so you always know *why* you are doing it.
+Everything in this course orbits a small set of **essential operating-system topics**. The lectures introduce each one, and the labs, assignments, and projects reinforce it with hands-on practice. When you open any lab or assignment, look for its **Core Concepts** callout at the top - it names exactly which of these essential topics that activity reinforces, so you always know *why* you are doing it.
 
 | Essential Topic | Introduced in Notes | Reinforced by |
 | --------------- | ------------------- | ------------- |
@@ -554,8 +557,8 @@ Everything in this course orbits a small set of **essential operating-system top
 
 The lecture slide decks in the schedule above are provided as PowerPoint (`.pptx`) files. They fall into two groups:
 
-* **Essential decks** cover the core topics every student is responsible for: Introduction to C, File I/O, Shell & IPC, Multithreading, Mutual Exclusion, Semaphores, Monitors, Process Management, Representing Processes in Linux, CPU Scheduling, Filesystems, and Virtual Memory. These stay in the main weekly schedule flow.
-* **Supplemental / historical decks** go deeper into Linux-specific implementations and historical context. They enrich the essential topics but are not themselves examinable core material; they are grouped in **Additional / Historical Materials** below so the main schedule stays focused.
+- **Essential decks** cover the core topics every student is responsible for: Introduction to C, File I/O, Shell & IPC, Multithreading, Mutual Exclusion, Semaphores, Monitors, Process Management, Representing Processes in Linux, CPU Scheduling, Filesystems, and Virtual Memory. These stay in the main weekly schedule flow.
+- **Supplemental / historical decks** go deeper into Linux-specific implementations and historical context. They enrich the essential topics but are not themselves examinable core material; they are grouped in **Additional / Historical Materials** below so the main schedule stays focused.
 
 ### Additional / Historical Materials
 
@@ -566,6 +569,6 @@ These supplemental decks (linked from the schedule in the weeks noted) expand on
 | `linuxscheduling` | 12 | How Linux implements the CPU scheduling algorithms (deepens `scheduling`) | Supplemental |
 | `linuxdiskscheduling` | 14 | Linux-specific disk scheduling implementation (deepens `diskscheduling`) | Supplemental |
 | `diskscheduling` | 14 | I/O systems and disk-arm scheduling algorithms | Supplemental |
-| `linuxprocesses` | 11 | Historical detail on Linux 2.6 task representation (supports the kernel projects) | Supplemental — essential *for the kernel projects only* |
+| `linuxprocesses` | 11 | Historical detail on Linux 2.6 task representation (supports the kernel projects) | Supplemental - essential *for the kernel projects only* |
 
 > **Note on slide history and trimming.** The lecture decks are binary PowerPoint files, which cannot be edited from this course-site repository. The intent of "trimming the slides and moving history to a backup section" is therefore realized here at the site level: essential decks remain in the weekly flow, supplemental and historical decks are labeled and grouped in this section, and each deck now carries a one-line topic summary so students can see at a glance what is core versus enrichment. Editing the deck contents themselves (removing dated history slides, tightening length) remains a manual task to be done in PowerPoint.

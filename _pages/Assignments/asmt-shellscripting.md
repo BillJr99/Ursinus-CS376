@@ -40,7 +40,7 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This assignment reinforces the essential OS topics of *the shell as the user interface to the operating system*, *composing small tools via pipes and redirection*, and *reading OS state* (here, per-core CPU usage). Shell scripting is how you glue together the system utilities the kernel exposes — a skill you will reuse to test every later program in this course.
+> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *the shell as the user interface to the operating system*, *composing small tools via pipes and redirection*, and *reading OS state* (here, per-core CPU usage). Shell scripting is how you glue together the system utilities the kernel exposes - a skill you will reuse to test every later program in this course.
 
 In this tutorial, we'll create a Bash script to monitor and alert about increases in CPU usage on a Linux system. We'll break down the process into simple steps, making it easy to understand even for beginners in Bash scripting.   You will write a script that calculates the average CPU usage over all cores and checks if there's an increase beyond a predefined threshold compared to the previous minute.
 
@@ -96,9 +96,9 @@ current_cpu_usage=$(top -bn1 | grep '^%Cpu' | awk '{total += $2 + $4} END {print
 
 This command does the following:
 
-* `top -bn1`: Runs top in batch mode for one iteration to get the latest CPU data.
-* `grep '^%Cpu'`: Filters lines starting with %Cpu.
-* `awk '{total += $2 + $4} END {print total/NR}'`: Sums the user and system usage for each CPU and calculates the average.
+- `top -bn1`: Runs top in batch mode for one iteration to get the latest CPU data.
+- `grep '^%Cpu'`: Filters lines starting with %Cpu.
+- `awk '{total += $2 + $4} END {print total/NR}'`: Sums the user and system usage for each CPU and calculates the average.
 
 ### Mac Users
 
@@ -108,9 +108,9 @@ current_cpu_usage=$(top -l 1 -n 0 | awk '/CPU usage/ {user+=$3; sys+=$5} END {pr
 
 This command does the following:
 
-* `top -l 1 -n 0`: Runs top in one iteration to get the latest CPU data.
-* `awk '/CPU usage/ {user+=$3; sys+=$5} END {print (user+sys)/2}'`: Sums the user and system usage for each CPU and calculates the average. 
-* `sed 's/%//g'`: Removes the percentage sign from the output.
+- `top -l 1 -n 0`: Runs top in one iteration to get the latest CPU data.
+- `awk '/CPU usage/ {user+=$3; sys+=$5} END {print (user+sys)/2}'`: Sums the user and system usage for each CPU and calculates the average. 
+- `sed 's/%//g'`: Removes the percentage sign from the output.
   
 ## Step 5: Comparing CPU Usage and Alerting
 

@@ -46,7 +46,7 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This project reinforces the essential OS topics of *system calls*, *the user/kernel privilege boundary*, and *process and task management* in Linux. Every task here has you cross the boundary between user space and kernel space through the one door the kernel provides: the system-call interface. The kernel-side data structures you traverse (the task list, `children`/`sibling` lists) are explained step by step in the [Kernel Linked Lists, Locking, and File Data Structures](../KernelDataStructures) reference, which you should read alongside Tasks 3 and 5.
+> **Core Concepts - why this matters.** This project reinforces the essential OS topics of *system calls*, *the user/kernel privilege boundary*, and *process and task management* in Linux. Every task here has you cross the boundary between user space and kernel space through the one door the kernel provides: the system-call interface. The kernel-side data structures you traverse (the task list, `children`/`sibling` lists) are explained step by step in the [Kernel Linked Lists, Locking, and File Data Structures](../KernelDataStructures) reference, which you should read alongside Tasks 3 and 5.
 
 The following projects in this course will involve your directly manipulating and modifying kernel data structures.  Naturally, only the kernel can do this, but for simplicity of testing, we'd like you to use user-level programs to test your code.  Normally, you wouldn't want to expose so much to the user (there are only a couple hundred total syscalls!), but this will make things easier in the scope of our course, without loss of anything academic.  This is akin to calling read() or write() from a user program -- you're calling code in the kernel, but you can only do so using the interface that it provides you.  That interface is a collection of functions known as system calls (or syscalls).  You will write a series of syscalls for these projects, and test them from user space in two layers: a thin **wrapper function** that invokes the syscall by number using `syscall()`, and a **user test program** that calls that wrapper function.  First, a tutorial on creating a system call is helpful (code examples are thanks to Dr. Haungs of Cal Poly State University and [this article](https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/)).
 
@@ -108,7 +108,7 @@ Compile the user program with `gcc -I/The/location/of/your/kernel/include testSy
 
 ## Building a User-Space Wrapper Function Library
 
-In real systems, user programs do not scatter raw `syscall(285)` calls throughout their code. Instead, the C library provides a **wrapper function** with a friendly name and signature that hides the syscall number. `getpid()`, `read()`, and `write()` are all wrapper functions — each is a one-line function that forwards its arguments to `syscall()`. You will build the same thing for your syscalls: a small user-space library that your **user test programs** call.
+In real systems, user programs do not scatter raw `syscall(285)` calls throughout their code. Instead, the C library provides a **wrapper function** with a friendly name and signature that hides the syscall number. `getpid()`, `read()`, and `write()` are all wrapper functions - each is a one-line function that forwards its arguments to `syscall()`. You will build the same thing for your syscalls: a small user-space library that your **user test programs** call.
 
 Create a header `mysyscalls.h` and an implementation `mysyscalls.c` in your home directory (outside the kernel source tree). Each wrapper is a genuine function that calls `syscall()`:
 
@@ -326,11 +326,11 @@ Write a paragraph detailing how your version of `forcewrite` differs from the ke
 
 ## Common Pitfalls
 
-* **Forgetting to register the syscall** in all three places (the function, `syscalls.h`, and `syscall_table.S` / `unistd.h`). A missing entry gives you `-ENOSYS` at runtime.
-* **Reusing an old kernel at boot.** After `make install; update-grub; reboot`, make sure you actually select the kernel with *your* `EXTRAVERSION` name in GRUB.
-* **`int` vs `long` for the PID.** `syscall()` passes arguments as `long`; convert with `atol`, not `atoi`.
-* **Dereferencing a `task_struct` you never found.** `for_each_process` may finish without a match; check for `NULL` before using the task.
-* **Not locking around the task list** in `myjoin`, so the target exits mid-call. Review [kernel locking](../KernelDataStructures#part-2-kernel-locking).
+- **Forgetting to register the syscall** in all three places (the function, `syscalls.h`, and `syscall_table.S` / `unistd.h`). A missing entry gives you `-ENOSYS` at runtime.
+- **Reusing an old kernel at boot.** After `make install; update-grub; reboot`, make sure you actually select the kernel with *your* `EXTRAVERSION` name in GRUB.
+- **`int` vs `long` for the PID.** `syscall()` passes arguments as `long`; convert with `atol`, not `atoi`.
+- **Dereferencing a `task_struct` you never found.** `for_each_process` may finish without a match; check for `NULL` before using the task.
+- **Not locking around the task list** in `myjoin`, so the target exits mid-call. Review [kernel locking](../KernelDataStructures#part-2-kernel-locking).
 
 ## Makefile Requirements
 
@@ -345,10 +345,10 @@ Include a `Makefile` that builds your user-space wrapper library and test progra
 
 ## Glossary
 
-* **System call (syscall)** — the controlled entry point through which user programs request kernel services.
-* **Wrapper function** — a small user-space function that hides a syscall number behind a friendly name/signature by calling `syscall()`.
-* **User test program** — a user-space program that calls your wrapper functions to exercise and verify a syscall.
-* **`task_struct`** — the kernel's per-process record; the structure your syscalls locate and modify.
-* **`current`** — a kernel macro giving the `task_struct` of the process that made the syscall.
-* **Timeslice** — the amount of CPU time the scheduler grants a task before preempting it.
-* **Zombie** — a process that has terminated but whose exit status has not yet been reaped by its parent.
+- **System call (syscall)** - the controlled entry point through which user programs request kernel services.
+- **Wrapper function** - a small user-space function that hides a syscall number behind a friendly name/signature by calling `syscall()`.
+- **User test program** - a user-space program that calls your wrapper functions to exercise and verify a syscall.
+- **`task_struct`** - the kernel's per-process record; the structure your syscalls locate and modify.
+- **`current`** - a kernel macro giving the `task_struct` of the process that made the syscall.
+- **Timeslice** - the amount of CPU time the scheduler grants a task before preempting it.
+- **Zombie** - a process that has terminated but whose exit status has not yet been reaped by its parent.

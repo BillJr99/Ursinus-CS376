@@ -62,9 +62,9 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This assignment reinforces the essential OS topics of *concurrency*, *race conditions*, and *synchronization with mutex locks, semaphores, and condition variables*. These are the ideas that make multi-core operating systems both powerful and dangerous. If you have not yet done the [Volatile Variables lab](../Labs/Volatile), start there: it walks you through *why* a shared counter goes wrong and *why `volatile` alone cannot fix it* before you tackle the larger problems below.
+> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *concurrency*, *race conditions*, and *synchronization with mutex locks, semaphores, and condition variables*. These are the ideas that make multi-core operating systems both powerful and dangerous. If you have not yet done the [Volatile Variables lab](../Labs/Volatile), start there: it walks you through *why* a shared counter goes wrong and *why `volatile` alone cannot fix it* before you tackle the larger problems below.
 
-> **New to threads?** Complete the [Volatile Variables and Thread Visibility lab](../Labs/Volatile) first. It starts from deliberately broken code and guides you through observing a race condition, understanding the difference between visibility and atomicity, and fixing it with a mutex — exactly the skills Part 1 assumes.
+> **New to threads?** Complete the [Volatile Variables and Thread Visibility lab](../Labs/Volatile) first. It starts from deliberately broken code and guides you through observing a race condition, understanding the difference between visibility and atomicity, and fixing it with a mutex - exactly the skills Part 1 assumes.
 
 ## Initializing Your Mutex Locks: Use `pthread_mutex_init`
 
@@ -81,7 +81,7 @@ You may have seen the static form `pthread_mutex_t lock = PTHREAD_MUTEX_INITIALI
 
 1. **It returns an error code** you can check, so you learn immediately if initialization failed (the static initializer gives you no such feedback).
 2. **It accepts an attributes argument**, letting you request recursive or error-checking mutexes later without rewriting your declarations.
-3. **It is the only option for dynamically allocated mutexes** — for example, the locks you `malloc` and place on a linked list in Part 2. `PTHREAD_MUTEX_INITIALIZER` can only initialize a statically declared mutex, so using `pthread_mutex_init` everywhere keeps your code consistent.
+3. **It is the only option for dynamically allocated mutexes** - for example, the locks you `malloc` and place on a linked list in Part 2. `PTHREAD_MUTEX_INITIALIZER` can only initialize a statically declared mutex, so using `pthread_mutex_init` everywhere keeps your code consistent.
 
 Whenever you `pthread_mutex_init` a lock, be sure to `pthread_mutex_destroy` it when you are finished, and `free` it if you `malloc`'ed it.
 

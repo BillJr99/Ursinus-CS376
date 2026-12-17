@@ -64,7 +64,7 @@ tags:
 
 ---
 
-> **Core Concepts — why this matters.** This lab reinforces the essential OS topics of *manual memory management*, *pointers and the process address space*, and *debugging systems code* with gdb and Valgrind. Every OS is written in C and lives or dies by correct pointer and memory handling — the leaks, overflows, and dangling pointers you hunt here are exactly the bugs that crash kernels. The linked-list work also previews the intrusive kernel lists in the [Kernel Data Structures reference](../KernelDataStructures).
+> **Core Concepts - why this matters.** This lab reinforces the essential OS topics of *manual memory management*, *pointers and the process address space*, and *debugging systems code* with gdb and Valgrind. Every OS is written in C and lives or dies by correct pointer and memory handling - the leaks, overflows, and dangling pointers you hunt here are exactly the bugs that crash kernels. The linked-list work also previews the intrusive kernel lists in the [Kernel Data Structures reference](../KernelDataStructures).
 
 ## Part 1: C Programming and Pointer Arithmetic
 
@@ -80,26 +80,26 @@ tags:
 
 Consider the following scenario using a doubly linked list (a linked list with both `prev` and `next` pointers so that you can point to both your previous and next neighbors).  If you turned this logic into a subroutine called, say, `swap`, then you could pass nodes `B` and `D` to this function and update the entire list.  
 
-* The initial doubly linked List is: `A->B->C->D->E`, and we wish to swap nodes B and D.
+- The initial doubly linked List is: `A->B->C->D->E`, and we wish to swap nodes B and D.
     - A: next = B
     - B: prev = A, next = C
     - C: prev = B, next = D
     - D: prev = C, next = E
     - E: prev = D
 
-* Update the neighbors of B and D:
+- Update the neighbors of B and D:
     - A's next should point to D, since D will follow A after the swap (where B used to be)
     - E's prev should point to B, since B will come before E after the swap (where D used to be)
     - C's prev should point to D, since D will come before C after the swap (where B used to be)
     - C's next should point to B, since B will come after C after the swap (where D used to be)
     
-* Update the pointers from B and D:
+- Update the pointers from B and D:
     - B's prev should become D's current prev, which is C
     - B's next should be D's current next, which is E
     - D's prev should beocme B's current prev, which is A
     - D's next should be B's current next, which is C
  
-* The final list structure is: `A->D->C->B->E`, with the following pointers:
+- The final list structure is: `A->D->C->B->E`, with the following pointers:
     - A: next = D
     - D: prev = A, next = C
     - C: prev = D, next = B
@@ -108,9 +108,9 @@ Consider the following scenario using a doubly linked list (a linked list with b
 
 Keep in mind, however, that in the general case, there may be some additional considerations, such as:
 
-* Some of the neighbors of these nodes may be `NULL` (for example, if the node you are swapping is at the beginning or end of the list).  Any time you perform an operation that dereferences a pointer (that is, `*a`, `a->x`, or `a[i]`), make sure the pointer `a` is not `NULL` with an `if` statement.  Otherwise, you'll get a segmentation fault.
-* The nodes being swapped may be adjacent (so the `next` and `prev` pointers are shared)
-* The nodes being swapped do not share a common neighbor (`C` in this example)
+- Some of the neighbors of these nodes may be `NULL` (for example, if the node you are swapping is at the beginning or end of the list).  Any time you perform an operation that dereferences a pointer (that is, `*a`, `a->x`, or `a[i]`), make sure the pointer `a` is not `NULL` with an `if` statement.  Otherwise, you'll get a segmentation fault.
+- The nodes being swapped may be adjacent (so the `next` and `prev` pointers are shared)
+- The nodes being swapped do not share a common neighbor (`C` in this example)
     
 You'll want to check for and test these boundary cases.  Draw yourself a diagram of this scenario, showing each step, and draw diagrams for the boundary cases to see how they differ.
 
@@ -139,9 +139,9 @@ Next, check if the nodes are adjacent (by asking if `node1->next` is `node2` or 
 
 When `node1` and `node2` are adjacent, the function must carefully update the pointers to maintain the integrity of the list. This involves:
 
-* Ensuring `node1` is always to the left of `node2` to simplify logic.
-* Correctly updating the prev and next pointers of `node1`, `node2`, and their neighboring nodes.
-* Updating the head pointer if `node1` was the head of the list at the start of the function (now it is `node2`); since we ensured that `node1` comes first in the adjacent scenario, we don't have to check `node2`.
+- Ensuring `node1` is always to the left of `node2` to simplify logic.
+- Correctly updating the prev and next pointers of `node1`, `node2`, and their neighboring nodes.
+- Updating the head pointer if `node1` was the head of the list at the start of the function (now it is `node2`); since we ensured that `node1` comes first in the adjacent scenario, we don't have to check `node2`.
 
 To simplify our logic, let's ensure that `node1` points to `node2` in the case where they're adjacent.  if the nodes are adjacent and `node2` points to `node1`, perform a standard swap so that we always swap adjacent nodes left to right:
 
@@ -154,40 +154,40 @@ node2 = tmp;
 
 To update the pointers, let's assume `node1` and `node2` are the nodes to be swapped, and `node1` is directly before `node2` in the list. The pointers to be updated include `node1->prev`, `node1->next`, `node2->prev`, `node2->next`, and potentially the `head` of the list if `node1` is the first node.  Then:
 
-* If `node1->prev` exists (meaning `node1` is not the head), set `node1->prev->next` to `node2` to link the previous node to `node2`.
-* If `node2->next` exists, set `node2->next->prev` to node1 to ensure the node after `node2` now points back to `node1`.
-* Set `node2->prev` to `node1->prev` to link `node2` to the previous node of `node1`.
-* Set `node1->next` to `node2->next` to link `node1` to the next node of `node2`.
-* Set `node1->prev` to `node2` and `node2->next` to `node1` to complete the swap by directly linking `node1` and `node2`.
+- If `node1->prev` exists (meaning `node1` is not the head), set `node1->prev->next` to `node2` to link the previous node to `node2`.
+- If `node2->next` exists, set `node2->next->prev` to node1 to ensure the node after `node2` now points back to `node1`.
+- Set `node2->prev` to `node1->prev` to link `node2` to the previous node of `node1`.
+- Set `node1->next` to `node2->next` to link `node1` to the next node of `node2`.
+- Set `node1->prev` to `node2` and `node2->next` to `node1` to complete the swap by directly linking `node1` and `node2`.
 
 #### Non-Adjacent Nodes
 
 For non-adjacent nodes, the function performs a more generalized swap. It involves:
 
-* Storing the prev and next pointers of both nodes to temporary variables.
-* Updating the pointers of the nodes surrounding `node1` and `node2` to point to the correct nodes after the swap.
-* Updating the head pointer if `node1` or `node2` was the head of the list at the start of the function (now it is the other node).  If `node1` was the head (`node1->prev` is NULL), update `head` to `node2`, and vice-versa for `node2`.
+- Storing the prev and next pointers of both nodes to temporary variables.
+- Updating the pointers of the nodes surrounding `node1` and `node2` to point to the correct nodes after the swap.
+- Updating the head pointer if `node1` or `node2` was the head of the list at the start of the function (now it is the other node).  If `node1` was the head (`node1->prev` is NULL), update `head` to `node2`, and vice-versa for `node2`.
 
 Updating the individual node pointers in the case of non-adjacent nodes, you have to deal with more pointers since the nodes are not directly linked to each other. You must update the pointers of `node1` and `node2`, as well as those of their previous and next nodes.
 
 Make temporary variables to hold the original node neighbors, since we'll be changing them (but also revising these later):
 
-* `temp1` stores `node1->prev`
-* `temp2` stores `node1->next`
-* `temp3` stores `node2->prev`
-* `temp4` stores `node2->next`
+- `temp1` stores `node1->prev`
+- `temp2` stores `node1->next`
+- `temp3` stores `node2->prev`
+- `temp4` stores `node2->next`
 
 Then, update `node1` as shown below, and also update `node2` in a similar way:
 
-* If `node1->prev` is not NULL, set `node1->prev->next` to `node2` to link the previous node of `node1` to `node2`.
-* Similarly, if `node1->next` exists, set `node1->next->prev` to `node2`.
+- If `node1->prev` is not NULL, set `node1->prev->next` to `node2` to link the previous node of `node1` to `node2`.
+- Similarly, if `node1->next` exists, set `node1->next->prev` to `node2`.
 
 Finally, update the immediate node neighbors to the temporaries we stored earlier:
 
-* Set `node1->prev` to `temp3` (the original `prev` of `node2`).
-* Set `node1->next` to `temp4` (the original `next` of `node2`).
-* Set `node2->prev` to `temp1` (the original `prev` of `node1`).
-* Set `node2->next` to `temp2` (the original `next` of `node1`).
+- Set `node1->prev` to `temp3` (the original `prev` of `node2`).
+- Set `node1->next` to `temp4` (the original `next` of `node2`).
+- Set `node2->prev` to `temp1` (the original `prev` of `node1`).
+- Set `node2->next` to `temp2` (the original `next` of `node1`).
 
 #### Testing
 

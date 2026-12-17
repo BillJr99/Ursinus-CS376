@@ -3,22 +3,26 @@ layout: default-standard
 permalink: /UbuntuDocker
 title: "CS376: Operating Systems - Launching an Ubuntu virtual machine with Docker"
 
+tags:
+  - linux
+  - docker
+  - setup
 ---
 
-# Getting a Linux Development Environment
+## Getting a Linux Development Environment
 
-Several assignments need standard Linux development tools (`gcc`, `gdb`, `valgrind`). How you get them depends on your computer. **Find your situation in the table below and follow that path** — you do not need to read the sections that do not apply to you.
+Several assignments need standard Linux development tools (`gcc`, `gdb`, `valgrind`). How you get them depends on your computer. **Find your situation in the table below and follow that path** - you do not need to read the sections that do not apply to you.
 
 | Your situation                                             | What to do                                               |
 | ---------------------------------------------------------- | -------------------------------------------------------- |
-| You already run **Linux** (native or WSL2 on Windows)       | [Native Linux — No VM Needed](#native-linux--no-vm-needed) |
+| You already run **Linux** (native or WSL2 on Windows)       | [Native Linux - No VM Needed](#native-linux--no-vm-needed) |
 | You run **Windows** and want an isolated Linux environment  | [Docker on Windows](#docker-on-windows)                  |
 | You run **macOS** (Intel or Apple Silicon)                  | [Docker on macOS](#docker-on-macos)                      |
 | You run **Linux** but want a disposable container           | [Docker on Linux](#docker-on-linux)                      |
 
 > These paths get you the *user-space* tools (`gcc`, `gdb`, `valgrind`) for the C assignments. The kernel projects use a separate QEMU virtual machine; see [Booting a Custom Linux Kernel](Projects/BootingCustomKernel) for that.
 
-## Native Linux — No VM Needed
+## Native Linux - No VM Needed
 
 If you are already on a Linux machine (including **Windows with WSL2**, or a Linux desktop/laptop, or a lab machine), you do **not** need Docker or any virtual machine at all. Just install the tools directly:
 
@@ -34,7 +38,7 @@ ulimit -c unlimited
 sudo sysctl -w kernel.core_pattern=core.%u.%p.%t
 ```
 
-On WSL2 specifically, core dumps sometimes land under `/mnt/wslg/dumps`. That is all you need — skip the rest of this page and start coding. The Docker sections below are only for people who cannot or prefer not to install these tools directly.
+On WSL2 specifically, core dumps sometimes land under `/mnt/wslg/dumps`. That is all you need - skip the rest of this page and start coding. The Docker sections below are only for people who cannot or prefer not to install these tools directly.
 
 ## Using Docker for an Isolated Ubuntu Environment
 
@@ -46,27 +50,27 @@ Install Docker and Git for **your** operating system using the matching section 
 
 ### Docker on Windows
 
-* Install **Docker Desktop**: [Windows installer](https://docs.docker.com/desktop/install/windows-install/).
-    * If you have the Windows Subsystem for Linux (WSL) installed, select the option during installation to use WSL. If you have VirtualBox or another virtualization tool installed (or do not have WSL), choose Hyper-V.
-    * (If you already use WSL2, consider the [Native Linux](#native-linux--no-vm-needed) path instead — it is simpler.)
-* Install **Git**: [Git for Windows](https://git-scm.com/downloads).
-* When you reach [Launching the Image](#launching-the-image), use the **Windows** volume-mount example (`/c/Users/<your user name>/...`).
+- Install **Docker Desktop**: [Windows installer](https://docs.docker.com/desktop/install/windows-install/).
+    - If you have the Windows Subsystem for Linux (WSL) installed, select the option during installation to use WSL. If you have VirtualBox or another virtualization tool installed (or do not have WSL), choose Hyper-V.
+    - (If you already use WSL2, consider the [Native Linux](#native-linux--no-vm-needed) path instead - it is simpler.)
+- Install **Git**: [Git for Windows](https://git-scm.com/downloads).
+- When you reach [Launching the Image](#launching-the-image), use the **Windows** volume-mount example (`/c/Users/<your user name>/...`).
 
 ### Docker on macOS
 
-* Install **Docker Desktop**: [Mac installer](https://docs.docker.com/desktop/install/mac-install/).
-    * The download page asks whether you want the Intel (x86) or Apple Silicon version. Click the Apple menu > "About This Mac": if it says Intel, choose x86/x64; if it says M1/M2/M3 or "Apple", choose Apple Silicon.
-* Install **Git**: [Git for Mac](https://git-scm.com/download/mac), or via a package manager:
-    * `sudo port install git` if you have [MacPorts](https://www.macports.org/), or `brew install git` if you have [Homebrew](https://brew.sh/).
-    * If you have neither (or the command fails), run `sudo xcode-select --install`, then install [MacPorts](https://www.macports.org/) or [Homebrew](https://brew.sh/) and re-run the appropriate command.
-* When you reach [Launching the Image](#launching-the-image), use the **macOS** volume-mount example (`/Users/<your user name>/...`).
+- Install **Docker Desktop**: [Mac installer](https://docs.docker.com/desktop/install/mac-install/).
+    - The download page asks whether you want the Intel (x86) or Apple Silicon version. Click the Apple menu > "About This Mac": if it says Intel, choose x86/x64; if it says M1/M2/M3 or "Apple", choose Apple Silicon.
+- Install **Git**: [Git for Mac](https://git-scm.com/download/mac), or via a package manager:
+    - `sudo port install git` if you have [MacPorts](https://www.macports.org/), or `brew install git` if you have [Homebrew](https://brew.sh/).
+    - If you have neither (or the command fails), run `sudo xcode-select --install`, then install [MacPorts](https://www.macports.org/) or [Homebrew](https://brew.sh/) and re-run the appropriate command.
+- When you reach [Launching the Image](#launching-the-image), use the **macOS** volume-mount example (`/Users/<your user name>/...`).
 
 ### Docker on Linux
 
-* Install **Docker Engine** from your distribution's packages or [Docker's Linux install guide](https://docs.docker.com/engine/install/), then add yourself to the `docker` group (`sudo usermod -aG docker $USER`) and log out/in.
-* Install **Git**: `sudo apt install git` (or your distribution's equivalent).
-* When you reach [Launching the Image](#launching-the-image), use the **Linux** volume-mount example (`/home/<your user name>/...`).
-* (Most Linux users are better served by the [Native Linux](#native-linux--no-vm-needed) path — Docker here is only for an isolated/disposable container.)
+- Install **Docker Engine** from your distribution's packages or [Docker's Linux install guide](https://docs.docker.com/engine/install/), then add yourself to the `docker` group (`sudo usermod -aG docker $USER`) and log out/in.
+- Install **Git**: `sudo apt install git` (or your distribution's equivalent).
+- When you reach [Launching the Image](#launching-the-image), use the **Linux** volume-mount example (`/home/<your user name>/...`).
+- (Most Linux users are better served by the [Native Linux](#native-linux--no-vm-needed) path - Docker here is only for an isolated/disposable container.)
     
 ## Creating an SSH Key to Log Into Your Virtual Machine
 
@@ -212,5 +216,5 @@ However, this will not have incoming SSH access or any of the software packages 
 
 ## References
 
-* [https://tecadmin.net/setting-up-ubuntu-docker-container-with-ssh-access/](https://tecadmin.net/setting-up-ubuntu-docker-container-with-ssh-access/)
-* [https://www.digitalocean.com/community/tutorials/how-to-share-data-between-the-docker-container-and-the-host](https://www.digitalocean.com/community/tutorials/how-to-share-data-between-the-docker-container-and-the-host)
+- [https://tecadmin.net/setting-up-ubuntu-docker-container-with-ssh-access/](https://tecadmin.net/setting-up-ubuntu-docker-container-with-ssh-access/)
+- [https://www.digitalocean.com/community/tutorials/how-to-share-data-between-the-docker-container-and-the-host](https://www.digitalocean.com/community/tutorials/how-to-share-data-between-the-docker-container-and-the-host)

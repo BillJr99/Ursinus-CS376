@@ -3,9 +3,13 @@ layout: default-standard
 permalink: /GDBValgrind
 title: "CS376: Operating Systems - Debugging and Memory Management in C with GDB and Valgrind"
 
+tags:
+  - debugging
+  - gdb
+  - valgrind
 ---
 
-# Helpful Debugging Tools: gdb and Valgrind
+## Helpful Debugging Tools: gdb and Valgrind
 
 ## Using gdb to Step Through your Code
 

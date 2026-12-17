@@ -3,9 +3,12 @@ layout: default-standard
 permalink: /KernelDataStructures
 title: "CS376: Operating Systems - Kernel Linked Lists, Locking, and File Data Structures"
 
+tags:
+  - kernel
+  - data structures
 ---
 
-# Kernel Data Structures: Linked Lists, Locking, and File Structures
+## Kernel Data Structures: Linked Lists, Locking, and File Structures
 
 ## Why This Matters
 
@@ -13,10 +16,10 @@ When you write a system call for the [Mailbox](Projects/Mailbox) or [System Call
 
 By the end of this page you should be able to:
 
-* Read and write code that uses `struct list_head`, `LIST_HEAD`, `list_add`, `list_del`, and `list_for_each_entry`.
-* Explain the `container_of` trick in your own words and trace it on a concrete example.
-* Choose between a spinlock and a semaphore/mutex, and explain why interrupt context changes that choice.
-* Describe what the kernel does when a user process calls `open()` and then `read()`.
+- Read and write code that uses `struct list_head`, `LIST_HEAD`, `list_add`, `list_del`, and `list_for_each_entry`.
+- Explain the `container_of` trick in your own words and trace it on a concrete example.
+- Choose between a spinlock and a semaphore/mutex, and explain why interrupt context changes that choice.
+- Describe what the kernel does when a user process calls `open()` and then `read()`.
 
 ---
 
@@ -41,7 +44,7 @@ struct list_head {
 };
 ```
 
-That is the entire definition (from `include/linux/list.h`). Notice there is **no data field at all** — a `list_head` only knows how to point at other `list_head`s. To make a list of *your* data, you embed a `list_head` inside your struct:
+That is the entire definition (from `include/linux/list.h`). Notice there is **no data field at all** - a `list_head` only knows how to point at other `list_head`s. To make a list of *your* data, you embed a `list_head` inside your struct:
 
 ```c
 struct mymessage {
@@ -165,10 +168,10 @@ Notice you never wrote `container_of` yourself and you never touched a raw `next
 
 ### Common Pitfalls
 
-* **Forgetting to initialize the head.** A `list_head` embedded in a struct must be initialized with `INIT_LIST_HEAD(&q->messages)` (the Mailbox project does this in `do_fork`). An uninitialized head has garbage `next`/`prev` and will crash on the first `list_add`.
-* **Using `list_for_each_entry` while deleting.** If you `list_del` a node during a plain `list_for_each_entry`, the loop follows a freed `next` pointer. Use the `_safe` variant, which stashes the next pointer before your loop body runs.
-* **Confusing the head with a data node.** The head is a sentinel; it is *not* a `mymessage`. Never call `container_of` on the head.
-* **Freeing the link instead of the container.** Call `kfree` on the `mymessage`, not on `&m->list` (they are the same address only when `list` is the first field — do not rely on that).
+- **Forgetting to initialize the head.** A `list_head` embedded in a struct must be initialized with `INIT_LIST_HEAD(&q->messages)` (the Mailbox project does this in `do_fork`). An uninitialized head has garbage `next`/`prev` and will crash on the first `list_add`.
+- **Using `list_for_each_entry` while deleting.** If you `list_del` a node during a plain `list_for_each_entry`, the loop follows a freed `next` pointer. Use the `_safe` variant, which stashes the next pointer before your loop body runs.
+- **Confusing the head with a data node.** The head is a sentinel; it is *not* a `mymessage`. Never call `container_of` on the head.
+- **Freeing the link instead of the container.** Call `kfree` on the `mymessage`, not on `&m->list` (they are the same address only when `list` is the first field - do not rely on that).
 
 ---
 
@@ -183,8 +186,8 @@ Your linked-list code above has a hidden danger: two CPUs (or an interrupt and y
 | Feature                    | Spinlock                                   | Semaphore / Mutex                          |
 | -------------------------- | ------------------------------------------ | ------------------------------------------ |
 | While waiting, the CPU...  | **spins** (busy-waits), doing no other work| **sleeps**; the scheduler runs other tasks |
-| Safe to hold while sleeping?| **No** — never block/sleep while holding one| Yes                                        |
-| Usable in interrupt context?| **Yes** (this is the main reason it exists)| **No** — interrupts cannot sleep           |
+| Safe to hold while sleeping?| **No** - never block/sleep while holding one| Yes                                        |
+| Usable in interrupt context?| **Yes** (this is the main reason it exists)| **No** - interrupts cannot sleep           |
 | Best for...                | very short critical sections               | longer critical sections that may sleep     |
 | Cost of waiting            | wastes CPU cycles, but no context switch   | context-switch overhead, but CPU stays busy |
 
@@ -192,10 +195,10 @@ The rule of thumb: **if the critical section is short and you might be in interr
 
 ### The Interrupt-Context Rule (the part people get wrong)
 
-An **interrupt handler** cannot go to sleep — there is no process context to put to sleep and later wake. This has two consequences:
+An **interrupt handler** cannot go to sleep - there is no process context to put to sleep and later wake. This has two consequences:
 
 1. Inside an interrupt handler you may **only** use spinlocks, never semaphores/mutexes.
-2. If a lock is *also* taken by an interrupt handler, then code in normal (process) context must disable interrupts while holding it — otherwise the interrupt could fire on the same CPU and spin forever waiting for a lock the interrupted code already holds. That is a self-**deadlock**. Use `spin_lock_irqsave(&lock, flags)` / `spin_unlock_irqrestore(&lock, flags)` for this case.
+2. If a lock is *also* taken by an interrupt handler, then code in normal (process) context must disable interrupts while holding it - otherwise the interrupt could fire on the same CPU and spin forever waiting for a lock the interrupted code already holds. That is a self-**deadlock**. Use `spin_lock_irqsave(&lock, flags)` / `spin_unlock_irqrestore(&lock, flags)` for this case.
 
 ### Worked Examples
 
@@ -263,10 +266,10 @@ Note the discipline: **do the pointer surgery inside the lock, but do the sleepi
 
 ### Common Pitfalls
 
-* **Sleeping while holding a spinlock** (calling `kmalloc(..., GFP_KERNEL)`, `copy_to_user`, or `mutex_lock`). This can deadlock the machine. `kmalloc` outside the lock, or use `GFP_ATOMIC` if you truly must allocate inside.
-* **Forgetting `_irqsave`** on a lock shared with an interrupt handler — an intermittent, hard-to-reproduce hang.
-* **Locking too much.** Holding one giant lock for the whole syscall serializes everything and kills performance. Lock only the shared structure, for as short a time as possible.
-* **Waking up inside the lock.** `wake_up_interruptible` can schedule; do it after `spin_unlock`.
+- **Sleeping while holding a spinlock** (calling `kmalloc(..., GFP_KERNEL)`, `copy_to_user`, or `mutex_lock`). This can deadlock the machine. `kmalloc` outside the lock, or use `GFP_ATOMIC` if you truly must allocate inside.
+- **Forgetting `_irqsave`** on a lock shared with an interrupt handler - an intermittent, hard-to-reproduce hang.
+- **Locking too much.** Holding one giant lock for the whole syscall serializes everything and kills performance. Lock only the shared structure, for as short a time as possible.
+- **Waking up inside the lock.** `wake_up_interruptible` can schedule; do it after `spin_unlock`.
 
 ---
 
@@ -299,15 +302,15 @@ The key insight: **the file descriptor `int` is just an index** into your proces
                   mode=O_RDONLY)                        block map)
 ```
 
-### What Happens on `open("hosts", O_RDONLY)` — Step by Step
+### What Happens on `open("hosts", O_RDONLY)` - Step by Step
 
 1. The C library issues the `open` **system call**, trapping into the kernel.
 2. The kernel does a **path lookup**: it walks the path one component at a time, consulting the **dentry cache** (`dcache`) for each name. A `dentry` links a name to an `inode`.
-3. When it reaches the final component, it has the file's **`inode`** — the on-disk record of the file's size, permissions, owner, and block locations. Permissions are checked here (this is exactly the check `forcewrite` skips in the [Syscall project](Projects/SyscallProcess)).
+3. When it reaches the final component, it has the file's **`inode`** - the on-disk record of the file's size, permissions, owner, and block locations. Permissions are checked here (this is exactly the check `forcewrite` skips in the [Syscall project](Projects/SyscallProcess)).
 4. The kernel allocates a new **`struct file`**, sets its offset `f_pos = 0` and its mode to `O_RDONLY`, and points it at the dentry/inode.
 5. The kernel finds the **lowest free slot** in the process's **fd table**, stores the `struct file*` there, and returns that slot number to the user. That integer is your file descriptor.
 
-### What Happens on `read(fd, buf, n)` — Step by Step
+### What Happens on `read(fd, buf, n)` - Step by Step
 
 1. `fd` indexes the process's fd table to find the `struct file*`.
 2. The kernel reads starting at the file's current offset `f_pos`, pulling data from the pages backing the `inode` (from the page cache, or from disk on a miss).
@@ -316,35 +319,35 @@ The key insight: **the file descriptor `int` is just an index** into your proces
 
 ### Worked Example: Why `fork()` Shares an Offset but a Second `open()` Does Not
 
-* After `fork()`, parent and child share the **same `struct file`** (the fd table entry is copied, but it points at the same object). If the child reads 100 bytes, the parent's next read starts at offset 100 — they share `f_pos`.
-* If instead each process calls `open()` separately, each gets its **own `struct file`** with its **own `f_pos`**, but both point at the **same `inode`**. Reads are independent.
+- After `fork()`, parent and child share the **same `struct file`** (the fd table entry is copied, but it points at the same object). If the child reads 100 bytes, the parent's next read starts at offset 100 - they share `f_pos`.
+- If instead each process calls `open()` separately, each gets its **own `struct file`** with its **own `f_pos`**, but both point at the **same `inode`**. Reads are independent.
 
 This distinction is a favorite exam question and explains a lot of "why did my file position jump?" bugs.
 
 ### Common Pitfalls
 
-* **Thinking the offset lives in the inode.** It lives in `struct file`. The inode is shared; the offset is per-open.
-* **Assuming `fd` numbers are global.** They are per-process indices. `fd 3` in two processes are unrelated unless inherited via `fork`.
-* **Forgetting `close()` frees the `struct file`, not the inode.** The inode persists as long as the file exists on disk (and is cached).
+- **Thinking the offset lives in the inode.** It lives in `struct file`. The inode is shared; the offset is per-open.
+- **Assuming `fd` numbers are global.** They are per-process indices. `fd 3` in two processes are unrelated unless inherited via `fork`.
+- **Forgetting `close()` frees the `struct file`, not the inode.** The inode persists as long as the file exists on disk (and is cached).
 
 ---
 
 ## Glossary
 
-* **Intrusive list** — a linked list where the link (`list_head`) is embedded inside your data struct rather than owning the data.
-* **`container_of`** — a macro that recovers a pointer to the enclosing struct given a pointer to one of its embedded members, by subtracting the member's offset.
-* **Sentinel head** — a `list_head` that marks the start of a circular list but holds no real payload.
-* **Critical section** — a region of code that touches shared data and must not run concurrently on two CPUs.
-* **Spinlock** — a lock whose waiter busy-waits (spins); safe in interrupt context, unsafe to sleep while holding.
-* **Semaphore / mutex** — a sleeping lock; the waiter is put to sleep and the CPU runs other work. Not usable in interrupt context.
-* **Interrupt context** — code running in response to a hardware interrupt; cannot sleep, so cannot use sleeping locks.
-* **File descriptor** — a small non-negative integer that indexes a process's file descriptor table.
-* **inode** — the on-disk (and in-memory) record describing a file: size, permissions, owner, and data block locations.
-* **dentry** — a directory-entry cache object linking a path-component name to an inode.
+- **Intrusive list** - a linked list where the link (`list_head`) is embedded inside your data struct rather than owning the data.
+- **`container_of`** - a macro that recovers a pointer to the enclosing struct given a pointer to one of its embedded members, by subtracting the member's offset.
+- **Sentinel head** - a `list_head` that marks the start of a circular list but holds no real payload.
+- **Critical section** - a region of code that touches shared data and must not run concurrently on two CPUs.
+- **Spinlock** - a lock whose waiter busy-waits (spins); safe in interrupt context, unsafe to sleep while holding.
+- **Semaphore / mutex** - a sleeping lock; the waiter is put to sleep and the CPU runs other work. Not usable in interrupt context.
+- **Interrupt context** - code running in response to a hardware interrupt; cannot sleep, so cannot use sleeping locks.
+- **File descriptor** - a small non-negative integer that indexes a process's file descriptor table.
+- **inode** - the on-disk (and in-memory) record describing a file: size, permissions, owner, and data block locations.
+- **dentry** - a directory-entry cache object linking a path-component name to an inode.
 
 ## See Also
 
-* [Mailbox Project](Projects/Mailbox) — apply the kernel linked list and locking material here.
-* [System Calls and Processes Project](Projects/SyscallProcess) — task list traversal and `lock_kernel()`.
-* [File I/O Assignment](Assignments/FileIO) and [File I/O Lab](Labs/FileIO) — the user-space side of the file structures above.
-* [GDB and Valgrind](GDBValgrind) — debugging tools, including kernel debugging with QEMU + gdb.
+- [Mailbox Project](Projects/Mailbox) - apply the kernel linked list and locking material here.
+- [System Calls and Processes Project](Projects/SyscallProcess) - task list traversal and `lock_kernel()`.
+- [File I/O Assignment](Assignments/FileIO) and [File I/O Lab](Labs/FileIO) - the user-space side of the file structures above.
+- [GDB and Valgrind](GDBValgrind) - debugging tools, including kernel debugging with QEMU + gdb.
