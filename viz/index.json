@@ -1,7 +1,7 @@
 {
  "course": "cs376",
  "site": "https://billjr99.github.io/Ursinus-CS376",
- "built": "2026-11-15 00:53",
+ "built": "2026-12-17 21:15",
  "examples": [
   {
    "id": "cs376-asmt-fileio-1",
@@ -148,7 +148,7 @@
    "viz": "c",
    "lang": "c",
    "page": "_pages/gdbvalgrind.md",
-   "line": 15,
+   "line": 19,
    "page_url": "https://billjr99.github.io/Ursinus-CS376/gdbvalgrind",
    "error": null,
    "steps": 8,
