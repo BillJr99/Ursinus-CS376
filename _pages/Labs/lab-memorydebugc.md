@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Debugging and Memory Management in C"
 
 info:
   coursenum: CS376
+  purpose: "Practice C pointers and manual memory management, then find memory bugs with gdb and Valgrind. Every operating system is written in C and depends on this."
   points: 100
   goals:
     - Apply dynamic memory allocation for primitive data types using malloc()
@@ -130,86 +131,44 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This lab reinforces the essential OS topics of *manual memory management*, *pointers and the process address space*, and *debugging systems code* with gdb and Valgrind. Every OS is written in C and lives or dies by correct pointer and memory handling - the leaks, overflows, and dangling pointers you hunt here are exactly the bugs that crash kernels. The linked-list work also previews the intrusive kernel lists in the [Kernel Data Structures reference](../KernelDataStructures).
+> **Core Concepts.** Operating systems are written in C and depend on correct pointer and memory handling. The leaks, overflows and dangling pointers you hunt here are the bugs that crash kernels. The linked-list work also previews the intrusive kernel lists in the [Kernel Data Structures reference](../KernelDataStructures). For the tools, see [GDB and Valgrind](../GDBValgrind).
 
-## Part 1: C Programming and Pointer Arithmetic
+## What to Do
 
-1. Define an `int*` pointer variable, and create an array of 10 integers using `malloc()`.  Then, assign values to that array, print their values, and `free()` the integers.  Verify that your program does not leak memory by running it against `valgrind` (and include the report you get from `valgrind` in your submission).
+You write four small C programs in Part 1, an `ArrayList` in Part 2, and debug three broken programs in Part 3. Work alone. Plan on eight to ten hours. Do the parts in order, and run Valgrind after each program.
 
-2. Using `malloc()`, create a `char**` pointer that contains 10 `char*`'s, then in a loop, initialize each of the 10 `char*`'s to a `char` array of size 15, and initialize each to a word of your choice (don't forget the null terminator `\0`) -- and print them to screen.  Again, free all your `malloc`'s, and verify the result with `valgrind`.  Use `strcpy` to copy a string into a `char*`, or, to create more interesting strings, you can use `sprintf` like this: `sprintf(a[i], "%s %d", "Bill", i);` creates the string `Bill` with the counter `i` appended to it after a space.
+### Part 1: C Programming and Pointer Arithmetic
 
-3. Write a function `sort()` that takes in an `int* a` and `int size`, and sorts the array using pointer arithmetic.  That is, you should not use array notation `a[n]` to refer to elements in your array, but rather direct pointer addressing `*(a+n)`
+1. Define an `int*` and use `malloc()` to make an array of 10 integers. Assign values, print them and `free()` them. Run `valgrind` and include its report.
+2. Use `malloc()` to make a `char**` that holds 10 `char*` pointers. In a loop, point each at a `char` array of size 15 and fill it with a word of your choice. Remember the null terminator `\0`. Print the words, `free` everything, and check with `valgrind`. To build strings such as `Bill 3`, use `sprintf(a[i], "%s %d", "Bill", i);`.
+3. Write `sort()`, which takes an `int* a` and an `int size` and sorts the array. Use pointer arithmetic, `*(a+n)`, and no array notation `a[n]`.
+4. Make a doubly linked list of structures with an `int` and `prev` and `next` pointers, named `struct ListNode`. Write a function that sorts it by swapping the nodes themselves, not the values inside them. The swap is described below. Test it by itself before you use it in the sort.
 
-4. Write another function to take in a linked list of `struct`s that you create (with an `int` data element, and a `struct ListNode*`), and sort the linked list. Note that you should swap the actual nodes and not just the values within those nodes.  More Details about the `swap` routine are given below.
+#### How Swapping Nodes Works
 
-### Swapping Linked List Nodes
+Take the list `A->B->C->D->E`, and swap B and D to get `A->D->C->B->E`. Draw it. These pointers change:
 
-Consider the following scenario using a doubly linked list (a linked list with both `prev` and `next` pointers so that you can point to both your previous and next neighbors).  If you turned this logic into a subroutine called, say, `swap`, then you could pass nodes `B` and `D` to this function and update the entire list.  
+- A's `next` becomes D. E's `prev` becomes B.
+- C's `prev` becomes D, and C's `next` becomes B.
+- B's `prev` becomes D's old `prev` (C), and B's `next` becomes D's old `next` (E).
+- D's `prev` becomes B's old `prev` (A), and D's `next` becomes B's old `next` (C).
 
-- The initial doubly linked List is: `A->B->C->D->E`, and we wish to swap nodes B and D.
-    - A: next = B
-    - B: prev = A, next = C
-    - C: prev = B, next = D
-    - D: prev = C, next = E
-    - E: prev = D
+Check for these special cases, and draw a diagram of each:
 
-- Update the neighbors of B and D:
-    - A's next should point to D, since D will follow A after the swap (where B used to be)
-    - E's prev should point to B, since B will come before E after the swap (where D used to be)
-    - C's prev should point to D, since D will come before C after the swap (where B used to be)
-    - C's next should point to B, since B will come after C after the swap (where D used to be)
-    
-- Update the pointers from B and D:
-    - B's prev should become D's current prev, which is C
-    - B's next should be D's current next, which is E
-    - D's prev should beocme B's current prev, which is A
-    - D's next should be B's current next, which is C
- 
-- The final list structure is: `A->D->C->B->E`, with the following pointers:
-    - A: next = D
-    - D: prev = A, next = C
-    - C: prev = D, next = B
-    - B: prev = C, next = E
-    - E: prev = B 
+- A neighbor is `NULL` because a node is at the start or end of the list. Test every pointer for `NULL` before you use `*a`, `a->x` or `a[i]`, or you will get a segmentation fault.
+- The two nodes are adjacent, so they share pointers.
+- The two nodes do not share a neighbor like C above.
 
-Keep in mind, however, that in the general case, there may be some additional considerations, such as:
-
-- Some of the neighbors of these nodes may be `NULL` (for example, if the node you are swapping is at the beginning or end of the list).  Any time you perform an operation that dereferences a pointer (that is, `*a`, `a->x`, or `a[i]`), make sure the pointer `a` is not `NULL` with an `if` statement.  Otherwise, you'll get a segmentation fault.
-- The nodes being swapped may be adjacent (so the `next` and `prev` pointers are shared)
-- The nodes being swapped do not share a common neighbor (`C` in this example)
-    
-You'll want to check for and test these boundary cases.  Draw yourself a diagram of this scenario, showing each step, and draw diagrams for the boundary cases to see how they differ.
-
-### Linked List Node Swapping Implementation Strategy
-
-The goal of our `swap` function is to interchange two nodes (`node1` and `node2`) within the list without altering the actual data contained within any node. This function needs to handle two primary scenarios:
-
-1. Swapping adjacent nodes.
-2. Swapping non-adjacent nodes.
-
-Additionally, the function must correctly update the head of the list if either of the nodes being swapped is the first node in the list.
-
-To do this, the prototype of your swap function will look like this, where `struct ListNode` is a doubly-linked list with `prev` and `next` pointers:
+The prototype is below. `head` is a `struct ListNode **` so that you can assign `*head = something`:
 
 ```c
 void swap(struct ListNode **head, struct ListNode *node1, struct ListNode *node2);
 ```
 
-`head` is passed as a `struct ListNode **` because it is a pointer to a `struct ListNode`, but itself must be passed as a pointer so that it can be dereferenced for assignment (i.e., `*head = something`).  
+1. If `*head` is `node1` or `node2`, set `*head` to the other one, so `head` still points at the start of the list.
+2. Check whether the nodes are adjacent, and use the matching case below.
 
-First, check if `*head` is equal to `node1` or `node2`.  If so, you'll want to set `*head` to the other node, since we're swapping with that node.  That way, the `head` will still point to the beginning of the list.
-
-Next, check if the nodes are adjacent (by asking if `node1->next` is `node2` or vice-versa), and execute either the adjacent nodes algorithm or the non-adjacent nodes algorithm below depending on what you find.  
-
-#### Adjacent Nodes
-
-When `node1` and `node2` are adjacent, the function must carefully update the pointers to maintain the integrity of the list. This involves:
-
-- Ensuring `node1` is always to the left of `node2` to simplify logic.
-- Correctly updating the prev and next pointers of `node1`, `node2`, and their neighboring nodes.
-- Updating the head pointer if `node1` was the head of the list at the start of the function (now it is `node2`); since we ensured that `node1` comes first in the adjacent scenario, we don't have to check `node2`.
-
-To simplify our logic, let's ensure that `node1` points to `node2` in the case where they're adjacent.  if the nodes are adjacent and `node2` points to `node1`, perform a standard swap so that we always swap adjacent nodes left to right:
+**Adjacent nodes.** Make sure `node1` is the left one. If `node2` points to `node1`, interchange them first:
 
 ```c
 struct ListNode* tmp;
@@ -218,89 +177,52 @@ node1 = node2;
 node2 = tmp;
 ```
 
-To update the pointers, let's assume `node1` and `node2` are the nodes to be swapped, and `node1` is directly before `node2` in the list. The pointers to be updated include `node1->prev`, `node1->next`, `node2->prev`, `node2->next`, and potentially the `head` of the list if `node1` is the first node.  Then:
+With `node1` directly before `node2`:
 
-- If `node1->prev` exists (meaning `node1` is not the head), set `node1->prev->next` to `node2` to link the previous node to `node2`.
-- If `node2->next` exists, set `node2->next->prev` to node1 to ensure the node after `node2` now points back to `node1`.
-- Set `node2->prev` to `node1->prev` to link `node2` to the previous node of `node1`.
-- Set `node1->next` to `node2->next` to link `node1` to the next node of `node2`.
-- Set `node1->prev` to `node2` and `node2->next` to `node1` to complete the swap by directly linking `node1` and `node2`.
+1. If `node1->prev` exists, set `node1->prev->next` to `node2`.
+2. If `node2->next` exists, set `node2->next->prev` to `node1`.
+3. Set `node2->prev` to `node1->prev`.
+4. Set `node1->next` to `node2->next`.
+5. Set `node1->prev` to `node2`, and `node2->next` to `node1`.
 
-#### Non-Adjacent Nodes
+**Non-adjacent nodes.** Save the neighbors first, since you are about to change them:
 
-For non-adjacent nodes, the function performs a more generalized swap. It involves:
+- `temp1` is `node1->prev`, `temp2` is `node1->next`, `temp3` is `node2->prev` and `temp4` is `node2->next`.
 
-- Storing the prev and next pointers of both nodes to temporary variables.
-- Updating the pointers of the nodes surrounding `node1` and `node2` to point to the correct nodes after the swap.
-- Updating the head pointer if `node1` or `node2` was the head of the list at the start of the function (now it is the other node).  If `node1` was the head (`node1->prev` is NULL), update `head` to `node2`, and vice-versa for `node2`.
+Then:
 
-Updating the individual node pointers in the case of non-adjacent nodes, you have to deal with more pointers since the nodes are not directly linked to each other. You must update the pointers of `node1` and `node2`, as well as those of their previous and next nodes.
+1. If `node1->prev` exists, set `node1->prev->next` to `node2`. If `node1->next` exists, set `node1->next->prev` to `node2`.
+2. Do the same for `node2`'s neighbors, pointing them at `node1`.
+3. Set `node1->prev` to `temp3` and `node1->next` to `temp4`.
+4. Set `node2->prev` to `temp1` and `node2->next` to `temp2`.
 
-Make temporary variables to hold the original node neighbors, since we'll be changing them (but also revising these later):
+Test the swap on adjacent nodes, non-adjacent nodes and the head of the list before you use it in `sort`.
 
-- `temp1` stores `node1->prev`
-- `temp2` stores `node1->next`
-- `temp3` stores `node2->prev`
-- `temp4` stores `node2->next`
+### Part 2: The `ArrayList`
 
-Then, update `node1` as shown below, and also update `node2` in a similar way:
+Make a `struct` for your `ArrayList` with three fields: a pointer to the array, the allocated size (start at 10 `int`s) and the number of elements stored (start at 0).
 
-- If `node1->prev` is not NULL, set `node1->prev->next` to `node2` to link the previous node of `node1` to `node2`.
-- Similarly, if `node1->next` exists, set `node1->next->prev` to `node2`.
+1. Use `malloc()` and `realloc()` to make an empty array of size 10. Write `add()`, `remove()` and `get()` for it.
+2. When `add` runs past the end, `realloc` so there is room for one more element, and update the stored size.
+3. Time adding 100000 elements (or more) with `time ./a.out`.
+4. Change the program to double the size each time it needs more room. Time it again and write down what you see.
 
-Finally, update the immediate node neighbors to the temporaries we stored earlier:
+C passes arguments by value, so changing a local parameter does not change the caller's variable. If you pass a pointer to your `struct`, you can set `myArrayList->array = realloc(...)` and the change lasts. If you pass the array itself and want to change where it points, pass an `int**` and assign through it, `*x = something;`. A rule of thumb: to change a parameter of type `T`, pass a `T *`.
 
-- Set `node1->prev` to `temp3` (the original `prev` of `node2`).
-- Set `node1->next` to `temp4` (the original `next` of `node2`).
-- Set `node2->prev` to `temp1` (the original `prev` of `node1`).
-- Set `node2->next` to `temp2` (the original `next` of `node1`).
-
-#### Testing
-
-Be sure to test your `swap` function with a linked list, by swapping adjacent nodes, non-adjacent nodes, the head of the list, and other test cases.  Do this **before** attempting to use it in your `sort` function.
-
-## Part 2: Implementing the `ArrayList` Structure
-
-I recommend creating a `struct` to represent your `ArrayList`, which contains a pointer to the array, the current size of the array (for example, large enough to hold 10 `int`s), and the number of elements currently stored in the array (initially `0`).
-
-Write a program that, using `malloc()` and `realloc()`, creates an empty array of initial size `n=10`.  Write `add()`, `remove()` and `get()` functions for your structure which manipulate the array accordingly.  When adding beyond the end of the array, reallocate space such that the array contains one more element.  
-
-### Reallocating the Array Size Dynamically
-
-Note that the `add` function might call `realloc`, and if so, you'll update the parameter for your maximum array size.  For now, increase the maximum size by `1` every time you need to `realloc`.
-
-#### Being Careful about Modifying Function Parameters
-
-C uses pass-by-value semantics, so modifications to local parameters are made to local copies of those parameter values; they do not update the variable in the calling function.  So, if you are using a `struct` to represent your `ArrayList`, you can simply pass a pointer to that structure, and you can freely update the fields inside that `struct`.  You can, for example, set `myArrayList->array = realloc...` assuming `myArrayList` is a `struct ArrayList *`, and those changes will persist when your function returns.
-
-However, if you pass the array directly, you'll need pass the array as an `int**` -- a pointer to the variable that contains the pointer to your array.  This way, you can modify the parameter as if it was passed by reference.  Although you can pass an `int *` array parameter to a function and make statements like `a[i] = 0;`, this is because this statement is equivalent to `*(a+i) = 0;`, which does indeed dereference the pointer to the address!  
-
-A good rule of thumb is that if you ever have a statement like `x = something;` where `x` is a local parameter, you'll want to dereference it so that the modification persists beyond the function call.  That means passing a pointer to the parameter, even if the parameter itself is already a pointer.  So, if `x` is an `int`, pass an `int *`, and if `x` is an `int *`, pass an `int**`.  Then, update your statement to `*x = something;`.
-
-### Experimenting with the Program's Performance
-
-Time your program (using the command `time ./a.out ...`) for adding `100000` elements (or more).  
-
-Then, modify the program such that it increases in size by a factor of `2` times the previous size.  Time it again.  What do you observe?
-
-### Extra Credit (15%): Adding Items to and Removing Items from the Middle of an Array
-
-It is fine to simply add and remove from the end of the array for this assignment.  If you are adding or removing to the middle of an array, you'll need to shift the remaining elements right or left to make room for the newly added element, or to remove the outgoing one.  The `memcpy` function can help you to shift the array elements around.  Consider the function prototype:
+**Extra credit (15%): add and remove in the middle.** Shift the elements that follow to make room or close the gap. `memmove` is safe for overlapping memory:
 
 ```c
 #include <stdlib.h>
 void *memmove(void *dest, const void *src, size_t size);
 ```
 
-Be sure your `dest` address and `size` parameters reflect the size of the type you are moving.  That is, if you are moving an `int`, then you will want to multiply the offset shift amount by `sizeof(int)`.
+Multiply the shift by `sizeof(int)`. To remove at index `n`, move the elements after `n` one place left. The number of bytes is the count of elements from `n` to the end times `sizeof(int)`. To add at `n`, move them one place right, and resize first if needed. Update the element count in both cases.
 
-To remove an item from the middle (say, from index `n`), you can shift the array starting at the address of `src[n]` to the left by 1.  You'll need to calculate these addresses like you did in Part 1, Problem 3 above.  You'll also need to calculate the `size` (the number of bytes to move): this is all the elements from position `n` to the end of the list, multiplied by `sizeof(int)`.  Similarly, to add an item to the middle, you could shift all the elements starting from address `src[n+1]` to the end of the array, to a destination address that is one `sizeof(int)` more than the source address.  As a hint, shifting to the right involves shifting to a destination address that is greater than the source address; shifting to the left is a shift to a destination address that is less than the source address.  Don't forget to update the number of elements in the array in both the `add` and `remove` cases, and be sure to resize the array if needed when adding.
+### Part 3: Bug Hunt
 
-## Part 3: Bug Hunt
+For each program, run it, then run it under a debugger and under `valgrind`. Report the commands you ran and what they showed, describe the bug and fix it.
 
-For each example, run the program, and run it through the step debugger and valgrind to determine the bugs.  Provide the commands you ran and the reports you got, describe the problem, and fix the code!
-
-### Step 1
+#### Bug 1
 
 <!-- run: id=cs376-lab-memorydebugc-1 viz=c -->
 ```c
@@ -317,7 +239,7 @@ int main() {
 ```
 [Visualize this example](https://billjr99.github.io/Ursinus-CS376/viz/#cs376-lab-memorydebugc-1) <!-- code-viz link -->
 
-### Step 2
+#### Bug 2
 
 <!-- run: id=cs376-lab-memorydebugc-2 viz=c -->
 ```c
@@ -334,7 +256,7 @@ int main() {
 ```
 [Visualize this example](https://billjr99.github.io/Ursinus-CS376/viz/#cs376-lab-memorydebugc-2) <!-- code-viz link -->
 
-### Step 3
+#### Bug 3
 
 ```c
 #include <stdio.h>
@@ -346,25 +268,37 @@ int main() {
 }
 ```
 
-## Makefile Requirements
+### Makefile
 
-Include a `Makefile` with your submission supporting the following standard targets:
+Every target below must exist.
 
-| Target       | What it must do                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `make`       | Compile all of your programs with `-g` (debug symbols) and no errors.               |
-| `make run`   | Build if needed and run your primary program.                                        |
-| `make test`  | Build if needed and run your programs under Valgrind (`valgrind --leak-check=full`), showing observable output. |
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles all programs with `-g` and no errors. |
+| `make run` | Builds if needed and runs your main program. |
+| `make test` | Builds if needed and runs your programs under `valgrind --leak-check=full`. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - All `.c` and `.h` files for Part 1, Part 2 and Part 3
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` (or writeup) with the commands you ran and what you found in the Bug Hunt
-   - The valgrind reports
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - All `.c` and `.h` files for Parts 1, 2 and 3.
+   - `Makefile` with the targets above.
+   - `README` with the commands you ran and what you found in the Bug Hunt.
+   - The `valgrind` reports.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each program and each Bug Hunt step, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Every Part 1 and Part 2 program shows no leaks and no errors under `valgrind --leak-check=full`.
+- Your sort works on a list of one node, two nodes, and a list in reverse order.
+- Your doubling version of Part 2 is much faster than the grow-by-one version.
+- In each bug, you can name the line that is wrong and what `valgrind` said about it.
+- `make clean` leaves only your source files.
