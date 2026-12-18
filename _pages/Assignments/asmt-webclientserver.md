@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Web Client and Server"
 
 info:
   coursenum: CS376
+  purpose: "Write a small web client and web server in C. Sockets are file descriptors, so you practice the same read and write calls on a network connection."
   points: 100
   goals:
     - Explain HTTP request and response structures, including methods, headers, and bodies, through the practical implementation of an HTTP client and server.
@@ -125,32 +126,19 @@ tags:
 
 ---
 
-## Assignment: Building an HTTP Client and Server
+> **Core Concepts.** Sockets are file descriptors too. The `read` and `write` calls from the [File I/O assignment](FileIO) work here, but on a network connection instead of a disk file. The [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures) explains what a descriptor is.
 
-## Overview
+## What to Do
 
-> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *interprocess communication over sockets*, *the client-server model*, and *the system-call interface to the network stack* (`socket`, `bind`, `listen`, `accept`, `connect`, `read`/`write`). Sockets are file descriptors too, so the same `read`/`write` and file-descriptor concepts from the [File I/O assignment](FileIO) and the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures) apply directly here - you are just reading and writing to a network endpoint instead of a disk file.
+You write two programs: an HTTP client that fetches a page, and an HTTP server that serves files. Work alone. Plan on six to eight hours. Build the client first, and test it against a real site.
 
-In this assignment, you will develop a basic HTTP client and a corresponding HTTP server. This exercise aims to deepen your understanding of HTTP protocols, network sockets, and the client-server model. By the end of this assignment, you will have a functional understanding of HTTP headers, bodies, and error codes, along with practical experience in handling network communications.
+### Part 1: HTTP Client
 
----
+The client sends a GET request and prints the whole response.
 
-## Part 1: HTTP Client
-
-### Objective
-
-Your task is to create an HTTP client that sends a GET request to a specified web server and displays the server's response.
-
-### Requirements
-
-1. **Command-Line Arguments**: Your program should accept command-line arguments for:
-   - The hostname of the web server.
-   - The page to request (e.g., `/index.html`).
-   - The port number (default to 80, but allow custom ports).
-
-2. **Network Sockets**: Utilize network sockets to establish a connection with the server. You can use the CSAPP `open_clientfd()` function for this purpose.
-
-3. **HTTP Request Format**: Construct and send an HTTP GET request in the following format:
+1. Accept three command-line arguments: the hostname, the page to request (such as `/index.html`) and the port number. The port defaults to 80 but a custom one is allowed.
+2. Connect with a network socket. You may use the CSAPP `open_clientfd()` function. The CSAPP echo client is a good model.
+3. Send a request in this format, with the placeholders filled in from the arguments:
 
 ```
 GET /[page] HTTP/1.1\r\n
@@ -158,79 +146,61 @@ Host: [hostname]\r\n
 \r\n
 ```
 
-Ensure that the `[page]` and `[hostname]` placeholders are replaced with the appropriate command-line arguments.
+4. Read the server's response until it ends and print it.
 
-4. **Response Handling**: Read and display the entire response from the server.
-
-5. **Reference**: Use the CSAPP echo client as a guide for handling network communications.
-
-### Example Usage
+Run it like this:
 
 ```bash
 $ ./httpClient www.example.com /index.html 80
 ```
 
-## Part 2: HTTP Server
+### Part 2: HTTP Server
 
-### Objective
+The server listens for connections, reads each GET request, and sends back the file it names.
 
-Develop an HTTP server that listens for connections, processes GET requests, and serves the requested files.
+1. Accept a port number as a command-line argument.
+2. Make a listening socket with `socket()` or the CSAPP `open_listenfd()`, then call `accept()` in a loop. The CSAPP echo server is a good model.
+3. Read each request, which looks like `GET /path HTTP/1.1\r\n\r\n`. Tokenize it to get the method and the path, and check the method.
+4. If the file exists, read it and send its contents. If not, send an error code such as `404 Not Found`. The CSAPP file examples show how to handle descriptors.
+5. Send the headers a browser needs, such as `Content-Type`.
+6. Handle network errors and malformed requests without crashing.
 
-### Requirements
-
-1. **Command-Line Argument**: The server should accept a port number as a command-line argument.
-
-2. **Socket Creation and Listening**: Use `socket()` or CSAPP `open_listenfd()` to create a listening socket. The server should continuously listen for incoming connections using `accept()`.
-
-3. **Request Processing**:
-   - The server should read HTTP requests of the form `GET /path HTTP/1.1\\r\\n\\r\\n`.
-   - Tokenize the request string to extract the HTTP method (verb) and the requested path.
-   - Validate the HTTP method and handle the request accordingly.
-
-4. **Response Handling**:
-   - If the file exists, read the file and send its contents back to the client.
-   - If the file does not exist, send an appropriate HTTP error code, such as `404 Not Found`.
-
-5. **File Operations**: Refer to the CSAPP file read/write examples for handling file descriptors.
-
-6. **Reference**: Use the CSAPP echo server as a template for managing connections and requests.
-
-### Example Usage
+Run it like this, then fetch from it with your client or a browser:
 
 ```bash
 $ ./httpServer 8080
 ```
 
-### Additional Guidelines
-- **Error Handling:** Implement robust error handling for both client and server, including handling network errors and malformed requests.
-- **HTTP Headers and Bodies:**
-  - **Client:** Ensure proper formatting of the HTTP request headers.
-  - **Server:** Include necessary headers in the response, such as Content-Type.
-- **HTTP Error Codes:** The server should be able to handle common HTTP errors, such as 404 Not Found.
+### Part 3: Makefile
 
-## Part 3: Makefile
+Write one makefile, or one each for the client and server. Every target below must exist.
 
-Provide a makefile (or two) to build and run your client and server.
-
-### Makefile Requirements
-
-Your submission must include a `Makefile` supporting the following standard targets (you may split these across separate client/server makefiles, but every target below must exist):
-
-| Target       | What it must do                                                                    |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `make`       | Compile the client and server with no errors.                                       |
-| `make run`   | Build if needed and launch the server (and/or run the client against it).           |
-| `make test`  | Build if needed and run your test cases (e.g., client requests against your server for several status codes), printing observable pass/fail output. |
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean.|
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles the client and server with no errors. |
+| `make run` | Builds if needed and starts the server, or runs the client against it. |
+| `make test` | Builds if needed and runs tests, such as client requests for several status codes, printing pass or fail. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - The client source and the server source
-   - `Makefile` (or one makefile each for the client and server) with the targets in the Makefile Requirements table above
-   - `README` that says how to build and run both programs and what output to expect
-   - The web files (for example `index.html`) that your tests request
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - The client source and the server source.
+   - The makefile or makefiles, with the targets above.
+   - `README` that says how to build and run both programs and what output to expect.
+   - The web files (such as `index.html`) that your tests request.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each part of the client and server, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Fetch a page from a real site with your client and compare it to what a browser shows.
+- Start your server, then fetch an existing file and a missing one. You should get the file, then a `404`.
+- Send a malformed request with `nc`. The server should not crash.
+- `make clean` leaves only your source files.
