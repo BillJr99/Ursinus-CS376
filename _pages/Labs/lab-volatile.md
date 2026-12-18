@@ -295,6 +295,8 @@ Every target below must exist.
 | `make test` | Builds if needed and runs both versions, or helgrind, showing pass or fail. |
 | `make clean` | Removes executables, object files and core dumps. |
 
+For more on why a semaphore or mutex is needed here, read Downey, *The Little Book of Semaphores*, [Chapter 3.7](https://greenteapress.com/semaphores/LittleBookOfSemaphores.pdf).
+
 ## What to Turn In
 
 Make one Canvas submission. You work on your own.
