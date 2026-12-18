@@ -292,7 +292,7 @@ gdb linux-2.6.22.19/vmlinux
 (gdb) backtrace                 # see the call stack
 ```
 
-This is the gdb workflow from [GDB and Valgrind](../GDBValgrind), applied to a program that is the whole kernel, reached over a remote connection. Bochs and its built-in debugger work too, but QEMU with gdb is the one to use here.
+This is the gdb workflow from [GDB and Valgrind](../GDBValgrind), applied to a program that is the whole kernel, reached over a remote connection. [Bochs](https://bochs.sourceforge.io/) and its built-in debugger work too, but QEMU with gdb is the one to use here.
 
 **Common mistakes.** Pointing gdb at `bzImage` instead of `vmlinux`. Forgetting `-S`, so the kernel runs past your breakpoint before gdb attaches. Attaching to an old `vmlinux` after you rebuilt, so the symbols no longer match the image you booted.
 
@@ -306,6 +306,15 @@ A patch is one file that holds your changes and that others can apply to their o
 cd ~
 diff -ruB linux-2.6.22.19 pristine_linux >my.patch
 ```
+
+> **You do not need to `make clean` before diffing.** The `-r` flag makes `diff` recurse the trees, and because `pristine_linux` was never built, any object files (`.o`, `.cmd`, `bzImage`, etc.) exist **only** in your built `linux-2.6.22.19` tree. With `diff -ruB`, files that appear in just one tree are reported with a single `Only in linux-2.6.22.19: ...` line rather than a full binary dump, so they add only a trivial one-liner to your patch and do not bloat it. (The `-B` flag additionally ignores changes that only add or remove blank lines.) Cleaning first does no harm, but it is not necessary - you can generate a usable patch at any time.
+>
+> If you would still prefer a spotless patch with no `Only in ...` noise at all, you *may* run `make clean` in `linux-2.6.22.19` first, but this is optional:
+>
+> ```
+> cd linux-2.6.22.19 && make clean && cd ..
+> diff -ruB linux-2.6.22.19 pristine_linux >my.patch
+> ```
 
 To get the patch out of the virtual machine, you can mount the image on a Linux computer with `libguestfs-tools`:
 
