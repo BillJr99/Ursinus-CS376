@@ -403,6 +403,8 @@ Write a syscall `forcewrite` that takes an `int` file descriptor like `sys_write
 
 Test it by making a read-only file and writing to it anyway. Write a paragraph on how your `forcewrite` differs from the stock `sys_write`, what you changed exactly, and why.
 
+For more on how Linux manages processes, read [Linux Kernel Process Management](https://web.archive.org/web/20250207152722/http://www.informit.com/articles/article.aspx?p=370047).
+
 ### Common Mistakes
 
 - Missing one of the three places a syscall is registered: the function, `syscalls.h`, and `syscall_table.S` with `unistd.h`. A missing entry gives `-ENOSYS` at run time.
