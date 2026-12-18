@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Shell"
 
 info:
   coursenum: CS376
+  purpose: "Use the UNIX shell, then write your own in C. You practice fork, exec, wait, signals and redirection, the calls behind every command you type."
   points: 100
   goals:
     - To use an editor in the non-graphical Unix environment.
@@ -120,67 +121,50 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This lab reinforces the essential OS topics of *processes and process creation* (`fork`/`exec`/`wait`), *signals*, and *the shell as the user's interface to the kernel*. Writing your own shell demystifies what happens every time you type a command: a process is forked, a program is loaded into it, and the parent waits for it to finish. These are the same process-management ideas you manipulate directly in the kernel [System Calls project](../Projects/SyscallProcess).
+> **Core Concepts.** Writing a shell shows what happens every time you type a command: the shell forks, loads a program into the child, and waits for it to finish. These are the same process ideas you use in the kernel [System Calls project](../Projects/SyscallProcess). You also practice signals and the shell as the user's interface to the kernel.
 
-## Part 1: Exploring the UNIX Shell
+## What to Do
 
-- Create a subfolder in your home directory and populate it with a number of files (their names and contents do not matter).  Give them different file permissions (they don't matter -- just mix them up).  Make some directories as well.  
+There are three parts: commands to type, an editor tutorial, and a shell you write in C. Work alone. Plan on ten to twelve hours, most of it in Part 3.
 
-- Within this subdirectory:
+### Part 1: Exploring the UNIX Shell
 
-  - Write a UNIX command to find all files that are files (that is, not directories -- and even files that are in subdirectories)
-  - Write a UNIX command to find all directories (even subdirectories)
-  - Write a UNIX command to change file permissions on all files to 600
-  - Write a UNIX command to change all file permissions on all directories to 755
+Make a folder in your home directory and fill it with files of any names and contents. Give them different permissions and make a few subfolders. Then write one command for each of these, and record the commands:
 
-- Write a UNIX command to replace all instances of the word "foo" in a file with "bar"
+1. Find all files, including those in subfolders, and not the directories.
+2. Find all directories, including subdirectories.
+3. Change the permissions of all files to 600.
+4. Change the permissions of all directories to 755.
+5. Replace every "foo" in a file with "bar".
+6. Use a pipe to join `ls` and `sort` and list your files alphabetically.
+7. Use a pipe with `du` and `sort` to list the files in your home directory from smallest to largest. Sort the sizes as numbers, not as text.
+8. Use a pipe with `ls` and `wc` to count the files in the current folder.
+9. `ps -auxw` lists every process of every user. Use `grep` and `cut` with it to print the pid of every process your user is running.
 
-- Use the UNIX pipe to connect the ls command and the sort command to print all of your files in alphabetical order.
+### Part 2: The vim Editor
 
-- Use the UNIX pipe with the du and sort commands to list all files in your home directory, sorted from smallest file to largest file.  Be careful not to sort the sizes "alphabetically" but rather "numerically."
+Run `vimtutor` and finish it. It teaches you to edit files from the console, with no graphical editor.
 
-- Use the UNIX pipe with the ls and wc commands to print the number of files in your current working directory.
+### Part 3: Write a Shell
 
-- The command `ps -auxw` prints all processes being executed by all users.  Use the `grep` and `cut` commands in conjunction with the `ps` command to print the `pid` number of all processes being executed by your user ID.
+You write a simple shell in C. It runs commands with options, redirects standard input and output, and handles the signals `SIGINT` and `SIGCHLD`. Pipes are not required. After it starts a command, the shell waits for that command to finish before it prints the prompt again. Running commands in the background is optional.
 
-## Part 2: The vim Editor
+It must do three things:
 
-Run and complete the `vimtutor` program to learn how to edit files through your console without a GUI.
+1. Show a prompt and wait for input.
+2. Run commands with arguments, such as `ls -l /home`.
+3. Redirect input and output, such as `cat < input.txt > output.txt`.
 
-## Part 3: Shell Architecture
+It must also handle two signals:
 
-You will create a simple shell program in C that allows the user to execute commands with options and redirect standard input/output. Your shell will need to handle signals appropriately, specifically `SIGINT` and `SIGCHLD`.  You do not need to support running processes in the background; after a command execution, your shell should wait until the child process has finished before returning to the prompt.
+1. `SIGINT` (Ctrl+C) must not end the shell. The shell sends it on to the foreground process, if there is one.
+2. When a child ends, the shell gets `SIGCHLD`. Reap the children with `waitpid()` in a loop.
 
-### Fundamental Elements
+Build it in the steps below. Test after each step.
 
-#### Basic Shell Functionality
-1. **Prompt**: The shell should display a prompt and wait for user input.
-2. **Command Execution**: Your shell should allow the user to run commands with arguments. For example, `ls -l /home`.
-3. **Input/Output Redirection**: Implement redirection of standard input and standard output. For instance, `cat < input.txt > output.txt`.  You do not need to support pipes.
+#### Step 1: The Loop and the Prompt
 
-#### Signal Handling
-1. **SIGINT Handling**: Your shell should catch the `SIGINT` signal (Ctrl+C). It should not terminate the shell but should forward the `SIGINT` signal to the currently running foreground process, if there is one.
-2. **SIGCHLD Handling**: When a child process terminates, `SIGCHLD` will be sent to your shell. Your shell should forward `SIGCHLD` to the currently running process using `kill()`.
-3. **Reaping Child Processes**: Use `waitpid()` in a loop to reap any child processes whenever `SIGCHLD` is received.
-
-#### Makefile
-
-Provide a makefile that builds and runs your shell.  Provide test cases by running your shell with standard input redirected from a file of sample commands (a shell script!).
-
-Your `Makefile` must support the following standard targets:
-
-| Target       | What it must do                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `make`       | Compile your shell with no errors.                                                   |
-| `make run`   | Build if needed and launch your shell interactively.                                 |
-| `make test`  | Build if needed and run your shell with standard input redirected from a file of sample commands, printing observable output. |
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
-
-### What to Do
-
-#### Step 1: The Loop and The Prompt
-
-The main component of a shell is its loop, where it continuously displays a prompt, waits for user input, and executes the specified command. Here is a basic structure:
+The heart of a shell is a loop. It prints a prompt, reads a line, and runs it. Here is the structure. Reuse the `tokenize` function from the [File I/O assignment](../Assignments/FileIO) to fill `args`:
 
 ```c
 #include <stdio.h>
@@ -230,9 +214,9 @@ int main() {
 }
 ```
 
-#### Step 2: Forking and Executing Commands
+#### Step 2: Fork and Execute
 
-To execute a command, the shell should create a child process using `fork()`. This child process will then call `execvp()` to execute the command. The parent process waits for the child's execution to complete using `wait()`.
+Create a child with `fork()`. The child calls `execvp()` to run the command. The parent waits for the child with `waitpid()`:
 
 ```c
 #include <sys/wait.h>
@@ -259,11 +243,11 @@ if (should_run) {
 }
 ```
 
-This would be a good time to test your program.  If you compile and run your program, you can enter commands into your shell.  For example, on a Linux computer, you will see a prompt that says `osh>`, at which you can type commands like `/usr/bin/ls`, or commands with arguments like `/usr/bin/ls -lt`.  Note that you'll have to type the full path of your command because your shell doesn't have the functionality to look up your command path like `bash` does (and that's OK!).  On Mac, the `ls` program is located at `/bin/ls` and so you can use that path instead.  Either way, be sure to use the full path when typing out programs to run.
+Compile it and try it. Type the full path of a command, such as `/usr/bin/ls -lt` (on a Mac, `/bin/ls`), because your shell does not search for commands the way `bash` does. That is fine.
 
-#### Step 3: Handling Background Processes and SIGCHLD
+#### Step 3: Reap Children with SIGCHLD
 
-To allow executing commands in the background, we modify the shell to handle `SIGCHLD` signals. This involves setting up a signal handler that reaps child processes using `waitpid()`.
+When a child ends, it stays as a zombie until someone waits for it. A `SIGCHLD` handler reaps it:
 
 ```c
 #include <signal.h>
@@ -283,19 +267,15 @@ int main() {
 }
 ```
 
-To actually run a process in the background, we will modify the `main` loop so that the parent does not call `wait` on the child immediately after `fork`ing it (since we will do this with `waitpid` when the child signals that it has terminated with the logic above).  Instead the parent can return to printing its prompt and proceeding as normal.
+Passing `-1` makes `waitpid` wait for any child. `WNOHANG` makes it return at once when there is none. The loop is there because one signal can stand for several finished children.
 
-To do this, check if the last token in your input is the `&` character.  If it is, remove it from the list of tokens, and set a flag variable that indicates that the parent should not `waitpid` on the child like we did above.
+Record the foreground child. In the loop, when you start a foreground command, set a global `foreground_pid` to its pid, and set it back to `0` when it ends. A global lets the signal handlers see it.
 
-Finally, in your main loop, when you start a process in the foreground, set `foreground_pid` to the pid of that child.  Be sure to set it back to `0` when that child terminates (which you'll know by checking the pid that is returned from your call to `wait`).  If you start a process in the background, do not set `foreground_pid`.  We will use this later to keep track of which process is the foreground process (because it should receive signals sent to the shell).  I recommend making this variable a global variable, so that these signal handler functions can access the variable.
+Optional: background commands. If the last token is `&`, remove it and do not wait for that child in the parent. Return to the prompt right away and let the handler reap it. Test with `ls &`, then run `ps` and check that no zombie `ls` is left.
 
-`waitpid` can wait on any process, but one of its parameters is the pid of the child you want to wait on.  The parent can just pass the pid of the child to `waitpid` to make sure it waits only on that child.  In your SIGCHLD handler, you'll pass `-1` as the `pid`, which tells `waitpid` to wait on **any** child, because it will wait on any background processes to finish.  `waitpid` only waits on one process at a time, so to make sure it waits on all of them (if there are multiple background processes, which can happen if you run more than one command with an `&`), we put the `SIGCHLD` handler `waitpid` call in a loop.  We also pass a flag to that waitpid called `WNOHANG`, which tells it not to actually block while waiting, but rather just to return `0` when ithere are no more processes to wait on.
+#### Step 4: SIGINT
 
-You can test this functionality with a command such as `ls &`.  When this command finishes, run the `ps` command and verify that you do not have a defunct or zombie `ls` process still running (as your shell should terminate it when it receives the `SIGCHLD` signal by calling `wait`).  
-
-#### Step 4: SIGINT Handling
-
-Your shell should catch `SIGINT` signals (`Ctrl+C`) and forward them to the foreground process, if any. This prevents the shell itself from being terminated by `SIGINT`.  Instead, it should forward the signal to the foreground process (if there is one) using the `kill` function.
+Catch `SIGINT` and forward it to the foreground process with `kill`, so Ctrl+C does not end the shell:
 
 ```c
 void sigint_handler(int signum) {
@@ -306,7 +286,7 @@ void sigint_handler(int signum) {
 }
 
 int main() {
-    signal(sigint, sigint_handler);
+    signal(SIGINT, sigint_handler);
 
     // Main loop and other logic...
 
@@ -314,11 +294,11 @@ int main() {
 }
 ```
 
-Test this step by running a long program such as `find /` and pressing `Control-C` to force it to quit.  Your shell should forward the `SIGINT` signal you sent from the keyboard to the `find` process and terminate it right away.
+Test it by running `find /` and pressing Control-C. The `find` should stop at once, and your shell should keep running.
 
-#### Step 5: Input/Output Redirection
+#### Step 5: Redirection
 
-To implement I/O redirection, you'll need to recognize the redirection symbols (`<`, `>`) in the command input, modify the file descriptors accordingly using `dup2()`, and then execute the command.
+Look through the tokens for `<` and `>`. Take out the symbol and the file name that follows it. Put the code below in the child, just before `execvp()`. `dup2()` replaces standard input or output with the file:
 
 ```c
 // Inside the child process, before execvp():
@@ -344,19 +324,41 @@ if (need_output_redirection) {
 }
 ```
 
-Remember to check for the need for redirection by checking your tokens for the `<` or `>` character, and parse the input and output file names from the command input. You will remove the `<` or `>` token and the next token from the command line argument list if you encounter them.  This redirection logic should be placed in the child process code, right before the call to `execvp()`.
+Test with `ls > output.txt` and then `wc < output.txt`. The second command counts the lines, words and characters of the file the first one made.
 
-Test this feature with commands such as `ls > output.txt` (which should create a file called `output.txt` with the contents of the output of the `ls` program), and `wc < output.txt` (which will read the `output.txt` file you just created and count the number of lines, words, and characters in the file).
+### Makefile and Tests
+
+Every target below must exist. Test your shell by running it with its input redirected from a file of sample commands, which is a shell script.
+
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles your shell with no errors. |
+| `make run` | Builds if needed and starts your shell. |
+| `make test` | Builds if needed and runs your shell with input from the sample commands file, printing the output. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - Your shell source (`.c` files)
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - The sample commands file that `make test` feeds to your shell
-   - The list of Part 1 commands you ran
-   - `README` or report that explains how your shell handles processes, redirection and the two signals, and how to build and run it
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - Your shell source (`.c` files).
+   - `Makefile` with the targets above.
+   - The sample commands file that `make test` feeds to your shell.
+   - The list of Part 1 commands you ran.
+   - `README` that explains how your shell handles processes, redirection and the two signals, and how to build and run it.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for Part 1, Part 2, each part of the shell, the Makefile and the test script, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Every Part 1 command works on your own test folder.
+- `ls -l /home` runs, and `ls > output.txt` then `wc < output.txt` give a sensible count.
+- Ctrl+C stops a running `find /` and leaves your shell at its prompt.
+- After a command ends, `ps` shows no zombie.
+- `make test` runs the sample commands without your typing anything.
+- `make clean` leaves only your source files.
