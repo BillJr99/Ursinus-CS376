@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Volatile Variables and Thread Visibility"
 
 info:
   coursenum: CS376
+  purpose: "Start from a deliberately broken threaded program, watch it lose updates, and fix it with a mutex. You learn why volatile does not make a program thread-safe."
   points: 100
   goals:
     - Diagnose a concurrency bug by starting from non-working code and observing its failure
@@ -119,26 +120,19 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This lab reinforces the essential OS topics of *concurrency*, *shared-memory synchronization*, and *the memory model* that the [Threaded Programming assignment](../Assignments/Threads) builds on. Rather than starting from a blank file, you will start from a program that is **deliberately broken** and walk it through a scientific loop: *observe* the wrong answer, *form a hypothesis* about why, and *fix* it. Along the way you will learn the single most misunderstood keyword in concurrent C - `volatile` - and why it is **not** a synchronization tool.
+> **Core Concepts.** This lab builds the concurrency ideas behind the [Threaded Programming assignment](../Assignments/Threads): shared memory, synchronization and the memory model. You start from a program that is broken on purpose, watch it fail, guess why, and fix it. Along the way you learn that `volatile` is not a synchronization tool.
 
-## The Scenario
+## What to Do
 
-Two threads share one counter. Each thread increments it a million times. When both finish, the counter *should* read exactly two million. It almost never will. Your job is to find out why, and to fix it properly.
+Two threads share one counter. Each adds 1 to it a million times, so it should end at 2000000. It almost never will. This lab is optional. Work alone. Plan on two hours. You make three passes over one small program.
 
-This lab is structured as three passes over the same tiny program:
+1. **Pass 1:** observe the bug in a plain shared counter.
+2. **Pass 2:** try `volatile`, and see that it does not fix the count.
+3. **Pass 3:** fix it with a mutex, and explain why that was the missing piece.
 
-1. **Pass 1 - Observe the bug** with a plain shared counter.
-2. **Pass 2 - Try `volatile`** and discover it does *not* fix the count.
-3. **Pass 3 - Fix it with a mutex** and explain why that was the piece that was actually missing.
+### Pass 1: Observe the Bug
 
-## Getting Started
-
-1. Create the file `counter.c` below exactly as written. Do **not** fix it yet - we want to see it fail.
-2. Compile with threading enabled: `gcc -pthread -o counter counter.c`
-3. Run it several times: `./counter`
-4. **Expected (broken) output:** a "Final count" that is *less than* 2000000 and *changes from run to run*. If you happen to get 2000000 once, run it again - the bug is intermittent by nature.
-
-## Pass 1: The Broken Program
+Create `counter.c` exactly as written. Do not fix it yet.
 
 <!-- run: id=cs376-lab-volatile-1 viz=plain -->
 ```c
@@ -169,21 +163,24 @@ int main() {
 ```
 [Visualize this example](https://billjr99.github.io/Ursinus-CS376/viz/#cs376-lab-volatile-1) <!-- code-viz link -->
 
-### Observe
+Compile with threading on, and run it several times:
 
-Run the program ten times and record the "Final count" each time in a small table like this:
+```
+gcc -pthread -o counter counter.c
+./counter
+```
+
+The "Final count" should be less than 2000000 and different from run to run. If you get 2000000 once, run it again. The bug comes and goes.
+
+Run it ten times and record each result in a table like this one. Your numbers will differ. That is the point.
 
 | Run | Final count | Expected |
-| --- | ----------- | -------- |
-| 1   | 1421885     | 2000000  |
-| 2   | 1638002     | 2000000  |
-| ... | ...         | ...      |
+| --- | --- | --- |
+| 1 | 1421885 | 2000000 |
+| 2 | 1638002 | 2000000 |
+| ... | ... | ... |
 
-(Your numbers will differ - that variability is the whole point.)
-
-### Hypothesize
-
-Why is the count too low, and why is it *different every time*? The culprit is the line `counter = counter + 1`. Although it is a single line of C, the CPU executes it as **three separate steps**:
+**Why is it low, and why different each time?** The line `counter = counter + 1` is one line of C, but the CPU runs three steps:
 
 ```
 1. LOAD  counter   -> register      (read the current value)
@@ -191,7 +188,7 @@ Why is the count too low, and why is it *different every time*? The culprit is t
 3. STORE register  -> counter       (write it back)
 ```
 
-Now picture two threads interleaving these steps. This is called a **race condition**:
+If two threads interleave those steps, one increment is lost. This is a race condition:
 
 ```
 counter starts at 100
@@ -206,42 +203,34 @@ Thread B: STORE counter = 101          <-- one increment is LOST
 counter is now 101, but TWO increments happened. It should be 102.
 ```
 
-Every time two increments overlap like this, one is silently lost. The number of collisions is random, so the final count is random too. Confirm the data race with helgrind:
+The number of collisions is random, so the final count is random. Confirm the race with helgrind, and put its report on `counter` in your writeup:
 
 ```
 gcc -g -pthread -o counter counter.c
 valgrind --tool=helgrind ./counter
 ```
 
-Include helgrind's report of the race on `counter` in your writeup.
+### Pass 2: Try `volatile`
 
-## Pass 2: Try `volatile` (and watch it fail to fix the count)
-
-A very common - and wrong - first instinct is: "the compiler must be caching `counter` in a register; I'll mark it `volatile` to force it to memory." Try it. Change one line:
+A common first guess is that the compiler is keeping `counter` in a register, so marking it `volatile` will fix it. Change one line, rebuild, and run ten more times. Record the results.
 
 ```c
 volatile int counter = 0;   /* Pass 2: does this fix the count? */
 ```
 
-Rebuild and run ten more times. **Record the results.** You will find the count is *still* wrong and *still* varies. `volatile` did **not** fix the bug.
+The count is still wrong and still changes. `volatile` solves a different problem. Three problems are easy to confuse:
 
-### Hypothesize: the three separate problems
+| Problem | The question | Does `volatile` solve it? |
+| --- | --- | --- |
+| Visibility | When one thread writes, will another thread see the new value? | No. It only stops the compiler from caching the value in a register. It creates no happens-before relationship, so with a data race the other thread has no guarantee of seeing the write. |
+| Atomicity | Does `counter = counter + 1` happen as one indivisible step? | No. `volatile` does not make read-modify-write atomic. |
+| Reordering | Can the compiler or CPU move instructions around this access? | Only for the `volatile` access itself. It is not a general memory barrier. |
 
-`volatile` did not help because the bug was never the problem that `volatile` solves. There are **three distinct concurrency problems**, and they are easy to confuse:
+Our bug is an atomicity failure. `volatile` tells the compiler that a variable may change unexpectedly, so it should always read it from memory. It says nothing about making a compound operation atomic, and it gives no mutual exclusion. In C, `volatile` is for things like memory-mapped hardware registers and signal handlers, not for coordinating threads.
 
-| Problem       | Question it answers                                          | Does `volatile` solve it? |
-| ------------- | ----------------------------------------------------------- | ------------------------- |
-| **Visibility**| "When one thread writes, will another thread *see* the new value?" | **No.** It only stops the *compiler* from caching the value in a register - it creates no happens-before relationship, so with a data race the other thread still has no guarantee of seeing the write. |
-| **Atomicity** | "Does `counter = counter + 1` happen as one indivisible step?" | **No.** `volatile` does not make read-modify-write atomic. |
-| **Reordering**| "Can the compiler/CPU move instructions around this access?"  | Only for the `volatile` access itself; it is **not** a general memory barrier and does not order other variables. |
+### Pass 3: Fix It with a Mutex
 
-Our bug is an **atomicity** failure: two threads perform the three-step load-add-store and clobber each other - and as the table shows, `volatile` solves none of the three problems for threads. This is the key lesson:
-
-> **`volatile` is not a synchronization primitive.** It tells the compiler "this variable may change unexpectedly, so always read it from memory." It says **nothing** about making a compound operation atomic and it provides **no** mutual exclusion. In C, `volatile` is for things like memory-mapped hardware registers and signal handlers - *not* for coordinating threads.
-
-## Pass 3: Fix It Properly with a Mutex
-
-The missing ingredient is **mutual exclusion**: only one thread may execute the load-add-store at a time. A `pthread_mutex_t` provides exactly this. Note that we initialize it at runtime with `pthread_mutex_init` and clean it up with `pthread_mutex_destroy`.
+The missing piece is mutual exclusion: only one thread may run the load-add-store at a time. A `pthread_mutex_t` does that. We create it at run time with `pthread_mutex_init` and clean it up with `pthread_mutex_destroy`:
 
 <!-- run: id=cs376-lab-volatile-2 viz=plain -->
 ```c
@@ -279,55 +268,62 @@ int main() {
 ```
 [Visualize this example](https://billjr99.github.io/Ursinus-CS376/viz/#cs376-lab-volatile-2) <!-- code-viz link -->
 
-### Observe
-
-Run this version ten times. It should print **2000000 every single time**. Run it under helgrind again; the race report should be gone.
-
-### Hypothesize / Reflect
+Run it ten times. It should print 2000000 every time. Run helgrind again, and the race report should be gone.
 
 Answer these in your README:
 
-1. Why does the mutex fix the count when `volatile` did not? (Frame your answer in terms of atomicity vs. visibility.)
-2. The mutex version is noticeably slower than the broken version. Time both with `time ./counter`. Where does the extra time go?
-3. Once the mutex is in place, is `volatile` still needed on `counter`? Why or why not? (Hint: the lock/unlock functions already act as memory barriers that force visibility.)
+1. Why does the mutex fix the count when `volatile` did not? Answer in terms of atomicity and visibility.
+2. The mutex version is slower. Time both with `time ./counter`. Where does the extra time go?
+3. With the mutex in place, is `volatile` still needed on `counter`? Why or why not? Hint: lock and unlock already act as memory barriers that force visibility.
 
-## Common Pitfalls
+### Common Mistakes
 
-- **Believing `volatile` makes `counter++` thread-safe.** It does not. This is the single most common misconception this lab exists to correct.
-- **Forgetting `-pthread`** when compiling, causing link errors or silently broken threading.
-- **Locking around the wrong region** - e.g., locking outside the loop entirely defeats the purpose only if you also read/modify outside it; locking *inside* the loop around the shared access is correct here.
-- **Forgetting `pthread_mutex_destroy`**, which leaks the lock's resources (helgrind/memcheck will flag it).
-- **Using `PTHREAD_MUTEX_INITIALIZER` when a runtime init is clearer.** Prefer `pthread_mutex_init(&lock, NULL)` so you can check for errors and pass attributes; see the [Threaded Programming assignment](../Assignments/Threads) for the full rationale.
+- Believing `volatile` makes `counter++` thread-safe. It does not.
+- Forgetting `-pthread` when you compile.
+- Locking around the wrong region. Here, lock inside the loop, around the access to `counter`.
+- Forgetting `pthread_mutex_destroy`, which leaks the lock's resources.
+- Using `PTHREAD_MUTEX_INITIALIZER` when run-time setup is clearer. The [Threaded Programming assignment](../Assignments/Threads) explains why we prefer `pthread_mutex_init`.
 
-## Makefile Requirements
+### Makefile
 
-Include a `Makefile` supporting the following standard targets:
+Every target below must exist.
 
-| Target       | What it must do                                                                  |
-| ------------ | -------------------------------------------------------------------------------- |
-| `make`       | Compile the broken and corrected programs with `-pthread`, with no errors.       |
-| `make run`   | Build if needed and run the corrected program, printing the final count.         |
-| `make test`  | Build if needed and run both versions (and/or helgrind), showing pass/fail output.|
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles the broken and corrected programs with `-pthread` and no errors. |
+| `make run` | Builds if needed and runs the corrected program, printing the final count. |
+| `make test` | Builds if needed and runs both versions, or helgrind, showing pass or fail. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - The three `.c` versions: the broken program, the `volatile` attempt and the mutex fix
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` with your tables of ten runs, the helgrind reports and your answers to the questions
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - The three `.c` versions: the broken program, the `volatile` attempt and the mutex fix.
+   - `Makefile` with the targets above.
+   - `README` with your tables of ten runs, the helgrind reports and your answers to the questions.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each pass and each question, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Pass 1 and Pass 2 print counts below 2000000 that change from run to run.
+- Pass 3 prints exactly 2000000 on all ten runs.
+- Helgrind reports a race on `counter` for Passes 1 and 2, and none for Pass 3.
+- `make clean` leaves only your source files.
 
 ## Glossary
 
-- **Race condition** - a bug where the result depends on the unpredictable interleaving of threads.
-- **Critical section** - a region of code that accesses shared data and must run without interruption by another thread.
-- **Mutual exclusion (mutex)** - a lock ensuring at most one thread is in a critical section at a time.
-- **Atomicity** - the property that an operation happens as one indivisible step; `counter = counter + 1` is *not* atomic.
-- **Visibility** - whether a write by one thread becomes observable to another thread.
-- **Instruction reordering** - the compiler's or CPU's freedom to execute instructions out of program order for performance.
-- **`volatile`** - a C qualifier that forces reads/writes to go to memory; it addresses visibility only and provides **no** atomicity or mutual exclusion.
-- **Memory barrier** - an operation (such as a mutex lock/unlock) that constrains reordering and forces visibility.
+- **Race condition:** a bug where the result depends on how threads happen to interleave.
+- **Critical section:** code that touches shared data and must not be interrupted by another thread.
+- **Mutual exclusion (mutex):** a lock that lets at most one thread into a critical section.
+- **Atomicity:** an operation happens as one indivisible step. `counter = counter + 1` does not.
+- **Visibility:** whether one thread's write can be seen by another thread.
+- **Instruction reordering:** the compiler's or CPU's freedom to run instructions out of program order.
+- **`volatile`:** a C qualifier that forces reads and writes to go to memory. It addresses visibility only.
+- **Memory barrier:** an operation, such as a mutex lock or unlock, that limits reordering and forces visibility.
