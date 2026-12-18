@@ -247,7 +247,7 @@ A `read` or `write` can transfer fewer bytes than you asked for. The `rio_readn`
 ### Using `rio_readn`
 
 ```c
-#include "rio.h"
+#include "csapp.h"
 
 int main() {
     int fd = open("myfile.txt", O_RDONLY);
@@ -273,7 +273,7 @@ int main() {
 ### Using `rio_writen`
 
 ```c
-#include "rio.h"
+#include "csapp.h"
 
 int main() {
     int fd = open("myfile.txt", O_WRONLY | O_CREAT, S_IRUSR | S_IWUSR);
