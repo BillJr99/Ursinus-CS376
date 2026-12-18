@@ -311,7 +311,7 @@ Decoding the date and time takes bit shifts. This program prints both. In your c
 #include <stdio.h>
 #include <stdint.h>
 
-typedef unsigned char BYTE
+typedef unsigned char BYTE;
 
 void decodeFATDateTimeFromCharArray(BYTE time[2], BYTE date[2]) {
     // Convert char arrays to uint16_t, assuming little-endian format
