@@ -7,3 +7,6 @@
 
 - [ ] Consider proficiency-based grading standards (for example, standards- or specifications-based grading) that reward on-time submissions and consistent, sustained effort across the term. (added 2026-10-29)
 
+- [ ] File I/O assignment (`_pages/Assignments/asmt-fileio.md`): the original page contradicted itself on where the search word comes from. Decide which reading to keep. The rewritten page and its rubric follow the first reading. (added 2026-12-17)
+  - Reading 1, from the introduction: "To read a string from the console, you can use the line `fgets(buf, 1024, stdin);` ... prompt the user to enter a word to search the text file for." and "The filename to read will be in `argv[1]` and the filename to write will be in `argv[2]`."
+  - Reading 2, from the numbered steps: "You want to check if your `argv[2]` search string is in this line" and "Using `strcmp`, check if each word matches your search string."
