@@ -492,7 +492,7 @@ Choose one of these. Say which in your README.
 
 **Option A: Undelete.** DOS does not erase a deleted file. It changes the first byte of the directory entry's name to `0xE5` and zeroes the file's FAT entries. To recover a file:
 
-1. Find the entries whose first name byte is `0xE5`. These are the ones the listing skipped.
+1. Find the entries whose first name byte is `0xE5`. These are the ones [the listing skipped](#suggestions).
 2. Read the starting cluster from the entry. It usually survives deletion.
 3. The chain is gone, so assume the file was contiguous. Read the file size bytes from consecutive clusters starting there.
 4. Write the bytes to a new file. Ask the user for a first letter for the name.
@@ -535,10 +535,11 @@ HOSTS         NETBIND.COM   SERVICES      TINYRFC.EX_   WIN_SOCK.DL_
 %
 ```
 
+<a id="suggestions"></a>
 ### Common Mistakes
 
 - Forgetting that clusters start at 2. Leave out the `(N - 2)` and you read the wrong cluster.
-- Swapping the 12-bit packing. Re-read the `UV WX YZ` rule above.
+- Swapping the 12-bit packing. Re-read [The 12 in FAT12](#the-12-in-fat12): the `UV WX YZ` rule.
 - Missing the end-of-chain marker. Stop when the value is `0xFF8` or greater.
 - Writing past the file size on the last cluster.
 - Mixing up byte order when you join two bytes. Use `(high << 8) | low`.
