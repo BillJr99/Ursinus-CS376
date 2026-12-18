@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Shell Scripting"
 
 info:
   coursenum: CS376
+  purpose: "Write a small Bash script that watches CPU usage and warns when it jumps. You practice the shell, pipes and reading operating system state."
   points: 100
   goals:
     - To use standard UNIX shell tools
@@ -149,40 +150,40 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *the shell as the user interface to the operating system*, *composing small tools via pipes and redirection*, and *reading OS state* (here, per-core CPU usage). Shell scripting is how you glue together the system utilities the kernel exposes - a skill you will reuse to test every later program in this course.
+> **Core Concepts.** The shell is the user's interface to the operating system. Small tools joined with pipes, and system state read from `top`, are how you will test every later program in this course.
 
-In this tutorial, we'll create a Bash script to monitor and alert about increases in CPU usage on a Linux system. We'll break down the process into simple steps, making it easy to understand even for beginners in Bash scripting.   You will write a script that calculates the average CPU usage over all cores and checks if there's an increase beyond a predefined threshold compared to the previous minute.
+## What to Do
 
-## Prerequisites
-1. Access to a Linux system with standard command-line tools installed (Windows users can install the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install) for access to these tools).
-2. Basic familiarity with the Linux command line and Bash scripting, or completion of [this Bash Scripting tutorial](https://linuxconfig.org/bash-scripting-tutorial).
+You write one script, `cpu_monitor.sh`. It averages the CPU usage over all cores and warns when the average rises by more than a threshold since the last check. Work alone. Plan on two to three hours.
 
-## Step 1: Creating a Shell Script
+You need a Linux system with the standard command-line tools. On Windows, install the [Windows Subsystem for Linux](https://learn.microsoft.com/en-us/windows/wsl/install). If the shell is new to you, work through [this Bash tutorial](https://linuxconfig.org/bash-scripting-tutorial) first.
 
-Create a new Bash script file: 
+### Step 1: Create the Script
+
+Create the file:
 
 ```
 nano cpu_monitor.sh
 ```
 
-And add the shebang line at the top of the file, which tells the system that the script should be passed to the `/bin/bash` program for executing (as if the user had typed these commands themselves):
+Add the shebang line at the top. It tells the system to run the file with `/bin/bash`, as if you had typed each line yourself:
 
 ```
 #!/bin/bash
 ```
 
-## Step 2: Declaring Variables
+### Step 2: Declare Variables
 
-Declare variables to store previous CPU usage and the threshold for alerting:
+Store the previous reading and the alert threshold:
 
 ```
 previous_cpu_usage=0
 threshold=10  # You can modify this threshold as needed
 ```
 
-## Step 3: Writing the Monitoring Loop
+### Step 3: Write the Loop
 
-Use a `while` loop to continuously monitor the CPU usage:
+Use a `while` loop so the script keeps checking:
 
 ```
 while true; do
@@ -191,39 +192,33 @@ while true; do
 done
 ```
 
-## Step 4: Fetching CPU Usage Data
+### Step 4: Read the CPU Usage
 
-Now, let's write the inside body of the loop above.  **These commands go inside the while loop we've just made.**
+The next two steps go **inside the loop**. We use `top` to read CPU data and `awk` to process it. The command differs by platform.
 
-We'll use the `top` command to get CPU usage data and `awk` for processing.  This sequence of commands is slightly different for Windows/Linux and Mac Users.
-
-### Windows and Linux Users
+On Windows (WSL) and Linux:
 
 ```
 current_cpu_usage=$(top -bn1 | grep '^%Cpu' | awk '{total += $2 + $4} END {print total/NR}')
 ```
 
-This command does the following:
+- `top -bn1` runs `top` once, in batch mode.
+- `grep '^%Cpu'` keeps the lines that start with `%Cpu`.
+- `awk` adds the user and system percentages on each line and prints the average.
 
-- `top -bn1`: Runs top in batch mode for one iteration to get the latest CPU data.
-- `grep '^%Cpu'`: Filters lines starting with %Cpu.
-- `awk '{total += $2 + $4} END {print total/NR}'`: Sums the user and system usage for each CPU and calculates the average.
-
-### Mac Users
+On a Mac:
 
 ```
 current_cpu_usage=$(top -l 1 -n 0 | awk '/CPU usage/ {user+=$3; sys+=$5} END {print (user+sys)/2}' | sed 's/%//g')
 ```
 
-This command does the following:
+- `top -l 1 -n 0` runs `top` once.
+- `awk` adds the user and system percentages and averages them.
+- `sed 's/%//g'` removes the percent sign.
 
-- `top -l 1 -n 0`: Runs top in one iteration to get the latest CPU data.
-- `awk '/CPU usage/ {user+=$3; sys+=$5} END {print (user+sys)/2}'`: Sums the user and system usage for each CPU and calculates the average. 
-- `sed 's/%//g'`: Removes the percentage sign from the output.
-  
-## Step 5: Comparing CPU Usage and Alerting
+### Step 5: Compare and Warn
 
-Add an `if` statement to compare the current CPU usage with the previous and alert if the increase is beyond the threshold (we'll print the CPU usage otherwise):
+Warn if the new reading is more than the threshold above the old one. Otherwise print the reading:
 
 ```
 if [ $(echo "${current_cpu_usage} > ${previous_cpu_usage} + ${threshold}" | bc) -eq 1 ]; then
@@ -235,42 +230,50 @@ fi
 previous_cpu_usage=${current_cpu_usage}
 ```
 
-Here, the `echo` command outputs the variable `current_cpu_usage > previous_cpu_usage + threshold` and pipes that string to the `bc` tool.  To get the value of a variable (rather than using the name of the variable in the string), we enclose the variable name in the `${}` operator.  `bc` is a command line calculator, so it adds the variables together, and does a greater than comparison on the result.  It outputs `1` if it is true.  By putting the expression inside the `$()` operator, we treat the result of the command as a value.  With that value, we do an integer comparison to compare the result to `1` using the `-eq` operator.
+Here is how the test works. `${}` gives the value of a variable. `echo` sends the expression as text to `bc`, a command-line calculator, which prints `1` if it is true. `$()` turns that output into a value, and `-eq 1` compares it as an integer. We use `bc` because the shell cannot compare decimals.
 
-## Step 6: Running the Script
+### Step 6: Run It
 
-To quit nano, press Control-X on your keyboard.  You'll be prompted to save the file you're working on, and you can say yes and hit enter to keep the same filename.  Alternatively, you can press Control-O anytime to save your file.
-
-To run the script, first make it executable:
+In nano, press Control-O to save and Control-X to quit. Then make the script executable and run it:
 
 ```
 chmod a+x cpu_monitor.sh
-```
-
-Then, execute it:
-
-```
 ./cpu_monitor.sh
 ```
 
-## Makefile Requirements
+To see the warning, start something busy in another terminal while the script runs.
 
-Even though this deliverable is a shell script rather than a compiled program, include a small `Makefile` so your work runs with the same standard commands as every other assignment:
+### Step 7: Add a Makefile
 
-| Target       | What it must do                                                             |
-| ------------ | -------------------------------------------------------------------------- |
-| `make`       | A no-op build (or `chmod +x cpu_monitor.sh`) so the script is executable.   |
-| `make run`   | Run `./cpu_monitor.sh`.                                                     |
-| `make test`  | Run the script against a representative scenario, printing observable output.|
-| `make clean` | Remove any log or temporary files the script produced.                      |
+Even though a script is not compiled, include a small `Makefile` so every assignment runs with the same commands:
+
+| Target | What it does |
+| --- | --- |
+| `make` | Does nothing, or runs `chmod +x cpu_monitor.sh`, so the script is executable. |
+| `make run` | Runs `./cpu_monitor.sh`. |
+| `make test` | Runs the script on a scenario and prints what you can observe. |
+| `make clean` | Removes any log or temporary files the script made. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with these files at one level:
-   - `cpu_monitor.sh`, with the `#!/bin/bash` line, runnable as `./cpu_monitor.sh`
-   - `Makefile` with the four targets in the Makefile Requirements table above
-   - A short `README` (or writeup) that says how to run the script and what output to expect
-2. For the first draft, submit your work so far (for example `cpu_monitor.sh` and a few notes with your questions) by the first-draft due date. For the final draft, add a short note in the README on what you changed in response to the feedback.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these files at the top level:
+   - `cpu_monitor.sh`, starting with `#!/bin/bash` and runnable as `./cpu_monitor.sh`.
+   - `Makefile` with the four targets above.
+   - A short `README` that says how to run the script and what output to expect.
+2. For the first draft, submit your work so far, such as `cpu_monitor.sh` and a few notes with your questions. For the final, add a note to the README on what you changed after the feedback.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each piece of the script, then one row each for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. The first draft is scored 1 to 3 on a short rubric. Read the Proficient column before you submit.
+
+## Self-Check
+
+Before you submit, check that:
+
+- `./cpu_monitor.sh` runs without a `bash` prefix.
+- The printed average is close to what `top` shows on your machine.
+- Starting a busy program triggers the warning, and the script goes quiet again after it ends.
+- `make test` and `make clean` both work.
