@@ -234,10 +234,15 @@ Here is how the test works. `${}` gives the value of a variable. `echo` sends th
 
 ### Step 6: Run It
 
-In nano, press Control-O to save and Control-X to quit. Then make the script executable and run it:
+In nano, press Control-O to save and Control-X to quit. Then make the script executable:
 
 ```
 chmod a+x cpu_monitor.sh
+```
+
+Then run it:
+
+```
 ./cpu_monitor.sh
 ```
 
