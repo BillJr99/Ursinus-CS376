@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Interprocess Communication via a Mailbox"
 
 info:
   coursenum: CS376
+  purpose: "Add a mailbox to the Linux kernel so two processes can send and receive messages. You practice system calls, kernel lists, wait queues and the user/kernel boundary."
   points: 100
   goals:
     - To copy data between user and kernel memory space
@@ -133,15 +134,22 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This project reinforces the essential OS topics of *interprocess communication (IPC)*, *the user/kernel memory boundary*, *blocking and waking processes*, and *kernel data structures and locking*. You will build a mailbox using the kernel's intrusive linked list and wait queues - read the [Kernel Linked Lists, Locking, and File Data Structures](../KernelDataStructures) reference first, as it walks through `struct list_head`, `container_of`, and the spinlock-vs-mutex decision using this very mailbox as its worked example.
+> **Core Concepts.** This project practices interprocess communication, the user/kernel memory boundary, blocking and waking processes, and kernel lists and locking. Read the [Kernel Linked Lists, Locking, and File Data Structures](../KernelDataStructures) reference first. It uses this mailbox as its worked example of `struct list_head`, `container_of` and the spinlock-versus-mutex choice.
 
-You will write a kernel module or component that enables us, via syscalls, signals, or other mechanism, to communicate between two processes.  You will implement a mailbox with `send` and `receive` capabilities.  `receive` shall be a blocking call, which blocks until a message is received.  There is **no barrier** in this project: the only synchronization requirement is that `myreceive` blocks until a message arrives (and, optionally, that `mysend` blocks until its message is received). You do not need to make all senders and receivers rendezvous at a common point - each send/receive pair stands on its own.
+## What to Do
 
-Implement the following functions:
-- `void mysend(pid_t pid, size_t n, __user char* buf)`
-- `long myreceive(size_t n, __user char* buf)`
+You add a mailbox to the kernel. A process can `send` a message to another process by pid, and `receive` blocks until a message arrives. Work alone. Plan on ten to twelve hours. Build it in the order below, and boot after each step.
 
-Here, `pid` is the pid you wish to send a message to.  Look up the `task_struct` corresponding to that pid.  I recommend writing a function to find a `task_struct` by its pid to help you:
+There is no barrier in this project. Each send and receive pair stands on its own. The one synchronization requirement is that `myreceive` blocks until a message arrives. Optionally, `mysend` blocks until its message is received.
+
+The two calls are:
+
+```c
+asmlinkage void sys_mysend(pid_t pid, int n, const char __user *buf);
+asmlinkage long sys_myreceive(int n, char __user *buf);
+```
+
+`pid` is the process to send to. To find its `task_struct`, write a helper that walks the process list:
 
 ```c
 struct task_struct *find_task_by_pid(pid_t pid) {
@@ -155,35 +163,13 @@ struct task_struct *find_task_by_pid(pid_t pid) {
 }
 ```
 
-You will create (perhaps in `include/linux/sched.h`) a `struct` containing a `char*` message and an `int` size of the message.  Let's call it `mymessage`.  Add a linked list to `task_struct` of these `mymessage` data structures.  You can initialize it in `do_fork`.  Similarly, add a `wait_queue_head_t` to `task_struct` in order to wait for a message to arrive, and initialize this in `do_fork` as well.
+### Step 0: Check Your Setup
 
-## Receive Syscall
-When receiving, `n` specifices the number of bytes to send, and the maximum number of bytes to read.  `buf` is the buffer to send, and is a pointer to a char buffer that `myreceive` will assume has been properly `malloc`'ed.  
+Boot your custom kernel (see [Booting a Custom Linux Kernel](BootingCustomKernel)). Make sure the `mygetpid` call from the [System Calls project](SyscallProcess) works. That proves your build, register and boot loop is sound before you add something harder.
 
-## Send Syscall
+### Step 1: Define the Message and the Queue
 
-For this project, you are only required to start out by receiving messages that have already been sent.  That is, a call to `mysend` before you call `myreceive` should result in the message being missed.  However, you can implement your calls in one or more of two ways to resolve this:
-
-1. Have `mysend` block until `myreceive` receives the message.
-2. For extra credit (and in addition to the option above), allow `mysend` not to block but instead queue the message so that a late call to `myreceive` will not block, but rather deliver one of the queued messages.  In this case, if `myreceive` is called and no message is available, return `0` as the number of bytes read rather than blocking.  You can specify a parameter to `myreceive` that indicates if it should block or use the queue, or write a separate version of `myreceive`.
-
-## Testing Your Syscalls
-
-To test, write a program that `fork`s a child and sends a `char*` message to that child.  The child can receive and print the message.
-
-## What to Do
-
-You can make modifications directly to `sched.c` and `sched.h` to add the logic for `mysend` and `myreceive` system calls, including any necessary data structures for message queuing.  I suggest the following workflow:
-
-### Add a `mymessage` data structure in `sched.h` 
-
-Define a structure to represent a message and a queue to hold messages for a process.  This struct should contain the `pid_t` of the sender, the `size_t` size of the message, and a `char*` to hold the address of the message itself.  
-
-### Create a Kernel Linked List of these `mymessage` structures
-
-Add a `struct list_head` to the `mymessage` structure, and create a `message_queue` that contains a `struct list_head` and a `wait_queue_head_t` for blocking on `myreceive`.
-
-This data structure might look like this:
+In `sched.h`, define a message structure and a queue to hold a process's messages. The message holds the sender's `pid_t`, the `size_t` size and a `char*` to the text. Add a `struct list_head` to it. The queue holds a `struct list_head` and a `wait_queue_head_t` to block on in `myreceive`:
 
 ```c
 struct mymessage {
@@ -199,9 +185,7 @@ struct message_queue {
 };
 ```
 
-### Modify the `struct task_struct` in `sched.h` to include a pointer to your `struct message_queue` structure called `msg_queue`
-
-You can add this pointer anywhere within the `struct`.  Initialize these in `do_fork` like this, after the call to get a `task_struct* p` returned from `copy_process`, and inside the error check statement `if(!IS_ERR(p))` that ensures that this process was established correctly:
+Add a pointer to your `struct message_queue`, called `msg_queue`, to `struct task_struct`. It can go anywhere in the structure. In `do_fork`, after `copy_process` returns `p`, and inside the check `if(!IS_ERR(p))`, initialize it:
 
 ```c
 // These statements assume you've named your variables as we have above; adjust as needed
@@ -210,35 +194,22 @@ INIT_LIST_HEAD(&(p->msg_queue->messages));
 init_waitqueue_head(&(p->msg_queue->wait));
 ```
 
-### Create System Calls for `mysend` and `myreceive` in `sched.c` 
+Rebuild and boot. The kernel should run normally. This catches structure and initialization mistakes early.
 
-These will contain the logic to append a message to a destination task's message queue (denoted by the `pid`), and to receive a message from your own current message queue from a particular specified `pid` (or from any process if the `pid` parameter is `-1`).  `myreceive` returns the number of bytes read, or `-1` on error.  
+### Step 2: Register the System Calls
 
-Here are the function prototypes for `mysend` and `myreceive`:
-
-```c
-asmlinkage void sys_mysend(pid_t pid, int n, const char __user *buf);
-asmlinkage long sys_myreceive(int n, char __user *buf);
-```
-
-### Register your System Calls
-
-Add entries for your two system calls to the syscall table, as before.  As usual, copy your function prototypes to `include/linux/syscalls.h`, and add an entry to `arch/i386/kernel/syscall_table.S` with an entry `.long sys_mysyscall` with the name of each of your syscalls.  To call these syscalls by name, add the following snippet to `include/asm-x86_64/unistd.h` for each syscall:
+Add your two calls to the syscall table as in the earlier project. Copy the prototypes to `include/linux/syscalls.h`. Add `.long sys_mysyscall` for each call to `arch/i386/kernel/syscall_table.S`. To call them by name, add this to `include/asm-x86_64/unistd.h` for each:
 
 ```c
 #define __NR_mysyscall ^^^ //(where ^^^ is one more than the highest number in the list).
 __SYSCALL(__NR_mysyscall, sys_mysyscall)
 ```
 
-Alternatively, you can plan to call your syscalls by number (for example, `syscall(123, param1, param2);`), and omit the `__SYSCALL` macro above.
+Or call them by number, such as `syscall(123, param1, param2);`, and leave out the `__SYSCALL` line.
 
-### Implement the System Calls 
+### Step 3: Copy Between User Space and Kernel Space
 
-The default logic for `myreceive` is to block until a message is received.  You can add the task to the message queue wait list on `myreceive` if no message is available, and release a waiting process (if there is one) when calling `mysend`.  Here, we describe the implementation of your new syscalls in detail.
-
-#### Copying Between Userspace and Kernel Space
-
-Before we begin, note that the `mysend` and `myreceive` `buf` pointers are addresses that exist in user-space, not in kernel space!  The `__user` tags in the function prototypes indicate that the pointer is to a userspace address, and must be brought to/from the kernel using `copy_to_user` and `copy_from_user`.  You can [`kmalloc`](https://litux.nl/mirror/kerneldevelopment/0672327201/ch11lev1sec4.html) space in kernel memory to copy data between userspace virtual addresses and physical addresses for access by the kernel.  You can then put that kernel physical pointer onto the message queue when you send, and move that data from this kernel message queue back to user space on receive.  Read [this article](https://web.archive.org/web/20220705071626/https://wiki.tldp.org/static/kernel_user_space_howto.html#Implementation-8) for details on how to use these functions, or see the example below taken from that article.  **Note that this is a model template from which you can write your two system calls, but it is intended to demonstrate the `copy_to_user` (and, analogously, the `copy_from_user`) functions.  It is not an exact copy of the code you will write.** 
+The `buf` pointers are addresses in user space. The `__user` tag says so. You must move bytes with `copy_to_user` and `copy_from_user`. Use [`kmalloc`](https://litux.nl/mirror/kerneldevelopment/0672327201/ch11lev1sec4.html) to get kernel memory for the copy, and put that pointer on the message queue. Read [this article](https://web.archive.org/web/20220705071626/https://wiki.tldp.org/static/kernel_user_space_howto.html#Implementation-8) for details. The example below shows `copy_to_user` and `copy_from_user`. It is a template, not the code you will write:
 
 ```c
 // From: https://web.archive.org/web/20220705071626/https://wiki.tldp.org/static/kernel_user_space_howto.html#Implementation-8
@@ -258,37 +229,35 @@ asmlinkage long sys_mysyscall(char __user *buf, int len)
 }      
 ```
 
-#### Implementing `mysend`
+### Step 4: Implement `mysend`
 
-1. `kmalloc` a message structure to be added to some process' task_struct.  This is kernel memory, so you will pass `GFP_KERNEL` as the second parameter to `kmalloc`.  Don't roget to malloc enough room to fill the `char* msg` inside the message struct as well.  Set the other fields of the message.  
+1. `kmalloc` a message structure with `GFP_KERNEL`. Allocate room for the text as well, and set the other fields.
+2. Find the target `task_struct`. Use `list_add_tail` to add your message's `list_head` to the target's message queue.
+3. Call `wake_up_interruptible` on the target's `wait_queue_head_t`, to wake a process that may be waiting.
 
-2. Find the `task_struct` corresponding to your target `pid`, and use `list_add_tail` to pass the address of the `list_head` in your struct and the address of the `list_head` in the target process message queue (in their `task_struct`).  
+Check it with a `printk`. `dmesg` should show the sender pid and the message each time you send.
 
-3. Finally, use `wake_up_interruptible` with the address of the `wait_queue_head_t` from the target process' message queue (in their `task_struct`) to wake up a process (if one exists) that may be waiting on your message.
+### Step 5: Implement `myreceive`
 
-#### Implementing `myreceive`
+1. Wait with `wait_event_interruptible`. It takes the wait queue and a condition. The condition is that the list is not empty, `!list_empty(...)`. Use the current process's queue.
+2. Loop with `list_for_each_entry_safe`. It takes two pointers to your message structure (one you use, one for the macro), the address of the `list_head`, and the word `list`.
+3. When you find a message, copy it to user space with `copy_to_user`. Use the `__user buf` from the call, the kernel buffer, and the size stored in `mysend`. Never copy more than `n` bytes.
+4. Remove it with `list_del`, and stop the loop.
 
-1. Begin by waiting for a message using `wait_event_interruptible`.  This function takes a `wait_queue_head_t`, and a condition to wait upon.  In this case, the condition is to wait until the list is not empty.  You can use the `!list_empty` function, which takes a `list_head`.  Take these from the current process.  
+`myreceive` returns the number of bytes read, or `-1` on error. It accepts a `pid`, or `-1` for any process.
 
-2. Iterate over the list using `list_for_each_entry_safe`, which is a macro that expands to a `for` loop, and takes as parameters two pointers to your `message` struct (the first one is the one you will use, and the second one is for temporary use by the macro), the address of your `list_head` message queue, and the word `list`.  
+If you only get messages sent after `myreceive` has started, a message sent earlier is missed. To fix that:
 
-3. If there is a message on the linked list, copy its contents to your userspace using `copy_to_user` (which takes the `__user buf` you are passed via the syscall, the kernel buffer you are copying, and the number of bytes to copy (which you kept in your `message` structure during `mysend`!).  
+1. Required: have `mysend` block until `myreceive` receives the message.
+2. Extra credit, in addition to the first: let `mysend` queue the message and return, so a late `myreceive` finds it. Then `myreceive` returns `0` bytes when nothing is queued, rather than blocking. Use a parameter or a separate function to choose.
 
-4. Finally, use `list_del` to remove the item from the list (this takes the address of the `list_head` of the message structure you're removing).  
+**Locking.** Kernel list operations may not be thread-safe. Use `rcu_read_lock()` and `rcu_read_unlock()` for atomic access, and only around the parts that need it. `list_for_each_safe` is already thread-safe.
 
-Once a message is found, your syscall has finished and you can break out of the loop.  
-    
-#### Thread-safe linked list operations
+**Be robust.** Check that every `kmalloc` returns non-`NULL`. If a call fails, `kfree` what you allocated and return a negative number. `kfree` everything you `kmalloc` when you are done with it.
 
-Manipulating kernel linked lists may not be thread-safe.  You can use `rcu_read_lock()` and `rcu_read_unlock()` to get atomic access to those structures.  Try to use these only when necessary (i.e., not for the entire function!).  `list_for_each_safe` is thread-safe by itself.
-    
-#### Don't forget to be robust
+### Step 6: Wrapper Library and Test Program
 
-If you call `kmalloc`, check that the return value is not `NULL`.  If any call returns an error state like `0` or `-1` as appropriate for the call, clean up your memory with `kfree` and exit gracefully by returning a negative number as well.  Either way, be sure to `kfree` everything you `kmalloc` when you are able to do so.
-
-### Build Wrapper Functions and a User Test Program
-
-As in the [System Calls project](SyscallProcess), do not scatter raw `syscall(...)` calls through your test code. Write a small **wrapper function library** so your **user test program** reads like ordinary C. Real IPC libraries do exactly this - `msgsnd`/`msgrcv` are wrapper functions over syscalls.
+As in the System Calls project, put the raw `syscall(...)` calls in a small wrapper library so your test code reads like ordinary C. Real libraries do the same: `msgsnd` and `msgrcv` wrap syscalls.
 
 ```c
 /* mailbox.h */
@@ -311,63 +280,68 @@ long mailbox_send(pid_t pid, size_t n, const char *buf) { return syscall(288, pi
 long mailbox_receive(size_t n, char *buf)               { return syscall(289, n, buf); }
 ```
 
-Now write a **user test program** that `fork`s a child and uses the wrapper functions:
+Write a test program that uses the wrappers:
 
-1. Write a user test program that `fork`s a child.
-2. The child creates a buffer and calls `mailbox_receive(...)` with that buffer, prints the message it receives, and `exit`s.
-3. The parent calls `mailbox_send(...)` to send a message to the child by its `pid`, then `wait`s for the child before terminating.
+1. `fork` a child.
+2. The child makes a buffer, calls `mailbox_receive(...)`, prints the message it gets and exits.
+3. The parent calls `mailbox_send(...)` with the child's pid, then `wait`s for the child.
 
-Compile the wrapper library together with your test program:
+Compile it with the wrapper:
 
 ```
 gcc -o testmailbox testmailbox.c mailbox.c
 ```
 
-## Getting Started
+The child should print exactly the message the parent sent.
 
-1. Boot your custom kernel (see [Booting a Custom Linux Kernel](BootingCustomKernel)) and make sure the tutorial `mygetpid` syscall from the [System Calls project](SyscallProcess) works. That confirms your build/register/boot loop is sound before you add the more complex mailbox syscalls.
-2. Add the `mymessage` and `message_queue` structures to `sched.h`, then initialize the queue in `do_fork` and rebuild. Boot and confirm the kernel still runs normally - this checkpoint catches struct/initialization mistakes early.
-3. Implement `mysend` first and verify (with a `printk`) that a message lands on the target's queue. **Expected checkpoint output:** a `dmesg` line showing the sender pid and message each time you send.
-4. Implement `myreceive` and test the full `fork` parent/child round-trip. **Expected output:** the child prints exactly the message the parent sent.
+### Common Mistakes
 
-## Common Pitfalls
+- Holding a spinlock across `copy_to_user` or `kmalloc(..., GFP_KERNEL)`. Both can sleep. Do the pointer changes inside the lock, and the copying and allocating outside it. See [kernel locking](../KernelDataStructures#part-2-kernel-locking).
+- Forgetting `INIT_LIST_HEAD` in `do_fork`, so the first `list_add_tail` touches garbage.
+- Freeing the wrong pointer. Free the `mymessage`, and also its `msg` buffer.
+- Waking the receiver while holding the lock. Call `wake_up_interruptible` after you unlock.
 
-- **Holding a spinlock across `copy_to_user` or `kmalloc(..., GFP_KERNEL)`.** Both can sleep; do the pointer surgery inside the lock and the copying/allocation outside it. See [kernel locking](../KernelDataStructures#part-2-kernel-locking).
-- **Forgetting to `INIT_LIST_HEAD`** the queue in `do_fork`, so the first `list_add_tail` dereferences garbage.
-- **`kfree`ing the wrong pointer** - free the `mymessage`, and remember to also free its `msg` buffer.
-- **Waking the receiver inside the lock.** Call `wake_up_interruptible` after unlocking.
-- **Copying past the buffer.** Copy only the `size` you stored during `mysend`, never more than `n`.
+### Makefile
 
-## Makefile Requirements
+Build your wrapper library and test program. Every target below must exist.
 
-Include a `Makefile` that builds your user-space wrapper library and test program. It must support the following standard targets:
-
-| Target       | What it must do                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `make`       | Compile `mailbox.c` together with your user test program(s), with no errors.        |
-| `make run`   | Build if needed and launch the parent/child mailbox demo.                            |
-| `make test`  | Build if needed and run your test cases, printing observable pass/fail output.       |
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles `mailbox.c` with your test program or programs, with no errors. |
+| `make run` | Builds if needed and runs the parent and child demo. |
+| `make test` | Builds if needed and runs your tests, printing pass or fail. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - One patch file of your kernel changes (made with `diff` or `git diff`, as in the booting project), not the whole kernel tree
-   - The user-space wrapper library (`mailbox.c` and its header) and your test program or programs
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` that says how to build and run and what output to expect
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - One patch file of your kernel changes, made with `diff` or `git diff` as in the booting project. Do not include the whole kernel tree.
+   - The wrapper library (`mailbox.c` and its header) and your test program or programs.
+   - `Makefile` with the targets above.
+   - `README` that says how to build and run and what output to expect.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
 4. Do not include the kernel tree or the disk image.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each step above, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- The kernel boots with your structures in place.
+- `dmesg` shows the sender pid and message on each send.
+- The child prints exactly what the parent sent.
+- `myreceive` blocks when no message is there, and wakes when one arrives.
+- Every `kmalloc` has a matching `kfree`.
 
 ## Glossary
 
-- **Interprocess communication (IPC)** - mechanisms that let separate processes exchange data; here, a mailbox.
-- **Wrapper function** - a user-space function (e.g., `mailbox_send`) that hides a syscall number behind a friendly signature by calling `syscall()`.
-- **User test program** - a user-space program that calls your wrapper functions to exercise the mailbox syscalls.
-- **`wait_queue_head_t`** - a kernel structure a task blocks on until an event (a message arriving) wakes it.
-- **`copy_to_user` / `copy_from_user`** - the only safe way to move bytes across the user/kernel memory boundary.
-- **Intrusive linked list** - the kernel's `struct list_head`, embedded inside your `mymessage`; see the [reference](../KernelDataStructures).
-- **Blocking call** - a call that puts the caller to sleep until its condition is satisfied (here, `myreceive` until a message arrives).
+- **Interprocess communication (IPC):** ways for separate processes to exchange data. Here it is a mailbox.
+- **Wrapper function:** a user-space function such as `mailbox_send` that hides a syscall number behind a friendly signature.
+- **`wait_queue_head_t`:** a kernel structure a task sleeps on until an event, here a message, wakes it.
+- **`copy_to_user` and `copy_from_user`:** the safe way to move bytes across the user/kernel boundary.
+- **Intrusive linked list:** the kernel's `struct list_head`, placed inside your `mymessage`. See the [reference](../KernelDataStructures).
+- **Blocking call:** a call that sleeps until its condition holds. Here, `myreceive` waits for a message.
