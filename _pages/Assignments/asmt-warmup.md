@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Warmup"
 
 info:
   coursenum: CS376
+  purpose: "Get set up for the course: tell me about yourself, meet the class, and read the syllabus policies that affect your grade."
   officehourspoll: "https://www.when2meet.com/?23019667-NDA7c"
   class_notebook: "https://ursinuscollege365-my.sharepoint.com/personal/wmongan_ursinus_edu/Documents/Class%20Notebooks/CS376%20Spring%202024"
   class_notebook_name: "OneNote"
@@ -62,7 +63,7 @@ info:
       progressing: "Answers are numbered to match the questions, with one that is hard to match."
       proficient: "Complete and clear: answers numbered to match the questions so the grader can match each one. There is no README to write."
     - weight: 4
-      description: "Nothing extraneous"
+      description: "All required files included"
       preemerging: "Half or more of the required items are missing or will not open."
       beginning: "One or two required items are missing or will not open."
       progressing: "Every required item is present, but one is incomplete, for example an empty section or an unfinished file."
@@ -91,99 +92,85 @@ tags:
   
 ---
 
-> **Core Concepts - why this matters.** This warmup sets up the foundation for the essential OS topics ahead: getting your development environment working (compilers, debuggers, a Linux shell) and understanding the course's policies. Everything you build this semester - from C memory debugging to modifying the Linux kernel - depends on the toolchain you set up here, so take the time to get it running now.
+> **Core Concepts.** The tools you set up in the first weeks (a compiler, a debugger and a Linux shell) carry through every lab. Get them working now.
 
-The purpose of this assignment is to get us set up for the course, both by getting to know each other better, and by setting up the software environment.
+## What to Do
 
-## Personal Survey (5 Pts)
+You work alone. Plan on about an hour.
 
-I gave a couple of fun facts about myself in the class, but I want to get to know you all better. So please submit answers to the following questions in your Canvas submission for this assignment.  You may also send me a private message on {{ page.info.chatname }}, but that is optional.
+### Part 1: Personal Survey (5 Pts)
 
-1.  Your Name, Your Nickname (if applicable) / Preferred Pronouns
-2.  What is your reason for taking the course? (Blunt honesty is perfectly fine here, if applicable)
-3.  What are you majoring in / interested in majoring in?
-4.  What do you think you might want to do after Ursinus?
-5.  Have you had any experience with computer science / programming? 
-6.  What are you most excited about in this course?
-7.  What are you the most worried about in this course?
-8.  What is your dream job?  What do you want to do with computing?  Are there ways in which we could personalize this course to help you explore your personal goals and passions?
-9.  A fun fact about yourself
-10.  Anything else you think I should know?
-11.  We will be sharing work with each other through electronic means.  To protect your privacy, you are welcome to use a pseudonym on your work in lieu of your name.  Let me know if you'd like to use a pseudonym on your assignments, and what name you'll use.
-12.  Please attach **a headshot** picture to your Canvas submission. I will use this to help get to know your name, but we will also use this in class to arrange groups.
-13. Please post a short introduction and a hello to the class on the Canvas Introductions discussion forum.  There is also a Water Cooler discussion group that you can use for social discussions as well!
-14. Please post a reply to at least one person's introduction that does not yet have a response.  If everyone has at least one reply, feel free to reply to anyone!
+Answer these in your Canvas submission, numbered to match. Blunt honesty is welcome.
 
-## Web Poll for Office Hours
+1. Your name, your nickname (if you have one) and your pronouns.
+2. Why are you taking the course?
+3. What are you majoring in, or thinking of majoring in?
+4. What might you want to do after Ursinus?
+5. What computer science or programming experience do you have?
+6. What are you most excited about in this course?
+7. What worries you most?
+8. What is your dream job? Is there a way we could personalize the course to your goals?
+9. A fun fact about yourself.
+10. Anything else I should know?
+11. We share work electronically. Would you like to use a pseudonym on your work, and what name?
+12. Attach a headshot to the submission. It helps me learn names and form groups.
 
-You will not be graded on this, but I want to setup my office hours so that everyone can make at least one of them. Please [click here]({{ page.info.officehourspoll }}) and select every block in which you can attend at least 30 minutes in your schedule. You may use a pseudonym or post anonymously if you wish.
+### Part 2: Meet the Class
 
-## Class Resources
+1. Post a short introduction on the Canvas Introductions forum.
+2. Reply to at least one introduction that has no reply yet. If all have one, reply to anyone.
 
-### Class Notebook
+The Water Cooler forum is there for social chat.
 
-We will use an electronic shared notebook throughout the class.  You'll be able to take notes there, see the whiteboard notes that I create, and respond to some reflective journal prompts throughout the course.  We'll use [{{page.info.class_notebook_name}}]({{ page.info.class_notebook }}), which you can access through this link.
+### Part 3: Syllabus (10 Pts)
 
-{% if page.info.vpn %}
-### VPN
+Read [the syllabus]({{ site.baseurl }}). Then answer these in your Canvas submission, numbered to match:
 
-You can access the Ursinus network remotely by using a Virtual Private Network (VPN).  This is a protocol and software package that connect your computer to the Ursinus network using your login and password, allowing you to access computers and resources (like library resources) that would normally require you to be physically located on the campus network.  When submitting class exercises, you will connect to the VPN so that we can authenticate and determine which student is completing which exercise.
+1. True or false: if you work with a buddy on a lab, you may look at your buddy's code and show yours.
+2. True or false: the same is allowed for regular assignments.
+3. True or false: you may look at a classmate's code during a regular assignment.
+4. True or false: on labs we cannot email or copy each other's code, and our submissions should be substantially unique.
+5. True or false: if I am failing, I can request an incomplete to submit earlier assignments.
+6. Where is the help room?
+7. When and where are my office hours?
+8. What is the link to sign up for one-on-one tutoring with the Institute for Student Success?
+9. What is the grade reduction per day for late work?
+10. How many extensions can you request, and how do you ask?
 
-**If you are planning to access course materials while off-campus, for example, if you are a commuting student, please install the VPN software per the instructiosn above on your computer.  I will request that you be given access to the VPN in the beginning of the semester, so you may not have access immediately on the first day.  If you find that you are unable to connect to the VPN the first time you need it for an assignment or exercise, contact me and I will reach out to Tech Support to get you access.**
+Extra credit (+2): send me a selfie in the help room.
 
-If you are not a commuter student, please skip this step!
-{% endif %}
+### Part 4: Syllabus Quiz
 
-## Syllabus (10 Pts)
+Take the Syllabus Quiz in Canvas. Read the syllabus on late work, when deliverables close, the On-Time Submissions category and finals week first. You may retake it. It asks:
 
-Please take a moment to familiarize yourself with [the course syllabus]({{ site.baseurl }}). Then, **please include your answers to the following questions in your Canvas submission**
+1. How much is taken off a late deliverable for each day it is late? (5%, 15%, 20% or 10% per day)
+2. When does a deliverable close? (10 days after its due date or the last class day if that comes first; the day after it is due; never; 15 days after its due date)
+3. How does On-Time Submissions affect my grade? (20% of the grade and only missed deliverables count; 10% of the grade and each late item takes 1 point; extra credit; 10% of the grade and each late item takes 5 points)
+4. Is work accepted during finals week or after the last class? (yes with the penalty; no, never; yes if I email first; only during finals week)
 
-1.  True/False: If you choose to work with a buddy, you are allowed to look at your buddy's code and show them your code during labs
-2.  True/False: If you choose to work with a buddy, you are allowed to look at your buddy's code and show them your code for regular assignments.
-3.  True/False: You may look at a classmate's code during a regular assignment.
-4.  True/False: Although I can work with my buddy on labs, we cannot email or copy each other's code directly, and our submissions should be substantially unique.
-5.  True/False: I can request an incomplete if I am failing the class in order to submit assignments from earlier in the semester.
-6.  Where is the help room located?
-7.  When and where are my office hours?
-8.  What is the link to sign up for one-on-one tutoring with the Institute for Student Success?
-9.  What is the grade reduction per day for late work?
-10.  How many extensions can you request, and how do you go about doing so?
-<!--11.  What happens if you show up after the lecture has already started?-->
-11.  Extra credit (+2) Send me a selfie of yourself inside of the help room.
+### Optional: Office Hours Poll
 
-### Syllabus Quiz
+This is not graded. [Select every block](https://www.when2meet.com/?23019667-NDA7c) where you could attend for at least 30 minutes, so I can set hours that work for most of us. A pseudonym is fine.
 
-Take the Syllabus Quiz in Canvas.  It is built from this course's syllabus, so read the parts about late work, when assignments close, the On-Time Submissions category, and final exams week first.  These are the questions it asks about those policies, and you will pick your answers in Canvas:
-
-1.  How much is taken off a late deliverable for each day it is late?
-    - a) 5% per day
-    - b) 15% per day
-    - c) 20% per day
-    - d) 10% per day
-
-2.  When does a deliverable close, so that Canvas no longer accepts it?
-    - a) 10 days after its due date, or the last class day if that comes first
-    - b) The day after it is due
-    - c) It never closes, so I can submit at any time
-    - d) 15 days after its due date
-
-3.  How does the On-Time Submissions category affect my grade?
-    - a) It is worth 20% of the final grade, and it only counts missed deliverables
-    - b) It is worth 10% of the final grade, and each late item takes 1 point off it
-    - c) It is extra credit and cannot lower my grade
-    - d) It is worth 10% of the final grade, and each late item takes 5 points off it
-
-4.  Will work be accepted during final exams week or after the final class meeting?
-    - a) Yes, with the usual late penalty
-    - b) No. Nothing is accepted then, even with a late penalty or an accommodation
-    - c) Yes, if I email the instructor first
-    - d) Only during final exams week, not after it
+We also use a [shared class notebook]({{ page.info.class_notebook }}) for notes, whiteboard photos and reflection prompts.
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own.
+Make one Canvas submission:
 
-1. A text entry or document with your numbered answers to the personal survey (questions 1 to 12) and to the syllabus questions (1 to 10), plus the headshot picture attached to the same submission.
-2. Take the Syllabus Quiz in Canvas. It is a separate Canvas quiz, not part of the file.
-3. Post your introduction on the Canvas Introductions discussion forum and reply to at least one other person's introduction.
-4. No other files or documentation are needed.
+1. A text entry or document with your numbered survey answers (1 to 12) and syllabus answers (1 to 10), and the headshot attached.
+2. The Syllabus Quiz, taken in Canvas.
+3. Your forum introduction and one reply.
+
+No other files or documentation are needed.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each part, plus rows for turning it in on time and in the right place, numbering your answers, and keeping the submission clean. If your work matches every Proficient entry, you have full credit.
+
+## Self-Check
+
+- Did you answer all 12 survey questions and all 10 syllabus questions, each numbered?
+- Is the headshot attached to the Canvas submission?
+- Did you post an introduction and one reply?
+- Did you finish the quiz?
