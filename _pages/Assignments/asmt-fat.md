@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - FAT File System"
 
 info:
   coursenum: CS376
+  purpose: "Read a FAT12 floppy image byte by byte, list its files, and follow a file's chain of clusters. You see how a file system lays files out on disk."
   points: 100
   goals:
     - Develop a comprehensive understanding of the FAT12 file system, encompassing its structure, organization, and key components, including reserved sectors, FATs, and the root directory.
@@ -165,85 +166,25 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *file-system on-disk layout*, *the File Allocation Table as a linked list of clusters*, and *binary data parsing with endianness*. The FAT is the historical ancestor of every file system's block-allocation scheme; understanding how a file's data is scattered across clusters and chained together in a table is exactly the intuition you need for modern file systems, and for the kernel file structures in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
-
-We have been asked to recover data from floppies that use an old version of Microsoft's DOS file system called FAT12 (i.e. does not have support for long file names, so you can consider all files to have names of up to 8 characters with a 3 character extension). The entire contents of these floppies have been extracted and are stored as separate Unix files.
-However, the data files within each floppy volume are still stored within the Unix file in the format used by the MSDOS file system.
-
-You will read the MSDOS FAT12 file system specification so that you can build the following:
-
-1. **(Required)** List all the files on the disk image (`msdosdir`).
-2. **(Required - choose ONE) A capstone task** that follows the FAT cluster chain: an **undelete** tool, an **fsck-style chain verifier**, or a **defragmenter**. These are described in the [Capstone Task](#capstone-task-choose-one) section below.
-3. **(Extra Credit)** Extract the contents of all files to your local filesystem (`msdosextr`). This is now optional extra credit - pursue it if you finish the required work and want to go further.
-
-> **This is a UDL choice point.** The three capstone options exercise the same core skill - walking a file's chain of clusters through the FAT - but let you pick the framing that motivates you most (data recovery, integrity checking, or performance). Choose the **one** that appeals to you; you are not expected to do more than one.
-
-## Listing the File Entries
-
-For example, assuming that the floppy image was named [samplefat.bin](../files/asmt-fat/samplefat.bin), we should be able to do the following:
-
-```
-% msdosdir samplefat.bin
- Volume name is DISK      2
- Volume Serial Number is 16E0-1E1F
-
-ADDNAME  EX_        14,032 08-31-94  12:00a
-AVEXTRA  TXT           399 02-28-94  10:19a
-DNR      EX_        17,336 12-16-94   6:47p
-EMSBFR   EX_         1,407 08-31-94  12:00a
-HOSTS                  715 08-31-94   7:37p
-IPCONFIG EX_         8,509 08-31-94  12:00a
-LICENSE  TXT         2,925 03-28-95   5:23p
-LMHOSTS                817 08-31-94   7:36p
-NEMM     DO_         1,764 08-31-94  12:00a
-NETBIND  COM         8,513 08-31-94  12:00a
-NETWORKS               395 08-31-94   6:52p
-NMTSR    EX_        12,434 08-31-94  12:00a
-PING     EX_        47,277 08-31-94  12:00a
-PROTOCOL               795 08-31-94   6:52p
-SERVICES             5,973 05-08-95   2:34p
-SOCKETS  EX_        27,497 09-01-94   1:22p
-TCPDRV   DO_         2,810 08-31-94  12:00a
-TCPTSR   EX_        48,433 08-31-94  12:00a
-TCPUTILS INI           233 08-31-94  12:00a
-TINYRFC  EX_        23,561 12-01-94   7:39p
-UMB      CO_         2,353 08-31-94  12:00a
-VBAPI    386         9,524 08-31-94  12:00a
-VSOCKETS 386         9,535 08-31-94  12:00a
-WINSOCK  DL_        25,236 01-23-95   3:21p
-WIN_SOCK DL_        16,122 08-31-94  12:00a
-WSAHDAPP EX_         3,271 08-31-94  12:00a
-WSOCKETS DL_        15,862 08-31-94  12:00a
-       27 file(s)        307,728 bytes
-```
-
-```
-% msdosextr samplefat.bin
-Extracting: 27 files
-ADDNAME.EX_, AVEXTRA.TXT, DNR.EX_, EMSBFR.EX_, HOSTS, IPCONFIG.EX_,
-LICENSE.TXT, LMHOSTS, NEMM.DO_, NETBIND.COM, NETWORKS, NMTSR.EX_,
-PING.EX_, PROTOCOL, SERVICES, SOCKETS.EX_, TCPDRV.DO_, TCPTSR.EX_,
-TCPUTILS.INI, TINYRFC.EX_, UMB.CO_, VBAPI.386, VSOCKETS.386,
-WINSOCK.DL_, WIN_SOCK.DL_, WSAHDAPP.EX_, WSOCKETS.DL_.
-```
-
-```
-% ls
-ADDNAME.EX_   IPCONFIG.EX_  NETWORKS      SOCKETS.EX_   UMB.CO_       WSAHDAPP.EX_
-AVEXTRA.TXT   LICENSE.TXT   NMTSR.EX_     TCPDRV.DO_    VBAPI.386     WSOCKETS.DL_
-DNR.EX_       LMHOSTS       PING.EX_      TCPTSR.EX_    VSOCKETS.386  sample.flp
-EMSBFR.EX_    NEMM.DO_      PROTOCOL      TCPUTILS.INI  WINSOCK.DL_
-HOSTS         NETBIND.COM   SERVICES      TINYRFC.EX_   WIN_SOCK.DL_
-%
-```
+> **Core Concepts.** The File Allocation Table is a linked list of clusters stored in an array. It is the ancestor of every file system's block allocation, and the same intuition applies to the kernel file structures in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures). You also practice parsing binary data and endianness.
 
 ## What to Do
 
-Do not begin by writing code to actually read the binary file system dump. Instead, consider the data structures required to implement such a program. In other words, think about your design first (but you knew that!). To give you an idea of what I'm talking about, I have provided one such header file for the boot sector of the disk, which you are not required to use. This header was designed by inspecting the various fields in this sector of the disk, and having fields in the data structure that correspond to fields in the sector. Thus, populating this data structure should be as easy as reading the file byte for byte at that sector, and populating the fields (which can then be printed, etc.). Note that you don't need everything that is defined in this structure; it's just there for illustration. The int imagestream is a file handle to the fat dump so that the file can be opened, read, etc. right from this structure for convenience.
+We have been asked to recover data from floppies that use FAT12, an old Microsoft DOS file system. FAT12 has no long file names, so every name is up to 8 characters plus a 3 character extension. Each floppy was copied into one Unix file, but the data inside is still in the DOS format. Work alone. Plan on twelve to fifteen hours.
 
-### Boot Sector Data Structure
+You read the MSDOS FAT12 specification and build:
 
-The boot sector is defined as follows:
+1. **Required:** list the files on a disk image (`msdosdir`).
+2. **Required, choose one:** a capstone tool that follows the FAT cluster chain. It is an undelete tool, an fsck-style chain verifier or a defragmenter (see [Capstone Task](#capstone-task-choose-one)). The three options use the same skill, so pick the one that interests you. You are not expected to do more than one.
+3. **Extra credit:** extract the contents of every file to your local file system (`msdosextr`).
+
+### Step 1: Plan Before You Code
+
+Do not start by reading the binary. First decide what data structures you need. Below is a header for the boot sector. Its fields match the bytes of the sector, so reading the sector into the structure fills in the fields. You do not have to use it, and you will not need every field.
+
+### Step 2: Read the Boot Sector
+
+Save this as `BootStrapSector.h` and `#include` it from `main.c`:
 
 ```
 /**
@@ -297,17 +238,13 @@ struct BootStrapSector {
 #endif
 ```
 
-Begin by saving this into a `BootStrapSector.h` header file, and you can `#include "BootStrapSector.h"` from your `main.c` program file.
-
-If you `fopen` the disk image file, `malloc` a `BootStrapSector`, and `fread` from the disk image into this data structure, you'll read all these values automatically!  To convert a single `BYTE` to an integer, simply cast it to an `int`.  If you have a 2 byte value, you can convert it to its corresponding integer value by shifting the upper byte and adding the lower byte; for example:
+`fopen` the image, `malloc` a `BootStrapSector` and `fread` into it. To turn one `BYTE` into an integer, cast it to `int`. For a two-byte value, shift the upper byte and add the lower byte:
 
 ```c
 unsigned int result = (unsigned int)(sector.numSectorsInFAT[1] << 8) | (unsigned int)(sector.numSectorsInFAT[0]);
 ```
 
-For single byte values, you can simply set `unsigned int result = (unsigned int)(sector.numSectorsInFAT[0]);`.   You can print an `unsigned int` using the `%u` placeholder to `printf`.
-
-If you'd like to print a string, like the OEM value, you can pass the `BYTE` array to a function like this, which returns a null-terminated `char*` containing the contents of your byte array that you can print as normal:
+For a single byte, use `unsigned int result = (unsigned int)(sector.numSectorsInFAT[0]);`. Print an `unsigned int` with `%u`. To print a byte array such as the OEM name, copy it into a null-terminated string:
 
 ```c
 #include <stdio.h>
@@ -341,17 +278,15 @@ char* copyToNullTerminatedCharPtr(const char src[], size_t size) {
 }
 ```
 
-### Root Directory Data Structure
+### Step 3: Find the Root Directory
 
-After the boot sector is the FAT.  You know how many sectors are in the FAT from the values above.  You also know how many copies of the FAT there are, and how many bytes are in each sector.  Multiplying these values together, you can find the offset of the root directory.  Specifically, this formula will give you the byte offset, with which you can `fseek` and `fread` root directory entries.
+The FAT follows the boot sector, and the root directory follows the FAT. This formula gives the byte offset of the root directory. Use it with `fseek` and `SEEK_SET`:
 
 ```c
 unsigned int byte_offset_of_root_dir = (num_reserved_sectors + (num_copies_FAT * num_sectors_in_FAT)) * num_bytes_per_sector;
 ```
 
-You can obtain these integer values from the boot sector fields above by casting and converting the `BYTE` values of these fields to `int`.  
-
-Calculate this offset, `fseek` to this offset within the file from the beginning of the file (`SEEK_SET`), create a data structure for the root directory, and do a loop of `fread` calls into that following data structure.  You know how many root directory entries there are from the boot sector values above as well, so you can loop the appropriate number of times to do these reads.  You can use the following reference to create the data structure like we did above:
+Then `fread` the directory entries one at a time into a structure with this layout. The boot sector tells you how many entries there are, so you know how many times to loop:
 
 ```c
 /*
@@ -368,11 +303,9 @@ Offset Length Description
 */
 ```
 
-Note that some entries may be empty; you can restrict yourself to only the directory entry if `dir->filename[0] >= 'A' && dir->filename[0] <= 'Z'` to skip these empty entries.
+Some entries are empty. Skip an entry unless `dir->filename[0] >= 'A' && dir->filename[0] <= 'Z'`. Also skip deleted files for the listing. Printing them would be a nice extra.
 
-#### Converting the Date and Time Fields
-
-The following C program will manipulate the bites of the date and time fields to extract the file date and time.  This example prints each to the screen; you will want to break this into separate functions for the date and the time that returns the result as a `char*` that you will malloc and populate with `sprintf`.
+Decoding the date and time takes bit shifts. This program prints both. In your code, make separate functions that each return a `char*` that you `malloc` and fill with `sprintf`:
 
 ```c
 #include <stdio.h>
@@ -411,9 +344,7 @@ int main() {
 }
 ```
 
-#### Converting the File Size
-
-You can convert the file size to an integer by shifting each byte into place in a 32 bit value, and compute the bitwise or of those bytes:
+The file size is four little-endian bytes. Combine them like this:
 
 ```c
 unsigned int fileSize = 0;
@@ -423,159 +354,79 @@ fileSize |= (unsigned int)sizeArray[2] << 16;
 fileSize |= (unsigned int)sizeArray[3] << 24;  // Most significant byte
 ```
 
-## Following the FAT Cluster Chain
+### Step 4: List the Files
 
-Both the required capstone task and the extra-credit extraction rely on the same core skill: starting from a file's **starting cluster number** (from its directory entry) and walking the chain of clusters in the File Allocation Table until you hit the end-of-chain marker. This section explains how the FAT stores that chain. Read it carefully - the [Capstone Task](#capstone-task-choose-one) below builds directly on it.
+Run your program on [samplefat.bin](../files/asmt-fat/samplefat.bin). It should print the same listing as this one, with 27 files:
 
-## The 12 in FAT12
-There are a few silly nuances in the way the data is represented that you'll want to make sure you're aware of. Particularly, FAT12 stores things in 1.5 bytes, and you'll need to shift and parse accordingly. 
+```
+% msdosdir samplefat.bin
+ Volume name is DISK      2
+ Volume Serial Number is 16E0-1E1F
 
-Versions of DOS before 3.00 used a file allocation table with 12-bit entries. Each group of three consecutive bytes contains two 12-bit entries, arranged as follows:
+ADDNAME  EX_        14,032 08-31-94  12:00a
+AVEXTRA  TXT           399 02-28-94  10:19a
+DNR      EX_        17,336 12-16-94   6:47p
+EMSBFR   EX_         1,407 08-31-94  12:00a
+HOSTS                  715 08-31-94   7:37p
+IPCONFIG EX_         8,509 08-31-94  12:00a
+LICENSE  TXT         2,925 03-28-95   5:23p
+LMHOSTS                817 08-31-94   7:36p
+NEMM     DO_         1,764 08-31-94  12:00a
+NETBIND  COM         8,513 08-31-94  12:00a
+NETWORKS               395 08-31-94   6:52p
+NMTSR    EX_        12,434 08-31-94  12:00a
+PING     EX_        47,277 08-31-94  12:00a
+PROTOCOL               795 08-31-94   6:52p
+SERVICES             5,973 05-08-95   2:34p
+SOCKETS  EX_        27,497 09-01-94   1:22p
+TCPDRV   DO_         2,810 08-31-94  12:00a
+TCPTSR   EX_        48,433 08-31-94  12:00a
+TCPUTILS INI           233 08-31-94  12:00a
+TINYRFC  EX_        23,561 12-01-94   7:39p
+UMB      CO_         2,353 08-31-94  12:00a
+VBAPI    386         9,524 08-31-94  12:00a
+VSOCKETS 386         9,535 08-31-94  12:00a
+WINSOCK  DL_        25,236 01-23-95   3:21p
+WIN_SOCK DL_        16,122 08-31-94  12:00a
+WSAHDAPP EX_         3,271 08-31-94  12:00a
+WSOCKETS DL_        15,862 08-31-94  12:00a
+       27 file(s)        307,728 bytes
+```
 
-1. The first byte contains the eight least significant bits of the first entry.
-2. The four least significant bits of the second byte contain the four most significant bits of the first
-entry.
-3. The four most significant bits of the second byte contain the four least significant bits of the
-second entry.
-4. The third byte contains the eight most significant bits of the second entry.
-In other words, if UV, WX and YZ are the hexadecimal representations of the three consecutive bytes,
-then the entries are XUV and YZW, respectively.
+Check your work with `hexdump -C samplefat.bin | less`. Find the boot sector fields and confirm that 512 appears as the bytes `00 02`. That is little-endian, and seeing it first proves you understand byte order. You can also dump one directory entry with `hexdump -s OFFSET -n 32 -C samplefat.bin`, where `OFFSET` is the root directory offset plus 32 times the entry number.
 
-Write a function to help you with this, given a base address!
+You do not need subdirectories, because this image has none. But design so that a later version could add them. Write small helper functions: one to read 1, 2 or 12 bits at an offset in either byte order, one to print a file's line, and one to print the header lines.
 
-## Simplifying Assumptions
+### Step 5: Follow the Cluster Chain
 
-It is not necessary to code this for a general case FAT filesystem! We're looking to keep it simple for this assignment. Notice that there are no subdirectories on the filesystem you're provided. You don't have to program for subdirectories, etc. (but I'll reward you if you do!). Just get me a program that lists the files in the FAT and extracts them to disk. Don't totally hack it up -- your program should be able to scale to a design that would support subdirectories; however, it is not necessary to actually implement them.
+Everything after the listing depends on one skill. Start at a file's starting cluster number (from its directory entry) and follow the chain through the FAT until you reach the end-of-chain marker.
 
-In addition, you can skip files that are marked as deleted.  It would be fun to print these out in your list program, though!
+**The 12 in FAT12.** Each entry is 12 bits, or 1.5 bytes. Every three bytes hold two entries. If `UV`, `WX` and `YZ` are the hexadecimal values of three consecutive bytes, the two entries are `XUV` and `YZW`. In words:
 
-## Getting Started by Viewing the Image
+1. The first byte holds the low 8 bits of the first entry.
+2. The low 4 bits of the second byte are the high 4 bits of the first entry.
+3. The high 4 bits of the second byte are the low 4 bits of the second entry.
+4. The third byte holds the high 8 bits of the second entry.
 
-Feel free to use a hex file viewer like `hexdump` to actually view the disk image and verify what you're reading about in the image. This will help you make sense of "endian" issues (i.e. "why is 512 represented as 00 02?")and how to read the individual bytes.
+Write a function that returns the entry for a cluster number.
 
-### Using `hexdump` to Examine Directory Entries in a FAT12 File System
+**Work an example.** Suppose the boot sector says: 1 reserved sector, 2 FATs, 9 sectors per FAT, 224 root directory entries, 512 bytes per sector and 1 sector per cluster.
 
-To examine directory entries in a FAT12 file system using `hexdump`, you'll need to determine the location of the directory entry and then use `hexdump` to display the relevant data. Here are the steps:
+1. The reserved area takes 1 sector.
+2. The FATs take `2 x 9 = 18` sectors.
+3. The root directory takes `224 x 32 / 512 = 14` sectors.
+4. The first data sector is `1 + 18 + 14 = 33`.
+5. The data region starts at byte `33 x 512 = 16896`.
 
-### What to Do
-
-#### Step 1: Determine Directory Entry Location
-
-1. **Understand FAT12 Structure**: Familiarize yourself with the structure of a FAT12 file system. Directory entries are typically 32 bytes long and are located after reserved sectors, FATs, and the root directory.
-
-2. **Calculate Offset**:
-   - Find the starting position of the directory entry within the file system. This requires knowledge of the number of reserved sectors, the size of each FAT, and the number of root directory entries. These values are specified in the boot sector of the FAT12 file system.
-   
-   - Use the following formula to calculate the offset in bytes:
-   
-     ```
-     Offset = (ReservedSectors + NumberOfFATs * FATSize + RootDirEntries * 32) + EntryNumber * 32
-     ```
-
-   - Replace the variables with the appropriate values from the boot sector:
-     - `ReservedSectors`: Number of reserved sectors.
-     - `NumberOfFATs`: Number of File Allocation Tables (usually 2).
-     - `FATSize`: Size of each FAT in sectors.
-     - `RootDirEntries`: Number of entries in the root directory.
-     - `EntryNumber`: The index of the directory entry you want to access (0 for the first entry, 1 for the second, and so on).
-
-#### Step 2: Use `hexdump` to Display Directory Entry
-
-3. **Run `hexdump`**:
-   - Open a terminal and use the `hexdump` command to display the directory entry data.
-   - The `-s` option is used to skip to the calculated offset, and the `-n` option specifies the number of bytes to display (usually 32 for a full directory entry).
-
-   ```
-   hexdump -s Offset -n 32 -C YourFAT12Image.img
-   ```
-
-   Replace `Offset` with the calculated offset value and `YourFAT12Image.img` with the path to your FAT12 file image.
-
-4. **Interpret the Output**:
-   - The `hexdump` command will display the directory entry data in hexadecimal format, along with the corresponding ASCII representation.
-   - Each byte or group of bytes in the output corresponds to a specific attribute or field of the directory entry.
-   - Refer to the FAT12 specification to interpret the values correctly.
-
-By following these steps, you can use `hexdump` to view and analyze directory entries in a FAT12 file system, allowing you to inspect file attributes, names, and other relevant information.
-
-## Suggestions
-
-1. Carefully read the articles and specifications provided on this page!  They are essential to learning the file format specifications you'll need to read the FAT12 image file.  If your data structures are correct, you just need to read sequential parts of the file into these data structures, and operating on them accordingly (i.e. read the file attributs/filename and print to screen, go to the appropriate data cluster, traverse the list, write the data to the disk, truncate that data, etc.).
-2. Write lots of helper functions! Have one to read a particular byte (or two bytes, or 12 bits) of data -- and a flag to read it little or big endian. This way your entire program will just consist of small functions that call these helpers.  In particular, I recommend writing the following helpers:
-  1. Write a helper function to print out metadata about a file (particularly, to print a line of the msdoslist command)
-  2. Write a helper function to print out metadata about the filesystem itself (particularly the header lines when you run msdoslist)
-  3. Write a helper function to traverse the clusters for a given file and verify that they are correct (use a hex editor!). In other words, just list the clusters that you want to put together for a particular file before you actually write them, so that you can check your work.
-3. Write the file data clusters to disk, and truncate if you write too much (for example, if the last cluster is fragmented and thus does not use the whole cluster).  You can use the `filesize mod clustersize` to determine how many bytes from the last cluster should be written.  An even better solution is to pass this remainder directly to your `write` function when writing the last cluster in the file chain, so you'll write exactly the number of bytes.
-
-Wrap this up in a for loop for each entry found in `msdoslist`, and you have the extract program!
-
-
-## Capstone Task (Choose One)
-
-After you can list files, choose **one** of the following. All three walk a file's cluster chain through the FAT; they differ only in what they *do* with that chain. Pick the one that motivates you most.
-
-## Option A: Undelete
-
-When DOS deletes a file it does **not** erase the data. It does two things: (1) it replaces the first byte of the directory entry's filename with the marker byte `0xE5`, and (2) it frees the file's FAT chain by zeroing the entries. Your undelete tool recovers a deleted file by:
-
-1. Finding directory entries whose first filename byte is `0xE5` (these are the deleted files the [listing suggestions](#suggestions) told you to *skip* - now you seek them out).
-2. Reading the starting cluster from the directory entry (this field usually survives deletion).
-3. Reading the file size from the directory entry, and reading that many bytes of **consecutive** clusters starting at the starting cluster (because the FAT chain is gone, assume the file was contiguous - a common and reasonable simplification).
-4. Writing the recovered bytes to a new file, prompting the user for a replacement first character of the filename.
-
-## Option B: fsck-Style Chain Verifier
-
-A file-system checker validates that the on-disk structures are consistent. Your verifier walks every file's cluster chain and reports problems:
-
-1. For each file in the root directory, follow its cluster chain from the starting cluster to the end-of-chain marker.
-2. Verify that the number of clusters in the chain matches the file size (see the chain-length arithmetic below).
-3. Detect **cross-linked** clusters (a cluster that appears in two different files' chains) and **lost** clusters (marked in-use in the FAT but not reachable from any directory entry).
-4. Print a report of each file's cluster chain and any inconsistencies found.
-
-## Option C: Defragmenter
-
-A fragmented file occupies clusters that are not consecutive on disk, which slows reads. Your defragmenter reports (and optionally rewrites) files so their clusters are contiguous:
-
-1. For each file, follow its cluster chain and record the list of cluster numbers.
-2. A file is **fragmented** if its cluster numbers are not consecutive (e.g., `5, 6, 9, 10` instead of `5, 6, 7, 8`).
-3. Report each file's fragmentation (number of non-consecutive jumps in its chain).
-4. (Ambitious extension) Rewrite the image so each file's clusters are contiguous, updating both the directory entry's starting cluster and the FAT chain accordingly.
-
-## Worked Example: The FAT Chain Arithmetic (Step by Step)
-
-Every option needs two calculations. Work them with concrete numbers the first time.
-
-**Where does the data region start?** Suppose the boot sector gives you:
-
-- reserved sectors = `1`
-- number of FATs = `2`
-- sectors per FAT = `9`
-- root directory entries = `224`
-- bytes per sector = `512`
-- sectors per cluster = `1`
-
-Compute the byte offset of the data region (cluster 2, the first data cluster) in numbered micro-steps:
-
-1. Sectors used by reserved area: `1`.
-2. Sectors used by both FATs: `2 x 9 = 18`.
-3. Sectors used by the root directory: `(224 entries x 32 bytes) / 512 bytes-per-sector = 7168 / 512 = 14` sectors.
-4. First data sector = `1 + 18 + 14 = 33`.
-5. Byte offset of the data region = `33 x 512 = 16896`.
-
-**Where is cluster N on disk?** Because the first two FAT entries (0 and 1) are reserved, data cluster numbering starts at **2**. The byte offset of cluster `N` is:
+Cluster numbers start at 2, because FAT entries 0 and 1 are reserved. So the offset of cluster `N` is:
 
 ```
 offset(N) = data_region_start + (N - 2) * sectors_per_cluster * bytes_per_sector
 ```
 
-Worked with `N = 5`, using the numbers above (`data_region_start = 16896`, `sectors_per_cluster = 1`, `bytes_per_sector = 512`):
+For `N = 5`: `(5 - 2) x 1 x 512 = 1536`, and `16896 + 1536 = 18432`. `fseek` there to read cluster 5.
 
-1. Clusters past the first data cluster: `N - 2 = 5 - 2 = 3`.
-2. Bytes per cluster: `sectors_per_cluster x bytes_per_sector = 1 x 512 = 512`.
-3. Offset into the data region: `3 x 512 = 1536`.
-4. Absolute byte offset: `16896 + 1536 = 18432`. `fseek` here to read cluster 5.
-
-**How do I get the next cluster in the chain?** Look up the current cluster number in the FAT using the 12-bit unpacking rule described in [The 12 in FAT12](#the-12-in-fat12). The value you read is either the **next** cluster number, or an **end-of-chain** marker (`0xFF8`–`0xFFF` for FAT12), which means "this is the last cluster of the file." So the loop is:
+To get the next cluster, look up the current one in the FAT. The value is either the next cluster number or an end-of-chain marker (`0xFF8` to `0xFFF` in FAT12). The loop is:
 
 ```
 cluster = starting_cluster (from the directory entry)
@@ -584,58 +435,113 @@ while cluster is not an end-of-chain marker (< 0xFF8):
     cluster = FAT_lookup(cluster)   # the 12-bit unpacked value
 ```
 
-**How many clusters should a file occupy?** From the file size, the expected chain length is:
+To check the number of clusters a file should occupy, divide the size by the bytes per cluster and round up. A 1300 byte file at 512 bytes per cluster needs `ceil(1300 / 512) = 3` clusters. The last one holds only `1300 - 2 x 512 = 276` bytes. That is why extraction cuts the last cluster short: write `filesize mod clustersize` bytes for it.
 
-1. Bytes per cluster = `512` (from above).
-2. File size = `1300` bytes (example).
-3. Clusters needed = `ceil(1300 / 512) = ceil(2.54) = 3` clusters. The last cluster is only partially used (`1300 - 2*512 = 276` bytes), which is why extraction truncates the final cluster.
+Before the capstone, add and test two helpers:
 
-## Getting Started
+1. Given a cluster number, return its byte offset. Test it by dumping a known cluster with `hexdump`.
+2. Given a cluster number, return the next one. Test it by printing a whole chain and checking that it ends at a marker.
 
-1. `hexdump -C samplefat.bin | less` and locate the boot sector fields - confirm you can read "512" as the bytes `00 02` (little-endian). This proves you understand endianness before you write parsing code.
-2. Implement `msdosdir` (listing) first and match its output to the sample above. **Expected checkpoint:** your list shows 27 files with the right sizes.
-3. Add a helper that, given a cluster number, returns its byte offset (the arithmetic above) - test it by `hexdump`ing a known cluster and comparing.
-4. Add a helper that, given a cluster number, returns the next cluster from the FAT (the 12-bit unpacking) - test it by printing a whole chain and checking it ends at an end-of-chain marker.
-5. Only then implement your chosen capstone.
+### Capstone Task (Choose One)
 
-## Common Pitfalls
+Choose one of these. Say which in your README.
 
-- **Forgetting clusters start at 2.** The `(N - 2)` term is essential; omitting it reads the wrong cluster.
-- **Getting the 12-bit packing backwards.** Re-read [The 12 in FAT12](#the-12-in-fat12): for bytes `UV WX YZ`, the two entries are `XUV` and `YZW`.
-- **Ignoring the end-of-chain marker,** so your loop runs off the end. Stop at `>= 0xFF8`.
-- **Reading past the file size on the last cluster.** Use `filesize mod clustersize` to truncate the final cluster.
-- **Little-endian confusion** when combining two bytes into one integer. `(high << 8) | low`.
+**Option A: Undelete.** DOS does not erase a deleted file. It changes the first byte of the directory entry's name to `0xE5` and zeroes the file's FAT entries. To recover a file:
 
-## Makefile Requirements
+1. Find the entries whose first name byte is `0xE5`. These are the ones the listing skipped.
+2. Read the starting cluster from the entry. It usually survives deletion.
+3. The chain is gone, so assume the file was contiguous. Read the file size bytes from consecutive clusters starting there.
+4. Write the bytes to a new file. Ask the user for a first letter for the name.
 
-Include a `Makefile` supporting the following standard targets:
+**Option B: fsck-Style Chain Verifier.** A file system checker tests that the structures agree with each other. For each file in the root directory:
 
-| Target       | What it must do                                                                       |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `make`       | Compile `msdosdir` and your capstone program, with no errors.                          |
-| `make run`   | Build if needed and run `msdosdir` on the sample image.                                |
-| `make test`  | Build if needed and run your test cases (e.g., listing plus your capstone on the sample image), printing observable pass/fail output. |
-| `make clean` | Remove all executables, object files, extracted files, and core dumps so a fresh `make` starts clean. |
+1. Follow the cluster chain from the starting cluster to the end-of-chain marker.
+2. Check that the number of clusters matches the file size.
+3. Find cross-linked clusters (in two files' chains) and lost clusters (in use in the FAT but not reachable from any directory entry).
+4. Print each file's chain and every problem you found.
+
+**Option C: Defragmenter.** A fragmented file has clusters that are not consecutive, which slows reads. For each file:
+
+1. Follow its chain and record the cluster numbers.
+2. Call it fragmented if the numbers are not consecutive. For example, `5, 6, 9, 10` is fragmented and `5, 6, 7, 8` is not.
+3. Report the number of jumps in each chain.
+4. Optional and ambitious: rewrite the image so every file is contiguous, updating each starting cluster and the FAT.
+
+### Extra Credit: Extract the Files
+
+Loop over the directory entries, follow each chain and write the clusters to a file in your current folder. Give it the file's name. The output should look like this:
+
+```
+% msdosextr samplefat.bin
+Extracting: 27 files
+ADDNAME.EX_, AVEXTRA.TXT, DNR.EX_, EMSBFR.EX_, HOSTS, IPCONFIG.EX_,
+LICENSE.TXT, LMHOSTS, NEMM.DO_, NETBIND.COM, NETWORKS, NMTSR.EX_,
+PING.EX_, PROTOCOL, SERVICES, SOCKETS.EX_, TCPDRV.DO_, TCPTSR.EX_,
+TCPUTILS.INI, TINYRFC.EX_, UMB.CO_, VBAPI.386, VSOCKETS.386,
+WINSOCK.DL_, WIN_SOCK.DL_, WSAHDAPP.EX_, WSOCKETS.DL_.
+```
+
+```
+% ls
+ADDNAME.EX_   IPCONFIG.EX_  NETWORKS      SOCKETS.EX_   UMB.CO_       WSAHDAPP.EX_
+AVEXTRA.TXT   LICENSE.TXT   NMTSR.EX_     TCPDRV.DO_    VBAPI.386     WSOCKETS.DL_
+DNR.EX_       LMHOSTS       PING.EX_      TCPTSR.EX_    VSOCKETS.386  sample.flp
+EMSBFR.EX_    NEMM.DO_      PROTOCOL      TCPUTILS.INI  WINSOCK.DL_
+HOSTS         NETBIND.COM   SERVICES      TINYRFC.EX_   WIN_SOCK.DL_
+%
+```
+
+### Common Mistakes
+
+- Forgetting that clusters start at 2. Leave out the `(N - 2)` and you read the wrong cluster.
+- Swapping the 12-bit packing. Re-read the `UV WX YZ` rule above.
+- Missing the end-of-chain marker. Stop when the value is `0xFF8` or greater.
+- Writing past the file size on the last cluster.
+- Mixing up byte order when you join two bytes. Use `(high << 8) | low`.
+
+### Makefile
+
+Every target below must exist.
+
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles `msdosdir` and your capstone program with no errors. |
+| `make run` | Builds if needed and runs `msdosdir` on the sample image. |
+| `make test` | Builds if needed and runs the listing and your capstone on the sample image, printing pass or fail. |
+| `make clean` | Removes executables, object files, extracted files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - `main.c`, `BootStrapSector.h` and any other source and header files you wrote
-   - The source for the capstone option you chose (A, B or C), and say which option in the README
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` that says how to build and run, which capstone option you chose, and what output to expect
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
-4. Do not include the disk image (`samplefat.bin`); it is a course file. Your `make test` may assume it sits in the same folder.
+1. One zip file with these at the top level:
+   - `main.c`, `BootStrapSector.h` and any other source and header files you wrote.
+   - The source for your capstone option.
+   - `Makefile` with the targets above.
+   - `README` that says how to build and run, which option you chose, and what output to expect.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Do not include `samplefat.bin`. It is a course file. Your `make test` may assume it sits in the same folder.
+4. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+5. For the first draft, submit your listing so far with your questions. For the final, add a note on what you changed after the feedback.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each requirement above, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Your listing shows 27 files with the sizes, dates and times in the sample.
+- Your cluster offset helper gives `18432` for cluster 5 with the example numbers above.
+- Your chain walk for every file ends at an end-of-chain marker.
+- Your capstone prints something you can check by hand for at least one file.
+- `make clean` leaves only your source files.
 
 ## Glossary
 
-- **Cluster** - the smallest unit of disk space a file occupies; a file is a chain of clusters.
-- **FAT (File Allocation Table)** - a table with one entry per cluster; each entry is either the *next* cluster in a file's chain or an end-of-chain marker. It is a linked list stored as an array.
-- **End-of-chain marker** - a FAT value (`0xFF8`–`0xFFF` in FAT12) meaning "last cluster of this file."
-- **Directory entry** - a 32-byte record holding a file's name, attributes, starting cluster, and size.
-- **Little-endian** - byte ordering where the least significant byte comes first (why 512 appears as `00 02`).
-- **Fragmentation** - the condition of a file whose clusters are not stored consecutively on disk.
-- **Cross-linked clusters** - a corruption where one cluster is claimed by two files' chains.
+- **Cluster:** the smallest unit of disk space a file occupies. A file is a chain of clusters.
+- **FAT:** the File Allocation Table. It has one entry per cluster, holding the next cluster of a file or an end-of-chain marker. It is a linked list stored as an array.
+- **End-of-chain marker:** a FAT value (`0xFF8` to `0xFFF` in FAT12) meaning the last cluster of a file.
+- **Directory entry:** a 32-byte record with a file's name, attributes, starting cluster and size.
+- **Little-endian:** the least significant byte comes first, which is why 512 appears as `00 02`.
+- **Fragmentation:** a file's clusters are not consecutive on disk.
+- **Cross-linked clusters:** one cluster claimed by two files' chains.
