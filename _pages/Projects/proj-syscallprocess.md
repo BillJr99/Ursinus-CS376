@@ -268,6 +268,50 @@ Write a syscall `steal` that takes a `pid_t` and sets that process's `task_struc
 
 Your test program takes a pid on the command line. Convert it with `long atol(char*)`, because the wrapper takes a `long`, not an `int`. Run it on your bash shell, then start a new bash. Your prompt should change from `$` to `#`. No password is needed. Use `ps` to find the pid of your shell. Return `0` on success and a token number on failure.
 
+For reference, here is a test program that calls the syscall directly by number. Run it with `./a.out <your bash pid number>`:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/syscall.h>
+
+#define EXIT_FAILURE -1
+#define EXIT_SUCCESS 0
+
+int main(int argc, char *argv[]) {
+    // Check if the command line argument count is correct
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <PID>\n", argv[0]);
+        exit(EXIT_FAILURE); // A token value for a failure condition
+    }
+    
+    // Convert argv[1] to a long to represent the PID
+    long pid = atol(argv[1]);
+    
+    // Check for conversion error
+    if (pid <= 0) {
+        fprintf(stderr, "Error: Invalid PID.\n");
+        exit(EXIT_FAILURE);
+    }
+    
+    // Attempt to invoke the syscall to elevate the process to root
+    // Note: The syscall number is assumed to be 286 for demonstration purposes.
+    // This syscall number and functionality are hypothetical and not part of standard Linux distributions.
+    long result = syscall(286, pid);
+    
+    // Check the result of the syscall
+    if (result == 0) {
+        printf("Process %ld elevated to root successfully.\n", pid);
+    } else {
+        perror("Error elevating process to root");
+        exit(EXIT_FAILURE);
+    }
+    
+    return EXIT_SUCCESS;
+}
+```
+
 To find a task by its pid, you cannot use `current`, because that is the calling process. Loop over the list of running tasks with this macro. [This article](https://linuxgazette.net/133/saha.html) describes the list:
 
 ```c
