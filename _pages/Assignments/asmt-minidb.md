@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Mini Database"
 
 info:
   coursenum: CS376
+  purpose: "Build a small database in C that stores tables in a file and answers SQL-like commands. A database is structured bytes on disk plus code that reads and writes them."
   points: 100
   goals:
     - Synthesize a functional mini-database program in C, demonstrating creativity in choosing and implementing a file format (e.g., flat file, XML, JSON, CSV, binary, or custom format).
@@ -128,24 +129,25 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *persistent storage*, *file-based data structures*, and *serialization/deserialization* across the file-system interface. A database is ultimately just structured bytes on disk plus code that seeks, reads, and writes them - the same file abstraction explored in the [File I/O assignment](FileIO) and, on the kernel side, in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
+> **Core Concepts.** A database is structured bytes on disk plus code that seeks, reads and writes them. This is the same file abstraction as in the [File I/O assignment](FileIO) and, inside the kernel, in the [Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
 
-In this assignment, you will write a mini-database program in the C language that uses basic file I/O.  You may choose any file format you like, including flat file, XML, JSON, comma separated values, binary files, or a format of your own choosing, but you must support the following:
+## What to Do
 
-- Some SQL-like operations, namely:
-  - `SELECT * FROM TableName WHERE field1=value1`
-  - `DELETE FROM TableName WHERE field1=value1`
-  - `INSERT INTO TableName (value1,value2,value3)`
-  
-- Creation and deletion of multiple tables per database:
-  - `CREATE TABLE TableName FIELDS [Field1,Field2,...]`
-  - `DROP TABLE TableName`
+You write a mini-database program in C. Use any file format you like (flat file, CSV, JSON, XML, binary or your own), but write it with only the standard library file calls: no CSV or JSON libraries. The CSAPP file I/O functions are allowed. Work alone. Plan on eight to ten hours.
 
-You must use only the standard library file operations (no CSV or json libraries, etc.).  You may use the CSAPP file I/O libraries.  To read a string from the console, you can use the line `fgets(buf, 1024, stdin);` from `stdio.h`, assuming that `buf` is `malloc`'ed to `1024` bytes. 
+Your program must accept these commands:
 
-## Getting Started
+- `CREATE TABLE TableName FIELDS [Field1,Field2,...]`
+- `DROP TABLE TableName`
+- `INSERT INTO TableName (value1,value2,value3)`
+- `SELECT * FROM TableName WHERE field1=value1`
+- `DELETE FROM TableName WHERE field1=value1`
 
-Begin by defining a database structure in memory.  You will write functions to read text from a file into this data structure (using `malloc`), and to loop over and write the contents of this data structure to a file.  It's ok to delete the file using `remove(filename)` and re-create the file each time.
+Read each command with `fgets(buf, 1024, stdin);`, where `buf` is `malloc`ed to 1024 bytes.
+
+### Step 1: Define the In-Memory Structures
+
+Keep the database in memory as linked lists, and write functions to load it from a file and save it back. It is fine to `remove(filename)` and re-create the file on every run. Here are the structures:
 
 ```c
 #include <stdio.h>
@@ -170,7 +172,7 @@ typedef struct Table {
 } Table;
 ```
 
-You can use this code to manipulate the data structure using the `CREATE TABLE`, `SELECT`, `DELETE`, and `INSERT` commands.  To `DROP` a table, simply free the data in the structure.
+These functions start the `CREATE TABLE` and `INSERT` commands. `DROP TABLE` frees a table's data. `createTable` does not yet store the field names, so you will extend it.
 
 ```c
 void createTable(Table** head, char* name, char** fields, int numFields) {
@@ -206,7 +208,7 @@ void insertIntoTable(Table* head, char* tableName, char** values, int numValues)
 }
 ```
 
-You can call these functions as follows:
+Call them like this:
 
 ```c
 Table* head = NULL;
@@ -219,46 +221,55 @@ char* values[] = {"Value1", "Value2", "Value3"};
 insertIntoTable(head, "TableName", values, 3);
 ```
 
-### What to Do
+### Step 2: Read and Run Commands
 
-1. Read the input command from the user using the `fgets` function.  
-2. Tokenize this `char*` to determine the command (which will be the first token in the list).  
-3. Compare it to the different commands (i.e., `CREATE`, `SELECT`), and call the appropriate function.  
-4. These functions take parameters that you will be able to produce from the rest of the tokens.  For example, for a `CREATE`, you will have the list of fields at the end of the statement.  You can `malloc` an array of strings and populate that array with each string in the list.
-5. Create a file named the database name (which you got from `argv[1]`; being careful to check that `argc` is at least 2 at the beginning of main, and printing and error message and returning a non-zero value if it is not).  It's ok to replace this file each time you run the program.  Write the contents of the file from the linked list.
+1. Check that `argc` is at least 2 at the start of `main`. If not, print an error and return a nonzero value. The database name is `argv[1]`.
+2. Read a command with `fgets`.
+3. Tokenize it. The first token is the command (`CREATE`, `SELECT` and so on).
+4. Call the matching function. Build its parameters from the rest of the tokens. For `CREATE`, `malloc` an array of strings and put each field name in it.
+5. Write the database to a file named `argv[1]` from the linked lists. Replacing the file each run is fine.
 
-## What to Turn In
-
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
-
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - Your `.c` and `.h` files
-   - `Makefile` with the targets in the table below
-   - `README` that says how to build and run and what output to expect
-   - The sample command script that `make test` runs
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+Get `CREATE` and `INSERT` working first, then `SELECT`, then `DELETE` and `DROP`.
 
 ## Makefile
 
-Be sure to include a Makefile with your submission that builds and tests your program.  If you prefer, you can include a shell script of test cases that you execute via the Makefile.
+Include a `Makefile` that builds and tests your program. A shell script of test cases that the Makefile calls is fine.
 
-### Makefile Requirements
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles your program with no errors. |
+| `make run` | Builds if needed and runs a sample query. |
+| `make test` | Builds if needed and runs a scripted set of commands, printing pass or fail. |
+| `make clean` | Removes executables, object files, generated data files and core dumps. |
 
-Your submission must include a `Makefile` supporting the following standard targets:
+## What to Turn In
 
-| Target       | What it must do                                                                    |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `make`       | Compile your program with no errors.                                               |
-| `make run`   | Build if needed and run your program against a representative sample query.         |
-| `make test`  | Build if needed and run your test cases (e.g., a scripted set of SQL-like commands), printing observable pass/fail output. |
-| `make clean` | Remove all executables, object files, generated data files, and core dumps.        |
+Make one Canvas submission. You work on your own.
+
+1. One zip file with these at the top level:
+   - Your `.c` and `.h` files.
+   - `Makefile` with the targets above.
+   - `README` that says how to build and run and what output to expect.
+   - The sample command script that `make test` runs.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each command and the file handling, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Run a script that creates two tables, inserts three rows into each, selects and deletes one row, and drops one table. Check the saved file after each step.
+- Run with no `argv[1]`. It should print an error and exit.
+- Run `valgrind ./yourprogram` on a short session. It should report no leaks and no invalid reads.
+- `make clean` leaves only your source files.
 
 ## Helpful Utility Functions
 
 ### Tokenizing a String
 
-You can use the `strtok` function to tokenize a string.  Here is a function that dynamically allocates (and re-allocates) an array of tokens given an input string, a string of possible delimiters, and an integer representing the number of tokens found (passed as a pointer so that updates are seen in the `main` function).
+This is the same `tokenize` function as in the File I/O assignment. It splits a string on a set of delimiters and returns the tokens and their count.
 
 <!-- run: id=cs376-asmt-minidb-1 viz=c -->
 ```c
@@ -348,7 +359,7 @@ int main() {
 
 ### Comparing Two Strings
 
-You can compare two strings using the `strcmp` function, which returns `0` when the strings are equal.  Here is an example:
+`strcmp` returns `0` when two strings are equal:
 
 <!-- run: id=cs376-asmt-minidb-2 viz=c -->
 ```c
