@@ -286,7 +286,7 @@ void sigint_handler(int signum) {
 }
 
 int main() {
-    signal(sigint, sigint_handler);
+    signal(SIGINT, sigint_handler);
 
     // Main loop and other logic...
 
