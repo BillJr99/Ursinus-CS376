@@ -251,6 +251,7 @@ When a child ends, it stays as a zombie until someone waits for it. A `SIGCHLD` 
 
 ```c
 #include <signal.h>
+#include <sys/wait.h>
 
 void sigchld_handler(int signum) {
     // Wait for all children without blocking
