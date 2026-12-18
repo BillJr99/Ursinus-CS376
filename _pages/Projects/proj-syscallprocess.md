@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - System Calls and Processes in the Linux Kerne
 
 info:
   coursenum: CS376
+  purpose: "Add your own system calls to the Linux kernel and test them from user programs. You cross from user space into the kernel and work with its process records."
   points: 100
   goals:
     - To manipulate kernel data structures that manage tasks
@@ -143,13 +144,21 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This project reinforces the essential OS topics of *system calls*, *the user/kernel privilege boundary*, and *process and task management* in Linux. Every task here has you cross the boundary between user space and kernel space through the one door the kernel provides: the system-call interface. The kernel-side data structures you traverse (the task list, `children`/`sibling` lists) are explained step by step in the [Kernel Linked Lists, Locking, and File Data Structures](../KernelDataStructures) reference, which you should read alongside Tasks 3 and 5.
+> **Core Concepts.** This project practices system calls, the user/kernel privilege boundary and process management in Linux. Each task crosses from user space into the kernel through the one door the kernel provides. The kernel structures you walk (the task list, and the `children` and `sibling` lists) are explained in the [Kernel Linked Lists, Locking, and File Data Structures](../KernelDataStructures) reference. Read it alongside Tasks 3 and 5.
 
-The following projects in this course will involve your directly manipulating and modifying kernel data structures.  Naturally, only the kernel can do this, but for simplicity of testing, we'd like you to use user-level programs to test your code.  Normally, you wouldn't want to expose so much to the user (there are only a couple hundred total syscalls!), but this will make things easier in the scope of our course, without loss of anything academic.  This is akin to calling read() or write() from a user program -- you're calling code in the kernel, but you can only do so using the interface that it provides you.  That interface is a collection of functions known as system calls (or syscalls).  You will write a series of syscalls for these projects, and test them from user space in two layers: a thin **wrapper function** that invokes the syscall by number using `syscall()`, and a **user test program** that calls that wrapper function.  First, a tutorial on creating a system call is helpful (code examples are thanks to Dr. Haungs of Cal Poly State University and [this article](https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/)).
+## What to Do
 
-## Tutorial: Creating a System Call
+Later projects have you change kernel data structures. Only the kernel can do that, so you will test with user programs. Normally a kernel exposes very little (Linux has only a couple hundred syscalls), but exposing more here keeps our projects simple. It is like calling `read()` or `write()`: you run kernel code, but only through its interface of system calls.
 
-To create a system call, you start by simply writing a function in the kernel somewhere.  This can be an existing file (like `kernel/sched.c`), or a new file that you create.  If you create a new file, you'll need to add it to the Makefile so that it gets built when you compile.  Either way is fine.  Here's a simple implementation of a syscall to get the PID of the current process.  The syscall here would be called `mygetpid` to the user, but in the kernel it is referred to as `sys_mygetpid`.
+You build the project in layers. In the tutorial you add one syscall. Then you write six more. For each, you write a wrapper function that calls it and a user test program that calls the wrapper. Work alone. Plan on twelve to fifteen hours.
+
+First, build and boot your custom kernel by following [Booting a Custom Linux Kernel](BootingCustomKernel). You cannot test a syscall until you run a kernel that has it.
+
+### Tutorial: Creating a System Call
+
+The examples come from Dr. Haungs of Cal Poly State University and [this article](https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/).
+
+1. Write the function in the kernel. Put it in an existing file such as `kernel/sched.c`, or in a new file that you add to the Makefile. This syscall returns the pid of the current process. To the user it is `mygetpid`, and in the kernel it is `sys_mygetpid`:
 
 ```c
 asmlinkage long sys_mygetpid(void)
@@ -158,22 +167,16 @@ asmlinkage long sys_mygetpid(void)
 }
 ```
 
-Copy the function header prototype to `include/linux/syscalls.h` so that you can call this by name.  You can paste it below the other function prototypes, at the bottom of the file (but right before the `#endif`).  As a reminder, the function prototype looks like this: `asmlinkage long sys_mygetpid(void);`
-
-Saving this in a file in the `kernel/` source directory (`sched.c` would be fine), we must now open this function up to the user.  To do this, we add it to the list of available system calls.  This list is found in a file called `arch/i386/kernel/syscall_table.S` At the end of this file, add the line
-
-`.long sys_mygetpid`
-
-Syscalls are referred to by number rather than by name internally, so we must give this syscall a number.  To do this, edit the file `include/asm-x86_64/unistd.h` and add the following to the blank space near line 633 of the file (which is the end of the rest of this list).  You can get to this line in `vim` by typing `633gg` (which means to "go to line 633"), and then open insert mode by pressing the letter `o` to enter the following lines:
+2. Copy the prototype to `include/linux/syscalls.h`, near the bottom and before the `#endif`, so you can call it by name: `asmlinkage long sys_mygetpid(void);`
+3. Add it to the list of syscalls. At the end of `arch/i386/kernel/syscall_table.S`, add the line `.long sys_mygetpid`.
+4. Syscalls have numbers. Edit `include/asm-x86_64/unistd.h` and add these lines at the end of the list, near line 633. In `vim`, type `633gg` to go there and `o` to start a new line. Your first number is `285`, because the last one in the list is `sys_eventfd` at `284`. Add one for each new syscall:
 
 ```c
 #define __NR_mygetpid ^^^ //(where ^^^ is one more than the highest number in the list).
 __SYSCALL(__NR_mygetpid, sys_mygetpid)
 ```
 
-The syscall number for your first syscall should be `285`, since the current "last item" in the list is `sys_eventfd` with number `284`.  You'll increment this number each time you make a new syscall.
-
-Build and install your kernel (don't forget to `make install` and `update-grub` if you are working directly within the virtual machine!), and reboot, to make your syscall active in the kernel.  As a reminder, this is how you build your kernel (from within the `linux-2.6.22.19` directory):
+5. Build and install the kernel from inside the `linux-2.6.22.19` folder. If you work in the virtual machine, you must also `make install` and `update-grub`. Then reboot, and choose the kernel with your `EXTRAVERSION` in GRUB:
 
 ```
 make -j2 EXTRAVERSION='.19-LASTNAME' C=0
@@ -183,7 +186,7 @@ update-grub
 reboot
 ```
 
-We're ready to test the function.  To do this, create a user program, **outside of the kernel source directory** called `testSysCall.c`, in which we call the syscall as follows:
+6. Test it. Write a user program **outside the kernel source folder**, called `testSysCall.c`:
 
 <!-- run: id=cs376-proj-syscallprocess-1 viz=c -->
 ```c
@@ -199,15 +202,15 @@ int main()
 ```
 [Visualize this example](https://billjr99.github.io/Ursinus-CS376/viz/#cs376-proj-syscallprocess-1) <!-- code-viz link -->
 
-You can write this in your home directory **outside of the linux-2.6.22.19 directory** since this is now a user program that invokes your system call by its system call number.  Later, if your system call has parameters, you can simply add them like this: `syscall(syscallnum, parameter1, parameter2)` as appropriate. 
+Compile it with `gcc -I/The/location/of/your/kernel/include testSysCall.c`, for example `gcc -I/home/user/linux-2.6.22.19/include testSysCall.c`. That gives the program the kernel headers you edited. If you call the syscall by number, such as `syscall(285)`, you can leave out `-I`. Later, if your syscall has parameters, add them: `syscall(syscallnum, parameter1, parameter2)`.
 
-Compile the user program with `gcc -I/The/location/of/your/kernel/include testSysCall.c`, and run as normal on your virtual machine booted with your custom kernel. If you simply invoke your syscall by number, i.e., `syscall(285)`, you can omit the `-I` flag.  For example, if your linux source code is in your `user` home directory and called `linux-2.6.22.19`, you would compile with `gcc -I/home/user/linux-2.6.22.19/include testSysCall.c`.  This gives your program access to the Linux kernel header files which you edited with your new system call number and function prototype.
+It should print your process id, the same as `ps` shows for your shell. If it does, your whole build, register, boot and test loop works.
 
-## Building a User-Space Wrapper Function Library
+### Build a Wrapper Library
 
-In real systems, user programs do not scatter raw `syscall(285)` calls throughout their code. Instead, the C library provides a **wrapper function** with a friendly name and signature that hides the syscall number. `getpid()`, `read()`, and `write()` are all wrapper functions - each is a one-line function that forwards its arguments to `syscall()`. You will build the same thing for your syscalls: a small user-space library that your **user test programs** call.
+Real programs do not scatter `syscall(285)` through their code. The C library has wrapper functions, such as `getpid()`, `read()` and `write()`. Each forwards its arguments to `syscall()` under a friendly name. You build the same thing.
 
-Create a header `mysyscalls.h` and an implementation `mysyscalls.c` in your home directory (outside the kernel source tree). Each wrapper is a genuine function that calls `syscall()`:
+Create `mysyscalls.h` and `mysyscalls.c` in your home directory, outside the kernel source tree. Replace the numbers with the ones you assigned:
 
 ```c
 /* mysyscalls.h */
@@ -234,7 +237,7 @@ long steal(pid_t pid)    { return syscall(286, (long)pid); }
 long quad(pid_t pid)     { return syscall(287, (long)pid); }
 ```
 
-Now your **user test program** reads like ordinary C, because the syscall number is hidden inside the wrapper:
+Your user test program now reads like ordinary C, because the syscall number is hidden in the wrapper:
 
 ```c
 #include <stdio.h>
@@ -250,32 +253,22 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-Build and run by compiling the wrapper library together with your test program:
+Build and run it by compiling the library with the test program:
 
 ```
 gcc -o teststeal testSteal.c mysyscalls.c
 ./teststeal <your bash pid>
 ```
 
-For each task below, add a wrapper function to `mysyscalls.c`/`mysyscalls.h`, then write a small **user test program** that calls it.
+For each task below, add a wrapper to `mysyscalls.c` and `mysyscalls.h`, then write a small test program for it.
 
-## What to Do
+### Task 1: Elevate a Process to Root
 
-Now that you know how to create a syscall in the kernel, you will create a few syscalls and, for each, **write a wrapper function that calls it and a user test program that exercises that wrapper function**.
+Write a syscall `steal` that takes a `pid_t` and sets that process's `task_struct` `uid` and `euid` to `0`. That makes the process root. This is awful to do in reality. We do it so you feel the power of the kernel, and the care it takes.
 
-### Task 1: Elevate a Process to Root Privileges
+Your test program takes a pid on the command line. Convert it with `long atol(char*)`, because the wrapper takes a `long`, not an `int`. Run it on your bash shell, then start a new bash. Your prompt should change from `$` to `#`. No password is needed. Use `ps` to find the pid of your shell. Return `0` on success and a token number on failure.
 
-Create a system call to set a process ID's `task_struct`'s `uid` and `euid` to `0`, thus claiming the process by the root user (giving the process root privileges).  This is an awful thing to do in reality, but we will try it here to give you an idea of the power that comes with manipulating the kernel (and the care that you must take in doing so!).  
-
-Call your syscall `steal`, and it should take in a single parameter of type `pid_t` (the process ID number to elevate to root).  Add a `steal` wrapper function to your library (as shown above), and write a user test program that takes in a process ID as a command line parameter and invokes that wrapper to elevate the process to root.  Your wrapper function will have to refer to pid as a `long` (not an `int`!). To convert `argv[1]` to a long, use the `long atol(char*)` function.
-
-Try running it on your bash shell and then run a new instance of bash; you will see your prompt go from `$` to `#`, indicating you are now root!  No `su` password required.  To get the pid of your bash shell, run the `ps` command.
-
-Your syscall should return `0` on success, and a token number on failure.  You may need to start a new bash task to verify this (i.e., type `bash` again at the prompt to run a new instance of the shell as root).
-
-#### Searching for a Task by PID
-
-In the tutorial, we operated on the current task, so instead of searching for the `task_struct` by its PID, we could simply use the global variable `current`.  Here, you will want to search for a `task_struct` variable from the list of running tasks, given its PID.  [This article](https://linuxgazette.net/133/saha.html) describes how to search the linked list of running tasks.  There is a macro defined to loop over this list, which you can invoke as follows:
+To find a task by its pid, you cannot use `current`, because that is the calling process. Loop over the list of running tasks with this macro. [This article](https://linuxgazette.net/133/saha.html) describes the list:
 
 ```c
 struct task_struct *task;
@@ -286,67 +279,19 @@ for_each_process(task)
 }
 ```
 
-#### User Test Program
+### Task 2: Quadruple a Timeslice
 
-For reference, here is the test user program for this system call.  Run this with `./a.out <your bash pid number>`.
+Write a syscall `quad` that takes a pid, finds its `task_struct`, and quadruples its timeslice. Return the new timeslice on success and a token number on failure.
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <sys/syscall.h>
+Find the timeslice field in `include/linux/sched.h`. The `task_struct` starts on [line 821](https://elixir.bootlin.com/linux/v2.6.22.19/source/include/linux/sched.h#L821), and the field is on line 851.
 
-#define EXIT_FAILURE -1
-#define EXIT_SUCCESS 0
+To test, write a program `spin` whose `main` is `while(1);`. Run several in the background and get their pids from `ps`. You will not see much at first. Run `top` and watch the CPU time each `spin` uses change after the call.
 
-int main(int argc, char *argv[]) {
-    // Check if the command line argument count is correct
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s <PID>\n", argv[0]);
-        exit(EXIT_FAILURE); // A token value for a failure condition
-    }
-    
-    // Convert argv[1] to a long to represent the PID
-    long pid = atol(argv[1]);
-    
-    // Check for conversion error
-    if (pid <= 0) {
-        fprintf(stderr, "Error: Invalid PID.\n");
-        exit(EXIT_FAILURE);
-    }
-    
-    // Attempt to invoke the syscall to elevate the process to root
-    // Note: The syscall number is assumed to be 286 for demonstration purposes.
-    // This syscall number and functionality are hypothetical and not part of standard Linux distributions.
-    long result = syscall(286, pid);
-    
-    // Check the result of the syscall
-    if (result == 0) {
-        printf("Process %ld elevated to root successfully.\n", pid);
-    } else {
-        perror("Error elevating process to root");
-        exit(EXIT_FAILURE);
-    }
-    
-    return EXIT_SUCCESS;
-}
-```
+### Task 3: Swipe a Timeslice
 
-### Task 2: Quadruple the Timeslice of a Given Process
+Write a syscall `swipe` that takes a `target` pid and a `victim` pid. If `target != victim`, set the victim's timeslice to 0 and add it to the target. Do the same for every child of the victim that is not the target. Return the timeslice taken on success and a token number on failure.
 
-Create a system call called `quad` that takes a process ID, retrieves its `task_struct`, and quadruples its current timeslice.  Return the new timeslice on success, and a token number on failure.
-
-To find the timeslice field, see the `task_struct` definition in `include/linux/sched.h`, whose definition begins on [line 821](https://elixir.bootlin.com/linux/v2.6.22.19/source/include/linux/sched.h#L821).  The name of the field can be found on line 851.
-
-#### Testing
-
-Add a `quad` wrapper function to your library, and write a user test program that calls it, as you have before.  You will find it helpful to have a long-running program whose pid you can use to pass as input to this test program.  I suggest writing a program called `spin` that consists of a `main` function with a `while(1);` infinite loop. You can run this in the background as many times as you like, and run `ps` to get the pid of those spinning processes.  This approach will be helpful on this and the upcoming tasks.  You won't notice much at first glance when you test system calls like these, but if you run `top` you should see how much CPU time each `spin` program is consuming, and you'll likely see them adjust after the system call!
-
-### Task 3: Swipe the Timeslice from Another Process
-
-Create a system call called `swipe` that takes a process ID called `target` and another process ID called `victim`, and as long as `target != victim`, takes the timeslice from the victim (setting `victim`'s timeslice to 0), and adds it to the `target`.  Also take all `children != target` from the victim and take their timeslice, too.  Return the amount of timeslice taken on success, and a token number on failure. 
-
-Note that the `task_struct` contains a list called `children` that you will use to iterate over its children (which are stored in a list of `sibling`s of one another).  You can do this using the following pattern adapted from [Linux Kernel Development by Robert Love](https://litux.nl/mirror/kerneldevelopment/0672327201/app01lev1sec4.html).
+A `task_struct` has a `children` list, and the children are linked by their `sibling` fields. Walk it like this, adapted from [Linux Kernel Development by Robert Love](https://litux.nl/mirror/kerneldevelopment/0672327201/app01lev1sec4.html):
 
 ```c
 struct list_head *p;
@@ -361,21 +306,23 @@ list_for_each(p, &(victim->children)) {
 
 ### Task 4: Turn a Process into a Zombie
 
-Write a syscall called zombify that also takes a process ID called `target`, and sets the task's `exit_state` (see line 869 of `include/linux/sched.h`) to `EXIT_ZOMBIE`.  You can test this one by running it, and then separately running `top` to observe your target program.  
+Write a syscall `zombify` that takes a `target` pid and sets its `exit_state` (see line 869 of `include/linux/sched.h`) to `EXIT_ZOMBIE`. Run a program, call `zombify` on it, and watch it in `top`.
 
-Take a detailed look at the [`do_exit()` function in the kernel](https://elixir.bootlin.com/linux/v2.6.22.19/source/kernel/exit.c#L862).  Note that this function does other things besides simply setting the task's state to `EXIT_ZOMBIE` (which it does on line 842 in `exit_notify()`, which is called by `do_exit()`.  Why are these other steps necessary in practice, and what happens differently when you use your syscall instead?  
+Then read [`do_exit()`](https://elixir.bootlin.com/linux/v2.6.22.19/source/kernel/exit.c#L862). It does more than set that state. `exit_notify()`, which it calls on line 842, sets `EXIT_ZOMBIE`. Answer in your writeup:
 
-For example, one thing `do_exit()` does is send a `SIGCHLD` to its parent.  This is done via the call to `exit_notify()` from within `do_exit()`.  Why is this important (again, contrast this behavior with what happens in your version of `zombify`). In spite of this, why do you think the process is reaped by the parent anyway on a call to `wait()`?
+1. Why are the other steps in `do_exit()` needed in practice? What happens differently with your syscall?
+2. `do_exit()` sends `SIGCHLD` to the parent through `exit_notify()`. Why does that matter? How does your version differ?
+3. Even so, why is the process reaped when the parent calls `wait()`?
 
-### Task 5: Implementing Thread Join
+### Task 5: Thread Join
 
-Write a syscall called `myjoin` that also takes a process ID called `target`, and becomes `TASK_INTERRUPTIBLE` until that process exits. You will want to do this by using the `sleep_on` and `wake_up` family of methods.  
+Write a syscall `myjoin` that takes a `target` pid and sleeps in `TASK_INTERRUPTIBLE` until that process exits. Use the `sleep_on` and `wake_up` family of calls. At most one process may join a given process.
 
-You will know when the process exists because it will call `do_exit()` (which already exists in `kernel/exit.c`) -- so `do_exit()` can check to see if a pid is joined (create a data strucutre of your choice to maintain this information).  You may restrict your implementation such that at most one process may join to a given process.  You can add this information to the `task_struct` data structure in `sched.h`, and initialize any values in `do_fork()` in `kernel/fork.c`.  **Note that the process is called `p` in `do_fork()`, and `tsk` in `do_exit()`, as opposed to `current`, since these functions manipulate those structures!**
+`do_exit()` in `kernel/exit.c` runs when a process exits, so it can check whether anyone joined it. Keep that information in the `task_struct` in `sched.h`, and set the initial values in `do_fork()` in `kernel/fork.c`. In `do_fork()` the process is `p`, and in `do_exit()` it is `tsk`, not `current`.
 
-When a process exits, `do_exit()` should make the source pid state `TASK_RUNNING` again.  Note that you should do some error checking here -- the target pid must exist, and must not be dead, a zombie, or otherwise terminated before executing `myjoin`.  You will need to [lock](https://www.linuxjournal.com/article/5833) using `lock_kernel()` and `unlock_kernel()`, to ensure that the task doesn't finish during your call to `myjoin`, as well! 
+Check for errors. The target must exist, and must not already be dead, a zombie or otherwise ended. Use [`lock_kernel()` and `unlock_kernel()`](https://www.linuxjournal.com/article/5833) so the target cannot finish during your call.
 
-Here is a pseudocode outline of the approach:
+Here is the plan in pseudocode:
 
 ```
 add a struct task_struct* joiner field to the task_struct, and add a line to do_fork() to set this field to null
@@ -404,61 +351,65 @@ in do_exit:
     wake_up_interruptible_sync(&(tsk->joinqueue)); 
 ```
 
-Test this program by writing and running a program that sleeps for 20 seconds and then returns.  Write a second program to join to it, print a log message, and then return.  That log message should not appear until after the join returns; that is, after the sleeping program terminates after approximately 20 seconds.
+Test it with two programs. The first sleeps for 20 seconds and returns. The second joins to it, prints a log message and returns. The message must not appear until the first program ends, after about 20 seconds.
 
 ### Task 6: Forcewrite
 
-Write a syscall called `forcewrite` that, given an `int` file descriptor (much like `sys_write`), writes to a file.  The twist is that, in `forcewrite`, you will not check for file permissions (or you will ignore them) before writing to the file.  
+Write a syscall `forcewrite` that takes an `int` file descriptor like `sys_write` does, and writes to the file, but ignores the file permissions. Use `sys_write` as a model, and copy from it freely. You may leave out some of its calls, or copy and change the subroutines it calls.
 
-You can test this by creating a file (manually) on your file system, and making it read-only.  Use `forcewrite` to write to the file anyway.  You should refer to `sys_write` as a reference implementation, and copy liberally from this function to implement your own syscall.  You might omit some calls from this function, or make copies of and modify subroutines that it calls in your implementation.  
+Test it by making a read-only file and writing to it anyway. Write a paragraph on how your `forcewrite` differs from the stock `sys_write`, what you changed exactly, and why.
 
-Write a paragraph detailing how your version of `forcewrite` differs from the kernel stock version of `sys_write`, and, more importantly, why you think it differs from the stock version (i.e., what changes did you make exactly and why).
+### Common Mistakes
 
-## Getting Started
+- Missing one of the three places a syscall is registered: the function, `syscalls.h`, and `syscall_table.S` with `unistd.h`. A missing entry gives `-ENOSYS` at run time.
+- Booting an old kernel. After `make install`, `update-grub` and `reboot`, choose the kernel with your `EXTRAVERSION` name in GRUB.
+- Using `int` for the pid. `syscall()` passes `long`. Use `atol`, not `atoi`.
+- Using a `task_struct` you never found. `for_each_process` can finish with no match, so check for `NULL`.
+- Not locking in `myjoin`, so the target exits mid-call. See [kernel locking](../KernelDataStructures#part-2-kernel-locking).
 
-1. Build and boot your custom kernel first, following the [Booting a Custom Linux Kernel](BootingCustomKernel) project. You cannot test a syscall until you are running a kernel that contains it.
-2. Do the tutorial `mygetpid` syscall end to end before attempting Task 1. Getting one trivial syscall to compile, register, boot, and return the right value proves your whole build-and-test loop works.
-3. **Expected checkpoint output:** compiling and running the tutorial test program should print your process's PID, matching what `ps` reports for that shell.
-4. Add each new syscall's wrapper function to `mysyscalls.c` and write a tiny user test program for it, as described above.
+### Makefile
 
-## Common Pitfalls
+Build the wrapper library and your test programs. Every target below must exist.
 
-- **Forgetting to register the syscall** in all three places (the function, `syscalls.h`, and `syscall_table.S` / `unistd.h`). A missing entry gives you `-ENOSYS` at runtime.
-- **Reusing an old kernel at boot.** After `make install; update-grub; reboot`, make sure you actually select the kernel with *your* `EXTRAVERSION` name in GRUB.
-- **`int` vs `long` for the PID.** `syscall()` passes arguments as `long`; convert with `atol`, not `atoi`.
-- **Dereferencing a `task_struct` you never found.** `for_each_process` may finish without a match; check for `NULL` before using the task.
-- **Not locking around the task list** in `myjoin`, so the target exits mid-call. Review [kernel locking](../KernelDataStructures#part-2-kernel-locking).
-
-## Makefile Requirements
-
-Include a `Makefile` that builds your user-space wrapper library and test programs. It must support the following standard targets:
-
-| Target       | What it must do                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `make`       | Compile `mysyscalls.c` together with each user test program, with no errors.        |
-| `make run`   | Build if needed and launch a representative test program with a sample argument.     |
-| `make test`  | Build if needed and run your test programs, printing observable pass/fail output.    |
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean. |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles `mysyscalls.c` with each test program, with no errors. |
+| `make run` | Builds if needed and runs a test program with a sample argument. |
+| `make test` | Builds if needed and runs your test programs, printing pass or fail. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - One patch file of your kernel changes (made with `diff` or `git diff`), not the whole kernel tree
-   - `mysyscalls.c` and its header, and one test program for each syscall (`steal`, `quad`, `swipe`, `zombify`, `myjoin` and `forcewrite`)
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` or writeup that says how to build and run, and what each test shows
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - One patch file of your kernel changes, made with `diff` or `git diff`. Do not include the whole kernel tree.
+   - `mysyscalls.c` and its header, and one test program for each syscall: `steal`, `quad`, `swipe`, `zombify`, `myjoin` and `forcewrite`.
+   - `Makefile` with the targets above.
+   - `README` that says how to build and run, and what each test shows, with your answers to the Task 4 and Task 6 questions.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
 4. Do not include the kernel tree or the disk image.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each task, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- The tutorial syscall prints the same pid that `ps` shows.
+- `steal` changes your shell's prompt from `$` to `#` in a new bash.
+- `top` shows a `spin` process use more or less CPU after `quad` and `swipe`.
+- `myjoin` holds the second program until the first one ends.
+- `forcewrite` writes to a read-only file, and your paragraph says why the stock call does not.
+- `make clean` leaves only your source files.
 
 ## Glossary
 
-- **System call (syscall)** - the controlled entry point through which user programs request kernel services.
-- **Wrapper function** - a small user-space function that hides a syscall number behind a friendly name/signature by calling `syscall()`.
-- **User test program** - a user-space program that calls your wrapper functions to exercise and verify a syscall.
-- **`task_struct`** - the kernel's per-process record; the structure your syscalls locate and modify.
-- **`current`** - a kernel macro giving the `task_struct` of the process that made the syscall.
-- **Timeslice** - the amount of CPU time the scheduler grants a task before preempting it.
-- **Zombie** - a process that has terminated but whose exit status has not yet been reaped by its parent.
+- **System call (syscall):** the controlled entry point through which user programs request kernel services.
+- **Wrapper function:** a small user-space function that hides a syscall number behind a friendly name by calling `syscall()`.
+- **User test program:** a user-space program that calls your wrappers to check a syscall.
+- **`task_struct`:** the kernel's record for one process. Your syscalls find and change it.
+- **`current`:** a kernel macro for the `task_struct` of the process that made the syscall.
+- **Timeslice:** the CPU time the scheduler gives a task before it preempts it.
+- **Zombie:** a process that has ended but has not yet been reaped by its parent.
