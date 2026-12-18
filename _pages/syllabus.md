@@ -301,6 +301,8 @@ schedule:
         rlink: "https://web.archive.org/web/20130608192907/https://www.drdobbs.com/parallel/eliminate-false-sharing/217500206"
       - rtitle: "Silberschatz, OS Concepts, Ch. 4, 6.1-6.2"
         rlink: false
+      - rtitle: "Downey, Little Book of Semaphores, Ch. 3.7"
+        rlink: false
   - week: "8"
     date: "1"
     title: "Mutual Exclusion"
@@ -329,6 +331,8 @@ schedule:
       - rtitle: "Dijkstra, Cooperating Sequential Processes, Pt. 2"
         rlink: "http://www.cs.utexas.edu/users/EWD/transcriptions/EWD01xx/EWD123-2.html"
       - rtitle: "Silberschatz, OS Concepts, Ch. 7-8"
+        rlink: false
+      - rtitle: "Love, Linux Kernel Development, Ch. 8-9"
         rlink: false
   - week: "9"
     date: "0"
@@ -384,6 +388,8 @@ schedule:
     readings:
       - rtitle: "Linux Kernel Internals - Linux Task Management"
         rlink: "http://tldp.org/LDP/lki/lki-2.html"
+      - rtitle: "Linux Kernel Process Management"
+        rlink: "https://web.archive.org/web/20250207152722/http://www.informit.com/articles/article.aspx?p=370047"
       - rtitle: "Silberschatz, OS Concepts, Ch. 20.1-2.4, 20.9"
         rlink: false
       - rtitle: "Love, Linux Kernel Development, Ch. 3"
