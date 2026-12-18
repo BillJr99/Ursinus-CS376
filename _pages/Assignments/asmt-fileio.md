@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - File I/O"
 
 info:
   coursenum: CS376
+  purpose: "Read a file with system calls, search it for a word, and write the matching lines to a new file. You practice file descriptors, buffers and command-line arguments."
   points: 100
   goals:
     - Create and modify files using the C standard I/O interface
@@ -156,39 +157,29 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This assignment reinforces the essential OS topic of *the file abstraction and system-level I/O*. Every `open`, `read`, and `close` you write here trips a chain of kernel data structures - the per-process file-descriptor table, `struct file`, `dentry`, and `inode`. To see what happens on the kernel side of the calls you are making, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures); it explains why a file descriptor is "just an int" and where the file offset actually lives.
-
-In this assignment, you will open a text file, get its size, `malloc` a buffer, and read the contents of the file into that buffer.  
-
-To read a string from the console, you can use the line `fgets(buf, 1024, stdin);` from `stdio.h`, assuming that `buf` is `malloc`'ed to at least `1025` bytes (I am leaving room for a null terminator in case you wish to print the buffer!).  Using this, prompt the user to enter a word to search the text file for.  
-
-Loop over each line of the file contents by tokenizing it by the newline `\n` character.  For each line, tokenize that line by spaces.  Then, loop over this list of tokens and check if the token matches that line.  If it does, print the entire line to the screen.
-
-Lastly, create a new file using `O_CREAT` and write these matching lines to the new text file (so that lines that do not match are skipped).  Be sure to open the file with `0666` permissions and with `O_RDWR` so that you can both read and write to the file.  
-
-The filename should be given via `argv` command line parameters.  The filename to read will be in `argv[1]` and the filename to write will be in `argv[2]` (recall that the program name is `argv[0]`).  Be careful to check `argc` before accessing these values.  If `argc` is not at least 3, print an error message to the screen and `exit` or `return` a nonzero token value to indicate that an error has occurred.
-
-`close` the file and `free` any memory when done.
+> **Core Concepts.** Every `open`, `read` and `close` you write sets off a chain of kernel data structures. To see what happens behind those calls, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures). It explains why a file descriptor is "just an int" and where the file offset lives.
 
 ## What to Do
 
-1. Begin by `open`ing the file given by `argv[1]`.  Use `fstat` to get the size of the file, and `malloc` a buffer equal to that size plus `1`.  This buffer will hold the contents of your file.  Set the last index of this buffer to `\0` for the null terminator.
+You write one C program. It reads the file named in `argv[1]`, asks you for a word, and writes every line that contains the word to the file named in `argv[2]`. Work alone. Plan on four to six hours.
 
-2. Now, `read` this file contents into your buffer.  You'll read a number of bytes equal to the size of the file, from the file descriptor you got when you called `open`, and into the buffer you just created.
+Check `argc` first. If it is less than 3, print an error and `exit` or `return` a nonzero value. Recall that `argv[0]` is the program name.
 
-3. Next, tokenize the buffer by newline.  This will return a `char**` that represents an array of lines of text in your file.  A tokenize function that uses `strtok` is given below.
+1. `open` the file in `argv[1]`. Use `fstat` to get its size. `malloc` a buffer of that size plus 1, and set the last byte to `\0`.
+2. `read` that many bytes from the file into the buffer.
+3. Ask for the search word with `fgets(buf, 1024, stdin);`. Allocate `buf` with at least 1025 bytes so there is room for the terminator. `fgets` keeps the newline, so trim it before you compare.
+4. Split the buffer into lines with the `tokenize` function below, using `"\n"` as the delimiter. It returns a `char**` and sets `count` to the number of lines.
+5. For each line, tokenize it again by spaces. For each word, use `strcmp` to compare it to the search word. On a match, keep the line and stop checking the rest of its words, so a line is never kept twice.
+6. Create the output file with `O_CREAT` and `O_RDWR` and permissions `0666`. Write each matching line to it. Skip the lines that do not match.
+7. `close` both files and `free` everything you allocated.
 
-4. Now, loop over that array.  My `tokenize` function accepts a `count` paramter by reference that will contain the size of the array, so you know how far to loop!  You want to check if your `argv[2]` search string is in this line, so you will want to tokenize each line by space.  Do that now, and created a nested loop that iterates over the words that you get back.  
-
-5. Using `strcmp`, check if each word matches your search string.  If it does, print the line, and break out of this inner loop (since you don't need to print it twice).  
-
-6. Finally, instead of printing to the screen, modify this program to open another file, and write the matching lines to the file.
+Start with steps 1 and 2 and print the buffer. Add one step at a time.
 
 ## Helpful Utility Functions
 
 ### Tokenizing a String
 
-You can use the `strtok` function to tokenize a string.  Here is a function that dynamically allocates (and re-allocates) an array of tokens given an input string, a string of possible delimiters, and an integer representing the number of tokens found (passed as a pointer so that updates are seen in the `main` function).
+`tokenize` uses `strtok` to split a string. It takes the input, a string of delimiters, and a pointer to a count that it fills in.
 
 <!-- run: id=cs376-asmt-fileio-1 viz=c -->
 ```c
@@ -278,7 +269,7 @@ int main() {
 
 ### Comparing Two Strings
 
-You can compare two strings using the `strcmp` function, which returns `0` when the strings are equal.  Here is an example:
+`strcmp` returns `0` when two strings are equal:
 
 <!-- run: id=cs376-asmt-fileio-2 viz=c -->
 ```c
@@ -322,7 +313,7 @@ int main() {
 
 ### Trimming Whitespace from a String
 
-Sometimes, tokenizing a string will leave the newline character or a stray space at the end of your string.  You can remove these using a loop over the array:
+Tokenizing can leave a newline or a stray space at the end of a string. This loop cuts the string at the first blank character:
 
 ```c
 #include <string.h>
@@ -338,10 +329,7 @@ void trim(char* s) {
 
 ## Using the CSAPP Reliable I/O Functions
 
-To deal with short counts, you can use the built-in loops of `rio_readn` and `rio_writen` in the `csapp.c` and `csapp.h` file.  The `rio_readn` and `rio_writen` functions are part of the Robust I/O (RIO) package provided by the "Computer Systems: A Programmer's Perspective" (CS:APP) textbook. These functions are designed to handle the complexities and potential partial read/write issues associated with Unix I/O operations known as **short counts**. They provide a more reliable way to perform reading and writing operations on files, network sockets, and other I/O channels.  They are designed to mirror the standard `read` and `write` functions, and work as follows:
-
-- `rio_readn`: This function attempts to read n bytes from a file descriptor into a user buffer. It deals with the partial read problem by continuing to read until all n bytes have been read or an end-of-file (EOF) is reached.
-- `rio_writen`: Conversely, this function writes n bytes from a user buffer to a file descriptor. It addresses the partial write issue by continuing to write until all n bytes have been written.
+A `read` or `write` can transfer fewer bytes than you asked for. This is called a short count. The `rio_readn` and `rio_writen` functions in `csapp.c` and `csapp.h` (from the CS:APP textbook) repeat the call until all `n` bytes are done, or `rio_readn` reaches end of file. Using them is optional.
 
 ### Using `rio_readn`
 
@@ -396,38 +384,46 @@ int main() {
 
 ### Compiling the Program
 
-Save the `csapp.c` and `csapp.h` files into your project directory and compile them with the following command (assuming your program is called `myprogram.c` and consists of only that single file otherwise):
+Save `csapp.c` and `csapp.h` in your project folder. Then, if your program is `myprogram.c`, compile with:
 
 ```
 gcc -lpthread -o myprogram myprogram.c csapp.c
 ```
 
-On some systems, the correct parameter is `-pthread` instead of `-lpthread`.
+On some systems the flag is `-pthread` instead of `-lpthread`.
 
 ## Makefile
 
-Be sure to include a Makefile with your submission that builds and tests your program.  If you prefer, you can include a shell script of test cases that you execute via the Makefile.
+Include a `Makefile` that builds and tests your program. A shell script of test cases that the Makefile calls is fine.
 
-### Makefile Requirements
-
-Your submission must include a `Makefile` supporting the following standard targets:
-
-| Target       | What it must do                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `make`       | Compile your program (with `csapp.c` if used) with no errors.                        |
-| `make run`   | Build if needed and run your program against a sample input and output file.          |
-| `make test`  | Build if needed and run your test cases (e.g., search for a known word in a sample file), printing observable pass/fail output. |
-| `make clean` | Remove all executables, object files, generated output files, and core dumps.        |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles your program (with `csapp.c` if used) with no errors. |
+| `make run` | Builds if needed and runs on a sample input and output file. |
+| `make test` | Builds if needed and runs your tests, such as searching a known word in a sample file, printing pass or fail. |
+| `make clean` | Removes executables, object files, generated output files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - Your `.c` source file or files
-   - `csapp.c` and `csapp.h`, if you used them
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` that says how to build and run and what output to expect
-   - A sample input file that your `make run` and `make test` use
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - Your `.c` files.
+   - `csapp.c` and `csapp.h`, if you used them.
+   - `Makefile` with the targets above.
+   - `README` that says how to build and run and what output to expect.
+   - A sample input file that `make run` and `make test` use.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each step above, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- `make` compiles with no warnings you cannot explain, and `make clean` leaves only your source files.
+- Run it with fewer than two file names. It should print an error and exit.
+- Search for a word that appears in two lines and a word that appears in none. The output file should hold exactly the matching lines.
+- Run `valgrind ./myprogram` on a sample. It should report no leaks and no invalid reads.
+
