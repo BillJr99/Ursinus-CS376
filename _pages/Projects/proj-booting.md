@@ -115,7 +115,7 @@ tags:
 
 ## What to Do
 
-You set up a virtual machine, build and boot a custom Linux kernel, add a small change that prints a message at boot, and turn your change into a patch. Work alone. Plan on six to eight hours, plus build time. The kernel is version [2.6.22.19](https://launchpad.net/linux/2.6/2.6.22.19), which is old but fine for studying the algorithms and structures that are still evolving today.
+You set up a virtual machine, build and boot a custom Linux kernel, add a small change that prints a message at boot, and turn your change into a patch. Work alone. Plan on six to eight hours, plus build time. The kernel is version [2.6.22.19](https://launchpad.net/linux/2.6.22/2.6.22.19), which is old but fine for studying the algorithms and structures that are still evolving today.
 
 This project sequence was inspired by SIGCSE 2010, Dr. Michael Haungs of California Polytechnic State University, Robert Hess of Oregon State University and Carolyna Ayala of Algonquin College. Thanks also to Gaylord Holder and Keith Horrocks of Drexel University for automating the virtual machine and updating these directions.
 
