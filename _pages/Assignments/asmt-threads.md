@@ -296,6 +296,8 @@ Write one makefile, or one for each program. Every target below must exist.
 | `make test` | Builds if needed and runs your tests, such as the stadium counter under helgrind, printing pass or fail. |
 | `make clean` | Removes executables, object files and core dumps. |
 
+For more on kernel synchronization, read Love, *Linux Kernel Development*, Chapters 8 and 9.
+
 ## What to Turn In
 
 Make one Canvas submission. You work on your own.
