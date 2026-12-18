@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Threaded Programming"
 
 info:
   coursenum: CS376
+  purpose: "Write threaded C programs, watch a race condition happen, and fix it with mutex locks. You practice the synchronization that every multi-core operating system depends on."
   points: 100
   goals:
     - Design and implement a C program to simulate multiple threads
@@ -170,13 +171,15 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This assignment reinforces the essential OS topics of *concurrency*, *race conditions*, and *synchronization with mutex locks, semaphores, and condition variables*. These are the ideas that make multi-core operating systems both powerful and dangerous. If you have not yet done the [Volatile Variables lab](../Labs/Volatile), start there: it walks you through *why* a shared counter goes wrong and *why `volatile` alone cannot fix it* before you tackle the larger problems below.
+> **Core Concepts.** Concurrency makes multi-core systems powerful and dangerous. This assignment practices race conditions and synchronization with mutex locks. If you have not done the [Volatile Variables lab](../Labs/Volatile), do it first. It starts from deliberately broken code and shows you why a shared counter goes wrong and why `volatile` alone cannot fix it. Part 1 assumes those skills.
 
-> **New to threads?** Complete the [Volatile Variables and Thread Visibility lab](../Labs/Volatile) first. It starts from deliberately broken code and guides you through observing a race condition, understanding the difference between visibility and atomicity, and fixing it with a mutex - exactly the skills Part 1 assumes.
+## What to Do
 
-## Initializing Your Mutex Locks: Use `pthread_mutex_init`
+You write two threaded programs and a Makefile. Work alone. Plan on eight to ten hours. Do the parts in order.
 
-Throughout this assignment, create your mutex locks at runtime with `pthread_mutex_init` and release them with `pthread_mutex_destroy`:
+### Setup: Create Locks with `pthread_mutex_init`
+
+Create each lock at run time and release it when you finish:
 
 ```c
 pthread_mutex_t lock;
@@ -185,76 +188,68 @@ pthread_mutex_init(&lock, NULL);   // second argument is the attribute set; NULL
 pthread_mutex_destroy(&lock);      // free the lock's resources when done
 ```
 
-You may have seen the static form `pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;` elsewhere. **Prefer `pthread_mutex_init` in this course** for three reasons:
+You may have seen `pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;`. We prefer `pthread_mutex_init` for three reasons:
 
-1. **It returns an error code** you can check, so you learn immediately if initialization failed (the static initializer gives you no such feedback).
-2. **It accepts an attributes argument**, letting you request recursive or error-checking mutexes later without rewriting your declarations.
-3. **It is the only option for dynamically allocated mutexes** - for example, the locks you `malloc` and place on a linked list in Part 2. `PTHREAD_MUTEX_INITIALIZER` can only initialize a statically declared mutex, so using `pthread_mutex_init` everywhere keeps your code consistent.
+1. It returns an error code you can check.
+2. It takes an attributes argument, so you can ask for other kinds of mutex later.
+3. It works on locks you `malloc`, such as the ones on the linked list in Part 2. The static form only works on a declared variable.
 
-Whenever you `pthread_mutex_init` a lock, be sure to `pthread_mutex_destroy` it when you are finished, and `free` it if you `malloc`'ed it.
+Every `pthread_mutex_init` needs a `pthread_mutex_destroy`, and a `free` if you `malloc`ed the lock.
 
-## Part 1: Introduction to Concurrent Programming
+### Part 1: The Stadium Counter
 
-Write a program in C to simulate 100 people (threads) that enter a stadium.  They get up a few times, let's say 1000 times (for food, etc.), and return to their seats.  They pass through a counter each time they return to their seat.  Write a program that consists of one threaded function that you invoke via 100 pthreads.  That threaded function should increment a shared variable (initialized to 0, and declared as a `volatile` variable), 1000 times each.  Note - if your system does not allow you to spawn so many threads, you may use fewer threads and/or a larger number of "times they get up."
+One hundred people (threads) enter a stadium. Each gets up 1000 times and returns to their seat, passing a counter every time they sit down.
 
-Be sure to declare this variable `volatile`, and describe in your writeup why this is important.  Also, when you increment a variable that is a pointer to an integer (or a long integer, etc.), do not do:
+1. Write one threaded function and start it in 100 pthreads. Each thread adds 1 to a shared counter 1000 times. The counter starts at 0 and is declared `volatile`. If your system cannot start 100 threads, use fewer threads and more repeats.
+2. Explain in your writeup why `volatile` matters here.
+3. Increment through a pointer with the second or third form below. Do not use the first, because `++` runs before `*`:
 
 ```c
 *value++; // BROKEN!!
 ```
 
-This is because the `++` operator takes precedence over the dereference `*` operator, so it will execute first!  Do one of these instead:
-
 ```c
 (*value)++;
 ```
-
-or
 
 ```c
 *value = *value + 1;
 ```
 
-Run this program 10 times, and time the runs.  What is the average runtime of these runs?  Also, record the final output of the counter.  It should be 100000, but it likely will not be.  What was it on each run?
+4. Run the program 10 times and time each run. Report the average runtime and the final counter on each run. It should be 100000, but it probably will not be.
+5. Run the `valgrind` thread checker on it and include its report. What does it say is wrong?
+6. Make a second version with a mutex lock inside the loop. Run it 10 times. Report the average runtime, the final counter (now it should be 100000) and how much slower it is.
+7. Make a third version that locks and unlocks once per thread, outside the loop. Check the counter and report the average runtime. How does it compare to the other two?
 
-### Correcting the Race Condition with Mutex Locks
+### Part 2: The Office Hours Problem
 
-What is the problem with this program?  Use the `valgrind` thread checker to identify the program's thread failures, and provide the report showing the problems it identified.
+A professor's office seats three students. Students arrive after a random time, for example after `sleep`ing. The professor does nothing else during office hours, so they block when no students are there. Once three students are in, additional students queue outside and block. They wake when a student leaves.
 
-Now, create a new version of your program, and using `mutex` locks (lock inside the loop), fix the code, and re-run it 10 times.  Again, time the runs, and give the average runtime.  As before, give the final output of the counter (this time, it really should be 100000).  How much slower was this program than the one without mutex locks? 
+You only need student threads, not a professor thread. Use mutex locks and these pieces:
 
-Now, in a new version of the program, move the locks so that they lock and unlock only once per thread (outside the loop).  Verify the correct value is still obtained, and find the average runtime over 10 runs again.  What do you observe as compared to the other two versions?
+- A shared `int` counter of students in the office, starting at 0 and declared `volatile`. A mutex protects it.
+- A shared `int` for the size of the waiting room, protected by the same mutex.
+- A linked list of locks, one for each waiting student.
 
-## Part 2: The Office Hours Problem
+**When a student arrives**, lock the shared mutex first, then check the counter.
 
-Consider the following problem: your professor has a small office that can seat three students simultaneously.  During office hours, students arrive after a random duration (perhaps after "`sleep`ing" for a random amount of time!) to the professor's office to ask questions and have disucssion.  Professors do no other work during their office hours, so they simply block if no students are there and until one arrives.  Once the professor is working with three students simultaneously, additional students will queue up outside by blocking; they are awoken when a student leaves the office.
+- If it is less than 3, increment it, unlock the mutex and enter the office.
+- Otherwise, make a lock for this student:
+  1. `malloc` a `pthread_mutex_t` and call `pthread_mutex_init(theMutex, NULL)`.
+  2. Lock it once, so it is locked.
+  3. Add it to the head of the linked list and increment the waiting room size.
+  4. Unlock the shared mutex, then lock your new lock a second time. This blocks the thread until someone unlocks it. Why must you unlock the shared mutex first?
 
-Using mutex locks, implement a solution to this problem.  To do this, create a shared `int` variable representing a counter of the number of students waiting for office hours.  This variable is initially 0 and should be protected by a mutex lock (also accessible to all threads, just like the shared counter).
+**When a student leaves**, lock the shared mutex and check the waiting room size.
 
-The threaded function should check the value of this counter.  If it is less than 3, increment the variable and enter the office (by proceeding through the function).  Decrement the variable right before you return, simulating leaving the office.  Don't forget to lock your mutex when accessing this variable!
+- If it is greater than 0, remove the tail of the list (the student who has waited longest) and decrement the size. Unlock that lock to wake the student, then destroy and free it. Leave the office counter as it is, because one student left and another entered.
+- If the list is empty, decrement the office counter.
 
-If the shared counter is greater than or equal to 3, `malloc` a new lock and insert it at the head of a linked list.  Increment a new shared variable representing the number of students in the waiting room (also known as the size of the linked list!).  Again, don't forget to protect this access with a mutex!  Lock the lock twice (once to lock it, and once more to block on it -- since you want to wait outside the office for a seat to open up!).  Hint: protect adding the node to the linked list with your mutex, but be sure to unlock the mutex right before locking your new waiting room lock the second time (why?).
+At the end, destroy every remaining lock and free every list node.
 
-When a student leaves the office, check the size of the waiting room queue.  If it is greater than 0, remove the tail of the linked list (the student who was waiting the longest), and decrement the waiting room size (again, all protected by a mutex!).  Unlock the lock you just popped off of the linked list to "wake up" the student in the waiting room.  Be sure to destroy this lock so that you free the resources it was using.  If you wake up a student, leave the shared counter at its current value (since you left and another student entered, the count stays the same!).  If the waiting queue is empty and you do not wake up a student, decrement the shared counter (to reflect that you have left).  Be sure to protect this shared counter with a shared mutex lock, and to declare the shared counter as `volatile`!
+Run `valgrind --tool=helgrind ./a.out` ([manual](https://valgrind.org/docs/manual/hg-manual.html)) and include the report. Also run the `valgrind` leak check and include that report. Both should be clean.
 
-Run your program using the [`valgrind` thread checker](https://valgrind.org/docs/manual/hg-manual.html); specifically, by running `valgrind --tool=helgrind ./a.out`, and provide the report.  Be sure to destroy all your mutexes at the end of your program and free your dynamically allocated memory.  Use the `valgrind` leak check to verify you have no memory leaks, and include this report in your submission. 
-
-### What to Do
-
-To solve this problem, it is not necessary to implement a professor thread (only a student thread).  If a student arrives and sees that `numstudents < 3`, increment `numstudents` and enter the office without blocking (other than to lock the mutex to protect `numstudents`, of course).  When a student needs to wait for the professor (i.e., `numstudents >= 3`), you can create a lock for the student thread to block on.  To do this, when it is time for a thread to block and wait, you'll:
-
-1. `malloc` a `pthread_mutex_t` and call `pthread_mutex_init(theMutex, NULL)` to initialize it (assuming you called the `pthread_mutex_t*` variable `theMutex`).
-2. Lock the mutex once (so it's locked)
-3. Add that mutex to the linked list
-4. Lock it again (so your thread blocks on it).  
-
-When a student leaves the office, they can check if the linked list is not `NULL`.  If it's not `NULL`, then remove a lock off of the linked list, and unlock it (which releases the next student waiting outside to come in).  If it is `NULL`, decrement the shared counter (again, in a mutex lock to protect the variable).
-
-By the end of your program, loop over the linked list of mutex locks (or once you unlock the mutex for the final time), and call `pthread_mutex_destroy(theMutex)` followed by a `free` of the linked list item or mutex you `malloc`'ed.
-
-### Causing a Thread to Sleep
-
-It may be helpful to have your threads sleep occasionally in their loops so that the print statements are easier to read.  You can use the `sleep` and `rand` functions to do this.  An example is given below that will sleep for a minimum period of 1 to 5 seconds.  I recommend incorporating this into a function that you can call on-demand.  
+**Sleeping.** Sleeping a little in each thread's loop makes the log easier to read. This example sleeps 1 to 5 seconds. Put it in a function you can call:
 
 <!-- run: id=cs376-asmt-threads-1 viz=c -->
 ```c
@@ -284,41 +279,43 @@ int main() {
 ```
 [Visualize this example](https://billjr99.github.io/Ursinus-CS376/viz/#cs376-asmt-threads-1) <!-- code-viz link -->
 
-### Avoding Deadlocks
+**Avoid deadlock.** Lock the shared mutex before you check the counter. If you do not, the value can change before you act. Suppose you see 3 students in the office, and one of them leaves before you add your lock to the list. That student finds an empty list and never wakes you, so you block forever. Hold the mutex until just before you block on your own lock.
 
-Be sure you lock the shared mutex lock **before** checking the value of things like the number of students waiting outside, or in the office!  If you do not, you might observe a certain value in that variable, and then proceed, but before you finish, that value could change.  This could be problematic if, for example, you observe that 3 students are in the office, and create a mutex to add to the waiting room linked list (to wait on).  But one of the threads "in the office" could finish before you create and add this lock to the linked list!  If that happens, you'll block on it, but that other thread will not unlock you when it leaves (because it will think the linked list is empty, or doesn't have your lock on it).  Acquire that mutex, and be sure to release it just before you block on any other locks.
+**Avoid races.** Lock the mutex every time you change a shared variable, including the linked list. Lock before and after each `push` or `remove`.
 
-### Avoiding Race Conditions
+**Log.** Print a message before and after each lock and unlock. Add an `int id` to your `ThreadData` structure and set `threadData[i].id = i` when you create the threads, so each message can say who sent it.
 
-Similarly, be sure to lock the mutex any time you update a shared variable.  That includes the linked list!  You can lock and unlock before and after calling `push` or `remove` from your linked list, using the shared mutex you had used previously.
+### Part 3: Makefile
 
-### Logging
+Write one makefile, or one for each program. Every target below must exist.
 
-It's a good idea to put print statements in your program to log what your threads do.  I like to add them before and after my mutex lock and unlock calls.  I suggest adding an `int id` to your `ThreadData` structure, and set `threadData[i].id = i` when you create your threads.  That way, you can `printf` the `data->id` field in your log messages inside your thread function!
-
-## Part 3: Makefile
-
-Write a makefile to compile and run your programs.  You may write separate makefiles for each program, if you prefer, but each should have a target to build the program, and one to run/test the program.
-
-### Makefile Requirements
-
-Your submission must include a `Makefile` supporting the following standard targets:
-
-| Target       | What it must do                                                                       |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `make`       | Compile all programs with `-pthread`, with no errors.                                  |
-| `make run`   | Build if needed and run your primary program with a representative default input.      |
-| `make test`  | Build if needed and run your test cases (e.g., the stadium counter under helgrind), printing observable pass/fail output. |
-| `make clean` | Remove all executables, object files, and core dumps so a fresh `make` starts clean.   |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles all programs with `-pthread`, with no errors. |
+| `make run` | Builds if needed and runs your main program with a default input. |
+| `make test` | Builds if needed and runs your tests, such as the stadium counter under helgrind, printing pass or fail. |
+| `make clean` | Removes executables, object files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - The `.c` files for Part 1 and Part 2
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` (or writeup) with your answers to the questions on this page
-   - The valgrind (helgrind) reports for the racy Part 1 program and for your corrected programs
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - The `.c` files for Parts 1 and 2.
+   - `Makefile` with the targets above.
+   - `README` with your answers to the questions on this page.
+   - The helgrind reports for the racy Part 1 program and for your corrected programs, and the leak report for Part 2.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+4. For the first draft, submit what you have so far, with your questions. For the final, add a note on what you changed after the feedback.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each program and each question above, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Part 1 version 1 usually prints a counter below 100000, and helgrind reports a race. Versions 2 and 3 always print 100000.
+- Part 2 prints a log in which no more than three students are ever in the office at once.
+- Helgrind and the leak check report no errors on Part 2.
+- `make clean` leaves only your source files.
