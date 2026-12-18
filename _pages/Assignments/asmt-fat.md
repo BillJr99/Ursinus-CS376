@@ -397,10 +397,54 @@ Check your work with `hexdump -C samplefat.bin | less`. Find the boot sector fie
 
 You do not need subdirectories, because this image has none. But design so that a later version could add them. Write small helper functions: one to read 1, 2 or 12 bits at an offset in either byte order, one to print a file's line, and one to print the header lines.
 
+### Using `hexdump` to Examine Directory Entries
+
+To examine directory entries in a FAT12 file system using `hexdump`, you'll need to determine the location of the directory entry and then use `hexdump` to display the relevant data. Here are the steps:
+
+**Step 1: Determine Directory Entry Location**
+
+1. **Understand FAT12 Structure**: Familiarize yourself with the structure of a FAT12 file system. Directory entries are typically 32 bytes long and are located after reserved sectors, FATs, and the root directory.
+
+2. **Calculate Offset**:
+   - Find the starting position of the directory entry within the file system. This requires knowledge of the number of reserved sectors, the size of each FAT, and the number of root directory entries. These values are specified in the boot sector of the FAT12 file system.
+   
+   - Use the following formula to calculate the offset in bytes:
+   
+     ```
+     Offset = (ReservedSectors + NumberOfFATs * FATSize + RootDirEntries * 32) + EntryNumber * 32
+     ```
+
+   - Replace the variables with the appropriate values from the boot sector:
+     - `ReservedSectors`: Number of reserved sectors.
+     - `NumberOfFATs`: Number of File Allocation Tables (usually 2).
+     - `FATSize`: Size of each FAT in sectors.
+     - `RootDirEntries`: Number of entries in the root directory.
+     - `EntryNumber`: The index of the directory entry you want to access (0 for the first entry, 1 for the second, and so on).
+
+**Step 2: Use `hexdump` to Display Directory Entry**
+
+3. **Run `hexdump`**:
+   - Open a terminal and use the `hexdump` command to display the directory entry data.
+   - The `-s` option is used to skip to the calculated offset, and the `-n` option specifies the number of bytes to display (usually 32 for a full directory entry).
+
+   ```
+   hexdump -s Offset -n 32 -C YourFAT12Image.img
+   ```
+
+   Replace `Offset` with the calculated offset value and `YourFAT12Image.img` with the path to your FAT12 file image.
+
+4. **Interpret the Output**:
+   - The `hexdump` command will display the directory entry data in hexadecimal format, along with the corresponding ASCII representation.
+   - Each byte or group of bytes in the output corresponds to a specific attribute or field of the directory entry.
+   - Refer to the FAT12 specification to interpret the values correctly.
+
+By following these steps, you can use `hexdump` to view and analyze directory entries in a FAT12 file system, allowing you to inspect file attributes, names, and other relevant information.
+
 ### Step 5: Follow the Cluster Chain
 
 Everything after the listing depends on one skill. Start at a file's starting cluster number (from its directory entry) and follow the chain through the FAT until you reach the end-of-chain marker.
 
+<a id="the-12-in-fat12"></a>
 **The 12 in FAT12.** Each entry is 12 bits, or 1.5 bytes. Every three bytes hold two entries. If `UV`, `WX` and `YZ` are the hexadecimal values of three consecutive bytes, the two entries are `XUV` and `YZW`. In words:
 
 1. The first byte holds the low 8 bits of the first entry.
