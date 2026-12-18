@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - Final Exam"
 
 info:
   coursenum: CS376
+  purpose: "Study one chapter of a small working kernel, then teach it to the class with a short talk and a live demo. You connect what you learned all semester to real kernel code."
   points: 100
   goals:
     - To describe in detail the functionality of a major aspect of an operating system
@@ -110,16 +111,39 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This final project ties together the essential OS topics of the course by having you study and present a working operating-system kernel from the ground up. Whichever chapter you choose - boot process, segmentation, interrupts, or process management - you will connect it back to the kernel internals, scheduling, memory, and file-system concepts you practiced all semester.
+> **Core Concepts.** The final ties the course together. Whichever chapter you choose (boot process, segmentation, interrupts or process management), connect it to the kernel internals, scheduling, memory and file-system ideas you practiced all semester.
 
-In a group of up to 3 members, choose a chapter(s) of the [539 Kernel](https://539kernel.com/A_Journey_in_Creating_an_Operating_System_Kernel_The_539kernel_Book.pdf) book and present a 20 minute presentation and demo of the features of that chapter of the book.
+## What to Do
+
+Work in a group of up to 3. Choose one chapter, or a few, of the [539 Kernel](https://539kernel.com/A_Journey_in_Creating_an_Operating_System_Kernel_The_539kernel_Book.pdf) book. Present it in a 20 minute talk with a demo of its features, in the final exam period. See the syllabus for the date and time. Plan on about ten hours of group work.
+
+1. Read your chapter. Note which functions and data structures do the main work.
+2. Build and run the chapter's kernel code so you have something to demo.
+3. Write your slides. Cover what the chapter does, a walk through the key source code, and at least two connections to topics from this course.
+4. Practice the talk. Every group member presents part of it, and you leave time for questions.
+5. Run the demo and say out loud what the audience is seeing.
 
 ## What to Turn In
 
-This is a group project of up to 3 members, presented in the final exam period (see the syllabus for the date and time). Make one Canvas submission per group; one member submits for the group.
+Make one Canvas submission per group. One member submits for the group.
 
-1. The slides, in PDF or PowerPoint format, named clearly and consistently (for example `CS376-Final-Chapter5-slides.pdf`). The slides cite the 539 Kernel chapter you chose and any other sources.
+1. The slides, as PDF or PowerPoint. They cite the 539 Kernel chapter and any other sources.
 2. The demo files, or a link to a recording of the demo.
 3. A short `README` that says how to run the demo and what output to expect.
 4. A list of all group members.
 5. Leave out build output, compiled files, editor and OS files, large data files and old copies.
+
+Name files so they say whose work it is and what it is, and follow the same pattern for all of them. For example, `CS376-Final-Chapter5-slides.pdf`.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for each part of the talk, each member presenting, answering questions, and the standard rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Your slides name the chapter and the sources.
+- The talk fits in about 20 minutes. Time a full practice run.
+- You show real source code and explain what each key function does.
+- You made at least two specific connections to course topics.
+- The demo works from a clean start, or you have a recording ready.
+- Each member knows which part they present.
