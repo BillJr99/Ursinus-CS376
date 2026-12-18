@@ -5,6 +5,7 @@ title: "CS376: Operating Systems - File I/O"
 
 info:
   coursenum: CS376
+  purpose: "Store fixed-size records in a file and find them by number or by search. You practice fwrite, fread and fseek on a flight logbook."
   points: 100
   goals:
     - Create and modify files using the C standard I/O interface
@@ -120,30 +121,21 @@ tags:
 
 ---
 
-> **Core Concepts - why this matters.** This lab reinforces the essential OS topic of *file organization and record-oriented I/O*. As you `fwrite`/`fread` fixed-size records and `fseek` to a record by number, you are exercising the file offset that the kernel tracks in `struct file`. To connect this user-space work to the kernel structures underneath, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
-
-The goal is to create a simple Flight Logbook System that allows users (pilots) to store and manage their flight records. This system should enable the addition, modification, viewing, and searching of flight logs. Each log entry will represent a flight, containing details such as date, aircraft type, departure and arrival locations, flight time, and any remarks.
-
-Begin by creating a data structure that stores the following items:
-
-- Date
-- Aircraft Type
-- Departure
-- Arrival
-- Flight Time
-- Remarks
+> **Core Concepts.** When you `fwrite` and `fread` fixed-size records and `fseek` to a record by number, you use the file offset that the kernel tracks in `struct file`. To see the kernel side, read [Part 3 of the Kernel Data Structures reference](../KernelDataStructures#part-3-reading-file-data-structures).
 
 ## What to Do
 
-1. Allow users to add new flight logs by entering the details above.  Create a data structure containing these entries, and append that data structure to the file.
-2. Allow the user to search for entries given a date (which you can compare as a string).  Read each data structure from the file and compare the data to the input, printing the record data if it matches.
-3. Allow the user to print out a particular record number.  Seek to that record number (don't forget to multiply it by the size of each structure), and print the details at that entry.
+You build a Flight Logbook for pilots. It stores flights in a file, one fixed-size record per flight. Each record holds the date, aircraft type, departure, arrival, flight time and remarks. Work alone. Plan on three to four hours.
 
-## Getting Started
+1. Let the user add a flight log. Fill in a structure from what they type, and append it to the file.
+2. Let the user search by date. Read each record from the file, compare the date as a string and print the records that match.
+3. Let the user print one record by number. Seek to the record (multiply the number by the size of the structure) and print it.
 
-### Step 1: Define the Data Structure
+Add the three pieces in this order. Test each before you move on.
 
-First, we need to define a `struct` in C to represent each flight log entry. This struct will include fields for the date, aircraft type, departure and arrival locations, flight time, and any remarks. Since C does not have built-in string types, we'll use character arrays for storing these details. The length of each array should be chosen to accommodate the expected maximum size of each field.
+### Step 1: Define the Record
+
+A `struct` of character arrays is the record. Pick each length to fit the largest value you expect:
 
 ```c
 #define MAX_DATE_LEN 11
@@ -162,11 +154,9 @@ typedef struct {
 } FlightLog;
 ```
 
-### Step 2: Implement Add, Search, and Print Functions
+### Step 2: Add a Log
 
-### Adding New Flight Logs
-
-To add a new flight log, we'll need a function that accepts user input for each field, creates a `FlightLog` `struct`, and appends it to a file. It's crucial to perform validation on user inputs to ensure data integrity.
+This function reads each field, fills a `FlightLog` and appends it. It opens the file in append binary mode. In your own version, check the input before you save it:
 
 ```c
 void addFlightLog(const char* filename) {
@@ -195,9 +185,9 @@ void addFlightLog(const char* filename) {
 }
 ```
 
-### Searching Flight Logs by Date
+### Step 3: Search by Date
 
-To search for entries by date, iterate over each `FlightLog` entry in the file, comparing the input date with the date in the log.
+Read every record in turn and compare its date with the one the user typed:
 
 ```c
 void searchFlightLogsByDate(const char* filename, const char* targetDate) {
@@ -220,9 +210,9 @@ void searchFlightLogsByDate(const char* filename, const char* targetDate) {
 }
 ```
 
-### Printing a Particular Record
+### Step 4: Print One Record
 
-To print a specific record by its number, calculate the byte offset in the file and use fseek to navigate to the correct position before reading the log entry.
+Move to the record with `fseek` before you read it:
 
 ```c
 void printFlightLog(const char* filename, int recordNumber) {
@@ -246,103 +236,44 @@ void printFlightLog(const char* filename, int recordNumber) {
 }
 ```
 
-## Making a Deep Copy
+### Why There Is No Deep Copy Here
 
-When you write the contents of a struct, be careful if that struct contains `char*` data or other pointers.  `write` will simply write the address, and not the data!  This is called a **shallow copy**.  To perform a **deep copy**, you should `write` the actual fields of the struct one-by-one, and `read` them in the same way.  So, you'd have one `read` or `write` for each field of the `struct`.
+If a struct holds a `char*`, `fwrite` copies only the address, not the text. That is a shallow copy. A deep copy writes each field's actual data, one field at a time, and reads it back the same way. `FlightLog` holds fixed-size character arrays, so the bytes of each string live inside the struct, and no deep copy is needed.
 
-In the provided code snippets, a deep copy issue is inherently avoided by using fixed-size character arrays instead of pointer-based strings (`char*`). This design choice ensures that when instances of `FlightLog` are written to or read from a file, the actual content of these arrays is directly handled, thus preserving the integrity of the data without the risks associated with shallow copies.
+### Reliable I/O
 
-## Using the CSAPP Reliable I/O Functions
+A `read` or `write` can transfer fewer bytes than you asked for. The `rio_readn` and `rio_writen` functions in `csapp.c` and `csapp.h` handle this. They are described, with examples and the compile command, in the [File I/O assignment](../Assignments/FileIO#using-the-csapp-reliable-io-functions). Using them is optional.
 
-To deal with short counts, you can use the built-in loops of `rio_readn` and `rio_writen` in the `csapp.c` and `csapp.h` file.  The `rio_readn` and `rio_writen` functions are part of the Robust I/O (RIO) package provided by the "Computer Systems: A Programmer's Perspective" (CS:APP) textbook. These functions are designed to handle the complexities and potential partial read/write issues associated with Unix I/O operations known as **short counts**. They provide a more reliable way to perform reading and writing operations on files, network sockets, and other I/O channels.  They are designed to mirror the standard `read` and `write` functions, and work as follows:
+### Makefile
 
-- `rio_readn`: This function attempts to read n bytes from a file descriptor into a user buffer. It deals with the partial read problem by continuing to read until all n bytes have been read or an end-of-file (EOF) is reached.
-- `rio_writen`: Conversely, this function writes n bytes from a user buffer to a file descriptor. It addresses the partial write issue by continuing to write until all n bytes have been written.
+Every target below must exist.
 
-### Using `rio_readn`
-
-```c
-#include "rio.h"
-
-int main() {
-    int fd = open("myfile.txt", O_RDONLY);
-    if (fd < 0) {
-        perror("open");
-        return 1;
-    }
-
-    ssize_t n;
-    char buf[1024];
-    n = rio_readn(fd, buf, sizeof(buf));
-    if (n < 0) {
-        perror("read");
-        return 1;
-    }
-
-    printf("Read %zd bytes\n", n);
-    close(fd);
-    return 0;
-}
-```
-
-### Using `rio_writen`
-
-```c
-#include "rio.h"
-
-int main() {
-    int fd = open("myfile.txt", O_WRONLY | O_CREAT, S_IRUSR | S_IWUSR);
-    if (fd < 0) {
-        perror("open");
-        return 1;
-    }
-
-    const char* buf = "Hello, world!";
-    ssize_t n = rio_writen(fd, (void *)buf, strlen(buf));
-    if (n != strlen(buf)) {
-        perror("write");
-        return 1;
-    }
-
-    printf("Wrote %zd bytes\n", n);
-    close(fd);
-    return 0;
-}
-```
-
-### Compiling the Program
-
-Save the `csapp.c` and `csapp.h` files into your project directory and compile them with the following command (assuming your program is called `myprogram.c` and consists of only that single file otherwise):
-
-```
-gcc -lpthread -o myprogram myprogram.c csapp.c
-```
-
-On some systems, the correct parameter is `-pthread` instead of `-lpthread`.
-
-## Makefile
-
-Be sure to include a Makefile with your submission that builds and tests your program.  If you prefer, you can include a shell script of test cases that you execute via the Makefile.
-
-### Makefile Requirements
-
-Your submission must include a `Makefile` supporting the following standard targets:
-
-| Target       | What it must do                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `make`       | Compile your program (with `csapp.c` if used) with no errors.                        |
-| `make run`   | Build if needed and run your flight-log program interactively.                        |
-| `make test`  | Build if needed and run your test cases (e.g., add, search, and print records), printing observable pass/fail output. |
-| `make clean` | Remove all executables, object files, generated log files, and core dumps.           |
+| Target | What it does |
+| --- | --- |
+| `make` | Compiles your program (with `csapp.c` if used) with no errors. |
+| `make run` | Builds if needed and runs the logbook interactively. |
+| `make test` | Builds if needed and runs tests that add, search and print records, printing pass or fail. |
+| `make clean` | Removes executables, object files, generated log files and core dumps. |
 
 ## What to Turn In
 
-Make one Canvas submission for this assignment. You work on your own unless the page says otherwise.
+Make one Canvas submission. You work on your own.
 
-1. A single zip file (name it clearly), with the files below at one level (no extra enclosing folders):
-   - Your `.c` source file or files
-   - `csapp.c` and `csapp.h`, if you used them
-   - `Makefile` with the targets in the Makefile Requirements table above
-   - `README` that says how to build and run and what output to expect
-2. Where this page names a file, use that exact name. Otherwise name files clearly and use the same convention throughout.
-3. Leave out build output and compiled files (object files, executables, core dumps), editor and OS files such as `.DS_Store` and `*.swp`, old copies, and large data files. If you submit a GitHub repository instead of a zip, add a `.gitignore` for these files.
+1. One zip file with these at the top level:
+   - Your `.c` files.
+   - `csapp.c` and `csapp.h`, if you used them.
+   - `Makefile` with the targets above.
+   - `README` that says how to build and run and what output to expect.
+2. Use the exact names this page gives. Name everything else clearly and the same way throughout.
+3. Leave out compiled files, core dumps, editor and OS files (`.DS_Store`, `*.swp`), old copies and large data files. If you submit a GitHub repository, add a `.gitignore` for them.
+
+## How It Is Graded
+
+The rubric at the bottom of this page has one row for the record, adding, searching and printing, then rows for turning it in on time, documenting it, including every file, leaving out extras, organization and naming. Read the Proficient column before you submit.
+
+## Self-Check
+
+- Add three flights, then search for a date that matches two of them. Both should print.
+- Print record 1 and record 3. Each should show the right flight.
+- Ask for a record that does not exist. The program should say it failed, not crash.
+- `make clean` leaves only your source files.
