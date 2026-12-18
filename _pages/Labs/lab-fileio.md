@@ -244,6 +244,57 @@ If a struct holds a `char*`, `fwrite` copies only the address, not the text. Tha
 
 A `read` or `write` can transfer fewer bytes than you asked for. The `rio_readn` and `rio_writen` functions in `csapp.c` and `csapp.h` handle this. They are described, with examples and the compile command, in the [File I/O assignment](../Assignments/FileIO#using-the-csapp-reliable-io-functions). Using them is optional.
 
+### Using `rio_readn`
+
+```c
+#include "rio.h"
+
+int main() {
+    int fd = open("myfile.txt", O_RDONLY);
+    if (fd < 0) {
+        perror("open");
+        return 1;
+    }
+
+    ssize_t n;
+    char buf[1024];
+    n = rio_readn(fd, buf, sizeof(buf));
+    if (n < 0) {
+        perror("read");
+        return 1;
+    }
+
+    printf("Read %zd bytes\n", n);
+    close(fd);
+    return 0;
+}
+```
+
+### Using `rio_writen`
+
+```c
+#include "rio.h"
+
+int main() {
+    int fd = open("myfile.txt", O_WRONLY | O_CREAT, S_IRUSR | S_IWUSR);
+    if (fd < 0) {
+        perror("open");
+        return 1;
+    }
+
+    const char* buf = "Hello, world!";
+    ssize_t n = rio_writen(fd, (void *)buf, strlen(buf));
+    if (n != strlen(buf)) {
+        perror("write");
+        return 1;
+    }
+
+    printf("Wrote %zd bytes\n", n);
+    close(fd);
+    return 0;
+}
+```
+
 ### Makefile
 
 Every target below must exist.
