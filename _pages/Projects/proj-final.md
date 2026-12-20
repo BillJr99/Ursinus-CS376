@@ -48,7 +48,7 @@ info:
       progressing: "Slides are clear, with one part hard to follow or read aloud."
       proficient: "Slides have readable text and clear figures, the order follows a logical story, and speakers face the audience instead of reading slides."
     - weight: 7
-      description: "Every group member presents"
+      description: "Every group member presents. If you present virtually, your overall assignment grade cannot exceed a B. If you do not present, it cannot exceed a C."
       preemerging: "Only one member presents."
       beginning: "One member presents most of it."
       progressing: "Every member presents, but the split is uneven."
