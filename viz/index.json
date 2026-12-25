@@ -1,7 +1,7 @@
 {
  "course": "cs376",
  "site": "https://billjr99.github.io/Ursinus-CS376",
- "built": "2026-12-18 00:49",
+ "built": "2026-12-25 12:55",
  "examples": [
   {
    "id": "cs376-asmt-fileio-1",
@@ -64,7 +64,7 @@
    "viz": "c",
    "lang": "c",
    "page": "_pages/Assignments/asmt-threads.md",
-   "line": 255,
+   "line": 256,
    "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/asmt-threads",
    "error": null,
    "steps": 7,
@@ -134,7 +134,7 @@
    "viz": "c",
    "lang": "c",
    "page": "_pages/Projects/proj-syscallprocess.md",
-   "line": 192,
+   "line": 195,
    "page_url": "https://billjr99.github.io/Ursinus-CS376/Projects/proj-syscallprocess",
    "error": null,
    "steps": 4,
