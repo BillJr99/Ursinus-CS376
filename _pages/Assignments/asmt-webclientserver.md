@@ -146,6 +146,7 @@ Host: [hostname]\r\n
 \r\n
 ```
 
+{:start="4"}
 4. Read the server's response until it ends and print it.
 
 Run it like this:

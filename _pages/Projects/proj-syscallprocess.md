@@ -167,6 +167,7 @@ asmlinkage long sys_mygetpid(void)
 }
 ```
 
+{:start="2"}
 2. Copy the prototype to `include/linux/syscalls.h`, near the bottom and before the `#endif`, so you can call it by name: `asmlinkage long sys_mygetpid(void);`
 3. Add it to the list of syscalls. At the end of `arch/i386/kernel/syscall_table.S`, add the line `.long sys_mygetpid`.
 4. Syscalls have numbers. Edit `include/asm-x86_64/unistd.h` and add these lines at the end of the list, near line 633. In `vim`, type `633gg` to go there and `o` to start a new line. Your first number is `285`, because the last one in the list is `sys_eventfd` at `284`. Add one for each new syscall:
@@ -176,6 +177,7 @@ asmlinkage long sys_mygetpid(void)
 __SYSCALL(__NR_mygetpid, sys_mygetpid)
 ```
 
+{:start="5"}
 5. Build and install the kernel from inside the `linux-2.6.22.19` folder. If you work in the virtual machine, you must also `make install` and `update-grub`. Then reboot, and choose the kernel with your `EXTRAVERSION` in GRUB:
 
 ```
@@ -186,6 +188,7 @@ update-grub
 reboot
 ```
 
+{:start="6"}
 6. Test it. Write a user program **outside the kernel source folder**, called `testSysCall.c`:
 
 <!-- run: id=cs376-proj-syscallprocess-1 viz=c -->

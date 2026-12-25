@@ -269,6 +269,7 @@ qemu-system-x86_64 -drive file=local.qcow2 -m 1024M \
   -s -S
 ```
 
+{:start="2"}
 2. In a second terminal, in your kernel folder, start gdb on `vmlinux` (the uncompressed image with symbols, not `bzImage`) and attach:
 
 ```
@@ -276,6 +277,7 @@ gdb linux-2.6.22.19/vmlinux
 (gdb) target remote localhost:1234
 ```
 
+{:start="3"}
 3. Set a breakpoint and run to it:
 
 ```
@@ -283,6 +285,7 @@ gdb linux-2.6.22.19/vmlinux
 (gdb) continue
 ```
 
+{:start="4"}
 4. Look around when it stops:
 
 ```

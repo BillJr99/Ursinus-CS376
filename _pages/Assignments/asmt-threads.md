@@ -216,6 +216,7 @@ One hundred people (threads) enter a stadium. Each gets up 1000 times and return
 *value = *value + 1;
 ```
 
+{:start="4"}
 4. Run the program 10 times and time each run. Report the average runtime and the final counter on each run. It should be 100000, but it probably will not be.
 5. Run the `valgrind` thread checker on it and include its report. What does it say is wrong?
 6. Make a second version with a mutex lock inside the loop. Run it 10 times. Report the average runtime, the final counter (now it should be 100000) and how much slower it is.

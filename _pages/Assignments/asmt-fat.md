@@ -423,6 +423,7 @@ To examine directory entries in a FAT12 file system using `hexdump`, you'll need
 
 **Step 2: Use `hexdump` to Display Directory Entry**
 
+{:start="3"}
 3. **Run `hexdump`**:
    - Open a terminal and use the `hexdump` command to display the directory entry data.
    - The `-s` option is used to skip to the calculated offset, and the `-n` option specifies the number of bytes to display (usually 32 for a full directory entry).
