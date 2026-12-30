@@ -12,7 +12,7 @@ title: "CS376"
 description: "Operating Systems"
 
 url                      : https://BillJr99.github.io # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
-baseurl                  : "/Ursinus-CS376-Spring2024" # the subpath of your site, e.g. "/blog"
+baseurl                  : "/Ursinus-CS376" # the subpath of your site, e.g. "/blog"
     
 # Reading Files
 include:
