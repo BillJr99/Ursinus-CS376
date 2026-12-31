@@ -4,6 +4,9 @@ permalink: /Assignments/Written/Warmup
 title: "CS376: Operating Systems - Warmup"
 
 info:
+  goals:
+    - Find the resources you need for the first week.
+    - Use the syllabus to explain when work is due and how late work affects your grade.
   coursenum: CS376
   purpose: "Get set up for the course: tell me about yourself, meet the class, and read the syllabus policies that affect your grade."
   officehourspoll: "https://www.when2meet.com/?23019667-NDA7c"
