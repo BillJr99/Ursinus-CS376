@@ -9,7 +9,7 @@ info:
   - section: "A"
   course_title: "Operating Systems"
   credit_hours: "4 Semester Hours"
-  course_homepage: "https://www.billmongan.com/Ursinus-CS376-Spring2024/"
+  course_homepage: "https://www.billmongan.com/Ursinus-CS376/"
   class_notebook: https://ursinuscollege365-my.sharepoint.com/personal/wmongan_ursinus_edu/Documents/Class%20Notebooks/CS376%20Spring%202024
   ical: files/CS376.ics
   teamshelproom: "https://teams.microsoft.com/l/team/19%3A-VHyn6O2G6VnIfcM9tVFRxJvPDXTW8BJ0Dwgw4te7Hw1%40thread.tacv2/conversations?groupId=bddc5e35-58b6-44ec-a9a0-963c03f26de2&tenantId=921f1c03-8689-4e60-a722-f5ea581e00fe"
