@@ -1,7 +1,7 @@
 {
  "course": "cs376",
  "site": "https://billjr99.github.io/Ursinus-CS376",
- "built": "2026-12-31 15:37",
+ "built": "2026-12-31 16:40",
  "examples": [
   {
    "id": "cs376-asmt-fileio-1",
@@ -9,7 +9,7 @@
    "lang": "c",
    "page": "_pages/Assignments/asmt-fileio.md",
    "line": 185,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/asmt-fileio",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/FileIO",
    "error": null,
    "steps": 0,
    "modes": [
@@ -23,7 +23,7 @@
    "lang": "c",
    "page": "_pages/Assignments/asmt-fileio.md",
    "line": 275,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/asmt-fileio",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/FileIO",
    "error": null,
    "steps": 0,
    "modes": [
@@ -37,7 +37,7 @@
    "lang": "c",
    "page": "_pages/Assignments/asmt-minidb.md",
    "line": 275,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/asmt-minidb",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/MiniDB",
    "error": null,
    "steps": 0,
    "modes": [
@@ -51,7 +51,7 @@
    "lang": "c",
    "page": "_pages/Assignments/asmt-minidb.md",
    "line": 365,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/asmt-minidb",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/MiniDB",
    "error": null,
    "steps": 0,
    "modes": [
@@ -65,7 +65,7 @@
    "lang": "c",
    "page": "_pages/Assignments/asmt-threads.md",
    "line": 256,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/asmt-threads",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/Threads",
    "error": null,
    "steps": 7,
    "modes": [
@@ -79,7 +79,7 @@
    "lang": "c",
    "page": "_pages/Labs/lab-memorydebugc.md",
    "line": 228,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/lab-memorydebugc",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/MemoryDebugC",
    "error": null,
    "steps": 26,
    "modes": [
@@ -93,7 +93,7 @@
    "lang": "c",
    "page": "_pages/Labs/lab-memorydebugc.md",
    "line": 245,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/lab-memorydebugc",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/MemoryDebugC",
    "error": null,
    "steps": 5,
    "modes": [
@@ -107,7 +107,7 @@
    "lang": "c",
    "page": "_pages/Labs/lab-volatile.md",
    "line": 138,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/lab-volatile",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/Volatile",
    "error": null,
    "steps": 0,
    "modes": [
@@ -121,7 +121,7 @@
    "lang": "c",
    "page": "_pages/Labs/lab-volatile.md",
    "line": 236,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/lab-volatile",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Labs/Volatile",
    "error": null,
    "steps": 0,
    "modes": [
@@ -135,7 +135,7 @@
    "lang": "c",
    "page": "_pages/Projects/proj-syscallprocess.md",
    "line": 195,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/Projects/proj-syscallprocess",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/Projects/SyscallProcess",
    "error": null,
    "steps": 4,
    "modes": [
@@ -149,7 +149,7 @@
    "lang": "c",
    "page": "_pages/gdbvalgrind.md",
    "line": 19,
-   "page_url": "https://billjr99.github.io/Ursinus-CS376/gdbvalgrind",
+   "page_url": "https://billjr99.github.io/Ursinus-CS376/GDBValgrind",
    "error": null,
    "steps": 8,
    "modes": [
