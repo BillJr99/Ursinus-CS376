@@ -244,11 +244,6 @@ schedule:
         dlink: "Assignments/FileIO"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fileio.md"
-      - dtitle: "Homework Assignment: File I/O First Draft Due"
-        dlink: "Assignments/FileIO"
-        points: 9
-        rubricpath: "_pages/Assignments/asmt-fileio.md"
-        rubricsection: first_draft
   - week: "3"
     date: "1"
     title: "File I/O"
@@ -259,6 +254,12 @@ schedule:
     date: "1"
     title: "Interprocess Communication and The Shell"
     link: "./files/lectures/shellipc.pptx"
+    deliverables:
+      - dtitle: "Homework Assignment: File I/O First Draft Due"
+        dlink: "Assignments/FileIO"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-fileio.md"
+        rubricsection: first_draft
     readings:
       - rtitle: "Silberschatz, OS Concepts, Ch. 20.11"
         rlink: false
@@ -318,11 +319,6 @@ schedule:
         dlink: "Projects/FinalExam"
         points: 100        
         rubricpath: "_pages/Projects/proj-final.md"
-      - dtitle: "Homework Assignment: Threads First Draft Due"
-        dlink: "Assignments/Threads"
-        points: 9
-        rubricpath: "_pages/Assignments/asmt-threads.md"
-        rubricsection: first_draft
     readings:
       - rtitle: "Dijkstra, Cooperating Sequential Processes, Pt. 1"
         rlink: "http://www.cs.utexas.edu/users/EWD/transcriptions/EWD01xx/EWD123.html"
@@ -343,6 +339,12 @@ schedule:
     date: "1"
     title: "Condition Variables and Monitors"
     link: "./files/lectures/monitors.pptx"
+    deliverables:
+      - dtitle: "Homework Assignment: Threads First Draft Due"
+        dlink: "Assignments/Threads"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-threads.md"
+        rubricsection: first_draft
     readings:
       - rtitle: "Silberschatz, OS Concepts, Ch. 6.7"
         rlink: false
@@ -429,11 +431,6 @@ schedule:
         dlink: "Assignments/FAT"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fat.md"
-      - dtitle: "Homework Assignment: FAT First Draft Due"
-        dlink: "Assignments/FAT"
-        points: 9
-        rubricpath: "_pages/Assignments/asmt-fat.md"
-        rubricsection: first_draft
     readings:
       - rtitle: "FAT Booting"
         rlink: "http://www.win.tue.nl/%7Eaeb/linux/fs/fat/fat-1.html"
@@ -448,6 +445,12 @@ schedule:
     date: "0"
     title: "I/O Systems and Disk Scheduling"
     link: "./files/lectures/diskscheduling.pptx"
+    deliverables:
+      - dtitle: "Homework Assignment: FAT First Draft Due"
+        dlink: "Assignments/FAT"
+        points: 9
+        rubricpath: "_pages/Assignments/asmt-fat.md"
+        rubricsection: first_draft
     readings:
       - rtitle: "Silberschatz, OS Concepts, Ch. 11-12"
         rlink: false
