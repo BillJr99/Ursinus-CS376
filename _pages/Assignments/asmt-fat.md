@@ -445,7 +445,7 @@ By following these steps, you can use `hexdump` to view and analyze directory en
 
 Everything after the listing depends on one skill. Start at a file's starting cluster number (from its directory entry) and follow the chain through the FAT until you reach the end-of-chain marker.
 
-<a id="the-12-in-fat12"></a>
+<span id="the-12-in-fat12"></span>
 **The 12 in FAT12.** Each entry is 12 bits, or 1.5 bytes. Every three bytes hold two entries. If `UV`, `WX` and `YZ` are the hexadecimal values of three consecutive bytes, the two entries are `XUV` and `YZW`. In words:
 
 1. The first byte holds the low 8 bits of the first entry.
@@ -536,7 +536,7 @@ HOSTS         NETBIND.COM   SERVICES      TINYRFC.EX_   WIN_SOCK.DL_
 %
 ```
 
-<a id="suggestions"></a>
+<span id="suggestions"></span>
 ### Common Mistakes
 
 - Forgetting that clusters start at 2. Leave out the `(N - 2)` and you read the wrong cluster.

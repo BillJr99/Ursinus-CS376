@@ -8,6 +8,7 @@ tags:
   - docker
   - setup
 ---
+<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">{{ page.title }}</h1>
 
 ## Getting a Linux Development Environment
 
