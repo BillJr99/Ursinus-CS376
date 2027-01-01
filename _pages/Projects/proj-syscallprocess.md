@@ -240,7 +240,7 @@ long steal(pid_t pid)    { return syscall(286, (long)pid); }
 long quad(pid_t pid)     { return syscall(287, (long)pid); }
 ```
 
-Your user test program now reads like ordinary C, because the syscall number is hidden in the wrapper:
+Your user test program now reads like ordinary C, because the syscall number is hidden in the wrapper. It includes `mysyscalls.h`, the header you created above; keep `mysyscalls.h` and `mysyscalls.c` beside this program. The compile line below builds the wrapper and the test together.
 
 ```c
 #include <stdio.h>
