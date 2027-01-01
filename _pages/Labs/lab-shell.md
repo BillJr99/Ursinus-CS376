@@ -276,9 +276,11 @@ Optional: background commands. If the last token is `&`, remove it and do not wa
 
 #### Step 4: SIGINT
 
-Catch `SIGINT` and forward it to the foreground process with `kill`, so Ctrl+C does not end the shell:
+Catch `SIGINT` and forward it to the foreground process with `kill`, so Ctrl+C does not end the shell. Add `#include <signal.h>` for `kill` and `SIGINT`. Declare `pid_t foreground_pid;` at file scope as part of the Step 3 bookkeeping; this handler reads that global.
 
 ```c
+#include <signal.h>
+
 void sigint_handler(int signum) {
     // If there is a foreground process, send it SIGINT
     if (foreground_pid > 0) {
