@@ -16,7 +16,7 @@ Several assignments need standard Linux development tools (`gcc`, `gdb`, `valgri
 
 | Your situation                                             | What to do                                               |
 | ---------------------------------------------------------- | -------------------------------------------------------- |
-| You already run **Linux** (native or WSL2 on Windows)       | [Native Linux - No VM Needed](#native-linux--no-vm-needed) |
+| You already run **Linux** (native or WSL2 on Windows)       | [Native Linux - No VM Needed](#native-linux---no-vm-needed) |
 | You run **Windows** and want an isolated Linux environment  | [Docker on Windows](#docker-on-windows)                  |
 | You run **macOS** (Intel or Apple Silicon)                  | [Docker on macOS](#docker-on-macos)                      |
 | You run **Linux** but want a disposable container           | [Docker on Linux](#docker-on-linux)                      |
@@ -53,7 +53,7 @@ Install Docker and Git for **your** operating system using the matching section 
 
 - Install **Docker Desktop**: [Windows installer](https://docs.docker.com/desktop/install/windows-install/).
     - If you have the Windows Subsystem for Linux (WSL) installed, select the option during installation to use WSL. If you have VirtualBox or another virtualization tool installed (or do not have WSL), choose Hyper-V.
-    - (If you already use WSL2, consider the [Native Linux](#native-linux--no-vm-needed) path instead - it is simpler.)
+    - (If you already use WSL2, consider the [Native Linux](#native-linux---no-vm-needed) path instead - it is simpler.)
 - Install **Git**: [Git for Windows](https://git-scm.com/downloads).
 - When you reach [Launching the Image](#launching-the-image), use the **Windows** volume-mount example (`/c/Users/<your user name>/...`).
 
@@ -71,7 +71,7 @@ Install Docker and Git for **your** operating system using the matching section 
 - Install **Docker Engine** from your distribution's packages or [Docker's Linux install guide](https://docs.docker.com/engine/install/), then add yourself to the `docker` group (`sudo usermod -aG docker $USER`) and log out/in.
 - Install **Git**: `sudo apt install git` (or your distribution's equivalent).
 - When you reach [Launching the Image](#launching-the-image), use the **Linux** volume-mount example (`/home/<your user name>/...`).
-- (Most Linux users are better served by the [Native Linux](#native-linux--no-vm-needed) path - Docker here is only for an isolated/disposable container.)
+- (Most Linux users are better served by the [Native Linux](#native-linux---no-vm-needed) path - Docker here is only for an isolated/disposable container.)
     
 ## Creating an SSH Key to Log Into Your Virtual Machine
 
