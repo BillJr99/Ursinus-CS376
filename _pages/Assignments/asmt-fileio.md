@@ -333,7 +333,7 @@ A `read` or `write` can transfer fewer bytes than you asked for. This is called 
 
 ### Using `rio_readn`
 
-`csapp.h` is not in this repository. Download `csapp.h` and `csapp.c` from the [CS:APP include page](https://csapp.cs.cmu.edu/3e/ics3/code/include/csapp.h) and save them beside the program, then compile with `gcc -pthread -o myprogram myprogram.c csapp.c`.
+`csapp.h` is not in this repository. Download [`csapp.h`](https://csapp.cs.cmu.edu/3e/ics3/code/include/csapp.h) and [`csapp.c`](https://csapp.cs.cmu.edu/3e/ics3/code/src/csapp.c) from the CS:APP site and save them beside the program, then compile with `gcc -pthread -o myprogram myprogram.c csapp.c`.
 
 ```c
 #include "csapp.h"
