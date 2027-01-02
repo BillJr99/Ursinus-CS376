@@ -13,7 +13,7 @@ tags:
 
 ## Why This Matters
 
-When you write a system call for the [Mailbox](Projects/Mailbox) or [System Calls and Processes](Projects/SyscallProcess) projects, you are writing code that runs *inside* the kernel. You cannot `malloc`, you cannot call `printf`, and you cannot use the friendly `struct ListNode` you built in the [Memory Debugging lab](Labs/MemoryDebugC). Instead, the kernel gives you its own toolbox: an intrusive linked list (`struct list_head`), its own memory allocator (`kmalloc`), and its own family of locks. This page is a step-by-step reference for that toolbox so that the project pages can stay focused on *what* to build while this page explains *how* the underlying machinery works.
+When you write a system call for the [Mailbox](Projects/Mailbox) or [System Calls and Processes](Projects/SyscallProcess) projects, you are writing code that runs *inside* the kernel. You cannot `malloc`, `printf`, or use the `struct ListNode` from the [Memory Debugging lab](Labs/MemoryDebugC). The kernel gives you its own toolbox: an intrusive linked list (`struct list_head`), its own allocator (`kmalloc`), and its own locks. This page is the reference for that toolbox, so the project pages can stay focused on *what* to build.
 
 By the end of this page you should be able to:
 
@@ -37,7 +37,7 @@ struct ListNode {
 };
 ```
 
-This is a **container-owns-link** design: the node holds the data. The Linux kernel does the *opposite*. It defines one tiny, reusable link structure and asks you to **embed it inside your own struct**. This is called an **intrusive** (or **embedded**) linked list:
+This is a **container-owns-link** design: the node holds the data. The kernel does the *opposite*: it defines one tiny link structure and asks you to **embed it inside your own struct**, an **intrusive** (or **embedded**) list:
 
 ```c
 struct list_head {
@@ -63,7 +63,7 @@ struct mymessage {
 | Classic (CS intro)| The data struct         | Follow `node->next`, read `node->data`   |
 | Kernel (intrusive)| A shared `list_head`    | Follow `link->next`, then `container_of` back to the data |
 
-Here is the same idea as an ASCII diagram. The list is **circular** and **doubly linked**, and the "head" is a sentinel node that holds no real message:
+The list is **circular** and **doubly linked**, and the "head" is a sentinel that holds no message:
 
 ```
         +---------------------- HEAD (sentinel) ----------------------+
@@ -77,7 +77,7 @@ Here is the same idea as an ASCII diagram. The list is **circular** and **doubly
                                                         +-----next---+
 ```
 
-Every arrow points at a `list_head`, never directly at a `mymessage`. The magic of getting back to the `mymessage` is `container_of`, explained below.
+Every arrow points at a `list_head`, never at a `mymessage`. Getting back to the `mymessage` is `container_of`, below.
 
 ### The Core Operations
 
@@ -96,11 +96,11 @@ You will only need a handful of macros and functions. Each is a one-liner in you
 
 ### `container_of`: Getting From a Link Back to Your Data
 
-This is the one piece that confuses everyone the first time, so let us go slowly.
+This is the one piece that confuses everyone the first time.
 
-When you walk the list you have a `struct list_head *` in your hand. But you want the whole `struct mymessage` that it lives inside. How do you get there? The link is at a **known, fixed offset** inside your struct. If you know the address of the link, and you know how far the link sits from the top of the struct, you can subtract that distance and land on the top of the struct.
+When you walk the list you have a `struct list_head *`. You want the whole `struct mymessage` it lives inside. The link is at a **known, fixed offset** inside your struct, so subtract that distance from the link address and you land on the struct.
 
-`container_of` does exactly that subtraction:
+`container_of` does that subtraction:
 
 ```c
 container_of(ptr, type, member)
@@ -180,7 +180,7 @@ Notice you never wrote `container_of` yourself and you never touched a raw `next
 
 ### Why This Matters
 
-Your linked-list code above has a hidden danger: two CPUs (or an interrupt and your syscall) might touch the same message queue at the same time. If one thread is halfway through `list_add_tail` when another starts `list_del`, the `next`/`prev` pointers become inconsistent and the kernel corrupts memory. You must **serialize** access to shared kernel data structures with a lock. The kernel gives you two main families, and choosing wrong can **hang the whole machine**.
+Two CPUs (or an interrupt and your syscall) might touch the same message queue at once. If one thread is halfway through `list_add_tail` when another starts `list_del`, the pointers become inconsistent and the kernel corrupts memory. You must **serialize** access with a lock. The kernel gives you two families, and choosing wrong can **hang the machine**.
 
 ### Spinlocks vs. Semaphores/Mutexes
 
@@ -278,7 +278,7 @@ Note the discipline: **do the pointer surgery inside the lock, but do the sleepi
 
 ### Why This Matters
 
-The [File I/O assignment](Assignments/FileIO) and [File I/O lab](Labs/FileIO) have you call `open()`, `read()`, and `close()`. Those three lines set off a chain of events across four kernel data structures. Understanding that chain explains *why* a file descriptor is "just an int," why two processes can share an open file, and where the file's current position actually lives.
+The [File I/O assignment](Assignments/FileIO) and [File I/O lab](Labs/FileIO) have you call `open()`, `read()`, and `close()`. Those three lines set off a chain across four kernel data structures, and the chain explains *why* a file descriptor is "just an int" and where the file's position lives.
 
 ### The Four Structures
 
@@ -335,20 +335,20 @@ This distinction is a favorite exam question and explains a lot of "why did my f
 
 ## Glossary
 
-- **Intrusive list** - a linked list where the link (`list_head`) is embedded inside your data struct rather than owning the data.
-- **`container_of`** - a macro that recovers a pointer to the enclosing struct given a pointer to one of its embedded members, by subtracting the member's offset.
-- **Sentinel head** - a `list_head` that marks the start of a circular list but holds no real payload.
-- **Critical section** - a region of code that touches shared data and must not run concurrently on two CPUs.
-- **Spinlock** - a lock whose waiter busy-waits (spins); safe in interrupt context, unsafe to sleep while holding.
-- **Semaphore / mutex** - a sleeping lock; the waiter is put to sleep and the CPU runs other work. Not usable in interrupt context.
-- **Interrupt context** - code running in response to a hardware interrupt; cannot sleep, so cannot use sleeping locks.
+- **Intrusive list** - the link (`list_head`) is embedded inside your data struct.
+- **`container_of`** - recovers a pointer to the enclosing struct from a pointer to an embedded member.
+- **Sentinel head** - a `list_head` that marks the start of a circular list but holds no payload.
+- **Critical section** - code that touches shared data and must not run concurrently.
+- **Spinlock** - a lock whose waiter busy-waits; safe in interrupt context, unsafe to sleep while holding.
+- **Semaphore / mutex** - a sleeping lock; not usable in interrupt context.
+- **Interrupt context** - code run by a hardware interrupt; cannot sleep.
 - **File descriptor** - a small non-negative integer that indexes a process's file descriptor table.
 - **inode** - the on-disk (and in-memory) record describing a file: size, permissions, owner, and data block locations.
 - **dentry** - a directory-entry cache object linking a path-component name to an inode.
 
 ## See Also
 
-- [Mailbox Project](Projects/Mailbox) - apply the kernel linked list and locking material here.
+- [Mailbox Project](Projects/Mailbox) - apply the linked list and locking here.
 - [System Calls and Processes Project](Projects/SyscallProcess) - task list traversal and `lock_kernel()`.
-- [File I/O Assignment](Assignments/FileIO) and [File I/O Lab](Labs/FileIO) - the user-space side of the file structures above.
+- [File I/O Assignment](Assignments/FileIO) and [File I/O Lab](Labs/FileIO) - the user-space side.
 - [GDB and Valgrind](GDBValgrind) - debugging tools, including kernel debugging with QEMU + gdb.
