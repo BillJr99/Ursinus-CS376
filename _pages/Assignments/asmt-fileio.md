@@ -175,6 +175,8 @@ Check `argc` first. If it is less than 3, print an error and `exit` or `return` 
 
 Start with steps 1 and 2 and print the buffer. Add one step at a time.
 
+Before you write these helpers, follow a complete, smaller example in the [File I/O Walkthrough](../Tutorials/FileIOWalkthrough): it opens a file, sizes it with `fstat`, reads it in a loop, prints and counts the records, and writes a report.
+
 ## Helpful Utility Functions
 
 ### Tokenizing a String
