@@ -316,6 +316,7 @@ int main() {
 Tokenizing can leave a newline or a stray space at the end of a string. This loop cuts the string at the first blank character:
 
 ```c
+#include <ctype.h>
 #include <string.h>
 
 void trim(char* s) {

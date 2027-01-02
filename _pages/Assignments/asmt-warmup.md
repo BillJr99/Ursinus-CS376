@@ -40,7 +40,7 @@ info:
       preemerging: "Fewer than five answers are correct, or the questions are not answered."
       beginning: "Five to seven answers are present and correct."
       progressing: "Eight or nine answers are present and correct."
-      proficient: "All ten questions are answered in the Canvas submission, numbered, and the answers match the syllabus (collaboration rules, help room, office hours, tutoring link, late penalty, extensions)."
+      proficient: "All ten questions are answered in the Canvas submission, numbered, and the answers match the syllabus (collaboration rules, help room, office hours, tutoring link, late penalty, Late Work Policy)."
     - weight: 10
       description: "Syllabus Quiz taken in Canvas"
       preemerging: "The quiz is not taken."
@@ -138,7 +138,7 @@ Read [the syllabus]({{ site.baseurl }}). Then answer these in your Canvas submis
 7. When and where are my office hours?
 8. What is the link to sign up for one-on-one tutoring with the Institute for Student Success?
 9. What is the grade reduction per day for late work?
-10. How many extensions can you request, and how do you ask?
+10. How does the Late Work Policy work?
 
 Extra credit (+2): send me a selfie in the help room.
 
