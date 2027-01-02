@@ -561,6 +561,10 @@ tags:
 
 Welcome to CS376: Operating Systems!
 
+## Ways to Learn and to Show What You Know
+
+Every topic comes in more than one format. The schedule links the lecture decks (for example [introc.pptx](./files/lectures/introc.pptx)); each unit has a [lab](Labs/Shell) and usually an [assignment](Assignments/Threads) or a [project](Projects/SyscallProcess); and three reference walk-throughs, [GDB and Valgrind](GDBValgrind), [Ubuntu and Docker](UbuntuDocker) and [kernel data structures](KernelDataStructures), explain the tools in text. The free textbooks include [The Little Book of Semaphores](https://greenteapress.com/semaphores/LittleBookOfSemaphores.pdf). For help, there is [office hours](https://cal.com/billmongan/10min) and the course [Teams help room](https://teams.microsoft.com/l/team/19%3A-VHyn6O2G6VnIfcM9tVFRxJvPDXTW8BJ0Dwgw4te7Hw1%40thread.tacv2/conversations?groupId=bddc5e35-58b6-44ec-a9a0-963c03f26de2&tenantId=921f1c03-8689-4e60-a722-f5ea581e00fe).
+
 ## Essential Topics
 
 Each topic below is introduced in a lecture and practiced in the labs and assignments. Every lab and assignment names the topic it practices in its Core Concepts note.
