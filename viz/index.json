@@ -1,14 +1,14 @@
 {
  "course": "cs376",
  "site": "https://billjr99.github.io/Ursinus-CS376",
- "built": "2027-01-02 10:21",
+ "built": "2027-01-02 11:25",
  "examples": [
   {
    "id": "cs376-asmt-fileio-1",
    "viz": "c",
    "lang": "c",
    "page": "_pages/Assignments/asmt-fileio.md",
-   "line": 185,
+   "line": 187,
    "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/FileIO",
    "error": null,
    "steps": 0,
@@ -22,7 +22,7 @@
    "viz": "c",
    "lang": "c",
    "page": "_pages/Assignments/asmt-fileio.md",
-   "line": 275,
+   "line": 277,
    "page_url": "https://billjr99.github.io/Ursinus-CS376/Assignments/FileIO",
    "error": null,
    "steps": 0,
