@@ -222,7 +222,7 @@ Warn if the new reading is more than the threshold above the old one. Otherwise 
 
 ```
 if [ $(echo "${current_cpu_usage} > ${previous_cpu_usage} + ${threshold}" | bc) -eq 1 ]; then
-    echo "Warning: Average CPU usage of ${current_cpu_usage} increased by more than $threshold% in the last minute!"
+    echo "Warning: Average CPU usage of ${current_cpu_usage} increased by more than $threshold% since the last check!"
 else
     echo "Average CPU Usage of ${current_cpu_usage} is below the threshold"
 fi

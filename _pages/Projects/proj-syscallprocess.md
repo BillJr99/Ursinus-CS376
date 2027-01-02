@@ -156,7 +156,7 @@ First, build and boot your custom kernel by following [Booting a Custom Linux Ke
 
 ### Tutorial: Creating a System Call
 
-The examples come from Dr. Haungs of Cal Poly State University and [this article](https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/).
+The examples come from Dr. Haungs of Cal Poly State University and [this article](https://tldp.org/HOWTO/html_single/Implement-Sys-Call-Linux-2.6-i386/) (32-bit example; file names differ).
 
 1. Write the function in the kernel. Put it in an existing file such as `kernel/sched.c`, or in a new file that you add to the Makefile. This syscall returns the pid of the current process. To the user it is `mygetpid`, and in the kernel it is `sys_mygetpid`:
 
@@ -169,7 +169,7 @@ asmlinkage long sys_mygetpid(void)
 
 {:start="2"}
 2. Copy the prototype to `include/linux/syscalls.h`, near the bottom and before the `#endif`, so you can call it by name: `asmlinkage long sys_mygetpid(void);`
-3. Add it to the list of syscalls. At the end of `arch/i386/kernel/syscall_table.S`, add the line `.long sys_mygetpid`.
+3. Register the call. On this 64-bit kernel the syscall table is generated from `include/asm-x86_64/unistd.h`, so the `__SYSCALL` entry in the next step also puts the call in the table; there is no separate table file to edit.
 4. Syscalls have numbers. Edit `include/asm-x86_64/unistd.h` and add these lines at the end of the list, near line 633. In `vim`, type `633gg` to go there and `o` to start a new line. Your first number is `285`, because the last one in the list is `sys_eventfd` at `284`. Add one for each new syscall:
 
 ```c
@@ -410,7 +410,7 @@ For more on how Linux manages processes, read [Linux Kernel Process Management](
 
 ### Common Mistakes
 
-- Missing one of the three places a syscall is registered: the function, `syscalls.h`, and `syscall_table.S` with `unistd.h`. A missing entry gives `-ENOSYS` at run time.
+- Missing one of the three places a syscall is registered: the function, `syscalls.h`, and `unistd.h` (whose `__SYSCALL` entry also builds the 64-bit table). A missing entry gives `-ENOSYS` at run time.
 - Booting an old kernel. After `make install`, `update-grub` and `reboot`, choose the kernel with your `EXTRAVERSION` name in GRUB.
 - Using `int` for the pid. `syscall()` passes `long`. Use `atol`, not `atoi`.
 - Using a `task_struct` you never found. `for_each_process` can finish with no match, so check for `NULL`.

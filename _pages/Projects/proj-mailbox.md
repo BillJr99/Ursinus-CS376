@@ -198,7 +198,7 @@ Rebuild and boot. The kernel should run normally. This catches structure and ini
 
 ### Step 2: Register the System Calls
 
-Add your two calls to the syscall table as in the earlier project. Copy the prototypes to `include/linux/syscalls.h`. Add `.long sys_mysyscall` for each call to `arch/i386/kernel/syscall_table.S`. To call them by name, add this to `include/asm-x86_64/unistd.h` for each:
+Copy the prototypes to `include/linux/syscalls.h`. The `__SYSCALL` entry below also puts each call in the 64-bit table, so there is no separate table file to edit. To call them by name, add this to `include/asm-x86_64/unistd.h` for each:
 
 ```c
 #define __NR_mysyscall ^^^ //(where ^^^ is one more than the highest number in the list).
@@ -244,7 +244,7 @@ Check it with a `printk`. `dmesg` should show the sender pid and the message eac
 3. When you find a message, copy it to user space with `copy_to_user`. Use the `__user buf` from the call, the kernel buffer, and the size stored in `mysend`. Never copy more than `n` bytes.
 4. Remove it with `list_del`, and stop the loop.
 
-`myreceive` returns the number of bytes read, or `-1` on error. It accepts a `pid`, or `-1` for any process.
+`myreceive` returns the number of bytes read, or `-1` on error.
 
 If you only get messages sent after `myreceive` has started, a message sent earlier is missed. To fix that:
 

@@ -208,7 +208,7 @@ schedule:
     date: "1"
     title: "Introduction to C Programming, gdb, and Valgrind"
     deliverables:
-      - dtitle: "Lab: Memory Debugging in C Handed Out"
+      - dtitle: "Debugging and Memory Management in C Handed Out"
         dlink: "Labs/MemoryDebugC"
         points: 100
         rubricpath: "_pages/Labs/lab-memorydebugc.md"
@@ -236,7 +236,7 @@ schedule:
     date: "0"
     title: "File I/O"
     deliverables:
-      - dtitle: "Lab: Memory Debugging in C Due"
+      - dtitle: "Debugging and Memory Management in C Due"
         dlink: "Labs/MemoryDebugC"
         points: 100
         rubricpath: "_pages/Labs/lab-memorydebugc.md"
@@ -291,7 +291,7 @@ schedule:
     title: "Multithreading and Cache Considerations"
     link: "./files/lectures/threading.pptx"
     deliverables:
-      - dtitle: "Warmup Lab: Volatile Variables (Optional)"
+      - dtitle: "Volatile Variables and Thread Visibility (Optional)"
         dlink: "Labs/Volatile"
         points: 100
         rubricpath: "_pages/Labs/lab-volatile.md"
@@ -311,11 +311,11 @@ schedule:
         dlink: "Labs/Shell"
         points: 100
         rubricpath: "_pages/Labs/lab-shell.md"
-      - dtitle: "Homework Assignment: Threads Handed Out"
+      - dtitle: "Threaded Programming Handed Out"
         dlink: "Assignments/Threads"
         points: 100
         rubricpath: "_pages/Assignments/asmt-threads.md"    
-      - dtitle: "Final Exam: Final Exam Handed Out"
+      - dtitle: "Final Exam Handed Out"
         dlink: "Projects/FinalExam"
         points: 100        
         rubricpath: "_pages/Projects/proj-final.md"
@@ -340,7 +340,7 @@ schedule:
     title: "Condition Variables and Monitors"
     link: "./files/lectures/monitors.pptx"
     deliverables:
-      - dtitle: "Homework Assignment: Threads First Draft Due"
+      - dtitle: "Threaded Programming First Draft Due"
         dlink: "Assignments/Threads"
         points: 21
         rubricpath: "_pages/Assignments/asmt-threads.md"
@@ -353,11 +353,11 @@ schedule:
     title: "Process Management"
     link: "./files/lectures/processes.pptx"
     deliverables:
-      - dtitle: "Homework Assignment: Threads Due"
+      - dtitle: "Threaded Programming Due"
         dlink: "Assignments/Threads"
         points: 100
         rubricpath: "_pages/Assignments/asmt-threads.md"
-      - dtitle: "Lab: Booting a Custom Kernel Handed Out"
+      - dtitle: "Booting a Custom Linux Kernel Handed Out"
         dlink: "Projects/BootingCustomKernel"
         points: 100
         rubricpath: "_pages/Projects/proj-booting.md"
@@ -375,11 +375,11 @@ schedule:
     title: "Representing Processes and Threads in Linux"
     link: "./files/lectures/linuxprocesses.pptx"
     deliverables:
-      - dtitle: "Lab: Booting a Custom Kernel Due"
+      - dtitle: "Booting a Custom Linux Kernel Due"
         dlink: "Projects/BootingCustomKernel"
         points: 100
         rubricpath: "_pages/Projects/proj-booting.md"
-      - dtitle: "Lab: System Calls and Processes Handed Out"
+      - dtitle: "System Calls and Processes in the Linux Kernel Handed Out"
         dlink: "Projects/SyscallProcess"
         points: 100
         rubricpath: "_pages/Projects/proj-syscallprocess.md"
@@ -407,11 +407,11 @@ schedule:
     title: "Process Scheduling Algorithms in Linux"
     link: "./files/lectures/linuxscheduling.pptx"
     deliverables:
-      - dtitle: "Lab: System Calls and Processes Due"
+      - dtitle: "System Calls and Processes in the Linux Kernel Due"
         dlink: "Projects/SyscallProcess"
         points: 100
         rubricpath: "_pages/Projects/proj-syscallprocess.md"
-      - dtitle: "Lab: Mailbox IPC Handed Out"
+      - dtitle: "Interprocess Communication via a Mailbox Handed Out"
         dlink: "Projects/Mailbox"
         points: 100
         rubricpath: "_pages/Projects/proj-mailbox.md"
@@ -427,7 +427,7 @@ schedule:
     title: "Filesystem Interface and Implementation"
     link: "./files/lectures/filesystems.pptx"
     deliverables:
-      - dtitle: "Homework Assignment: FAT Handed Out"
+      - dtitle: "FAT File System Handed Out"
         dlink: "Assignments/FAT"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fat.md"
@@ -446,7 +446,7 @@ schedule:
     title: "I/O Systems and Disk Scheduling"
     link: "./files/lectures/diskscheduling.pptx"
     deliverables:
-      - dtitle: "Homework Assignment: FAT First Draft Due"
+      - dtitle: "FAT File System First Draft Due"
         dlink: "Assignments/FAT"
         points: 21
         rubricpath: "_pages/Assignments/asmt-fat.md"
@@ -461,7 +461,7 @@ schedule:
     title: "Disk Scheduling Algorithms in Linux"
     link: "./files/lectures/linuxdiskscheduling.pptx"
     deliverables:
-      - dtitle: "Lab: Mailbox IPC Due"
+      - dtitle: "Interprocess Communication via a Mailbox Due"
         dlink: "Projects/Mailbox"
         points: 100
         rubricpath: "_pages/Projects/proj-mailbox.md"
@@ -473,11 +473,11 @@ schedule:
     title: "Virtual Memory"
     link: "./files/lectures/virtualmemory.pptx"
     deliverables:
-      - dtitle: "Homework Assignment: FAT Due"
+      - dtitle: "FAT File System Due"
         dlink: "Assignments/FAT"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fat.md"
-      - dtitle: "Final Exam: Final Exam Due"
+      - dtitle: "Final Exam Due"
         dlink: "Projects/FinalExam"
         points: 100                
         rubricpath: "_pages/Projects/proj-final.md"
@@ -576,7 +576,7 @@ Each topic below is introduced in a lecture and practiced in the labs and assign
 | Processes and IPC | `shellipc`, `processes` | [Shell Lab](Labs/Shell), [Web Client/Server](Assignments/WebClientServer), [Mailbox Project](Projects/Mailbox) |
 | Concurrency and synchronization | `threading`, `mutex`, `semaphores`, `monitors` | [Volatile Lab](Labs/Volatile), [Threaded Programming](Assignments/Threads) |
 | Kernel internals | `linuxprocesses` | [System Calls Project](Projects/SyscallProcess), [Mailbox Project](Projects/Mailbox), [Kernel Data Structures](KernelDataStructures) |
-| Scheduling | `scheduling` | [Final Exam Project](Projects/FinalExam) |
+| Scheduling | `scheduling` | Lecture only |
 | Booting a kernel | Project-led | [Booting a Custom Kernel](Projects/BootingCustomKernel) |
 | Virtual memory | `virtualmemory` | The kernel projects |
 
