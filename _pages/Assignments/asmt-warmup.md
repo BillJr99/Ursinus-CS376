@@ -17,7 +17,7 @@ info:
   vpn: false
   points: 15
   rubric:
-    - weight: 20
+    - weight: 21
       description: 'Personal survey: answers to questions 1 to 12'
       preemerging: "Fewer than six questions are answered."
       beginning: "Six to nine questions are answered, or several are one word with no detail."
@@ -35,7 +35,7 @@ info:
       beginning: "Only a one-line introduction is posted, with no reply."
       progressing: "The introduction is posted and the reply is missing, or the reply is posted with a very short introduction."
       proficient: "You posted a short introduction on the Canvas Introductions forum and replied to at least one other person's introduction (preferably one with no reply yet)."
-    - weight: 25
+    - weight: 27
       description: "Syllabus questions 1 to 10"
       preemerging: "Fewer than five answers are correct, or the questions are not answered."
       beginning: "Five to seven answers are present and correct."
@@ -47,12 +47,12 @@ info:
       beginning: "The quiz is started but not completed, or several policy questions are wrong."
       progressing: "The quiz is completed, with one policy question wrong."
       proficient: "The Syllabus Quiz is completed in Canvas before the due date, and you retake or review it until the late-work, closing, On-Time Submissions and finals-week answers are right."
-    - weight: 8
+    - weight: 5
       description: "Submitted on time"
-      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
-      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
-      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
-      proficient: "Submitted on or before the due date and time, with no late penalty."
+      preemerging: "Not submitted before it closes, 10 days after the due date."
+      beginning: "Submitted two or more days late, before it closes. The 10% per day late penalty also applies."
+      progressing: "Submitted up to one day late. The 10% late penalty also applies."
+      proficient: "Submitted on or before the due date and time."
     - weight: 5
       description: "Submission logistics"
       preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."

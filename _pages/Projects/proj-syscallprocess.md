@@ -85,10 +85,10 @@ info:
       proficient: "All four targets work as the Makefile Requirements table says, and make test runs each test program and prints pass/fail output."
     - weight: 5
       description: "Submitted on time"
-      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
-      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
-      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
-      proficient: "Submitted on or before the due date and time, with no late penalty."
+      preemerging: "Not submitted before it closes, 10 days after the due date."
+      beginning: "Submitted two or more days late, before it closes. The 10% per day late penalty also applies."
+      progressing: "Submitted up to one day late. The 10% late penalty also applies."
+      proficient: "Submitted on or before the due date and time."
     - weight: 4
       description: "Submission logistics"
       preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
