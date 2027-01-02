@@ -30,9 +30,9 @@ info:
         two: "A question or a blocker is described, but not what you tried."
         three: "Specific questions about what is hard, with what you already tried."
       - description: "Submitted on time"
-        one: "Submitted after the first-draft due date, or not at all."
-        two: "Submitted within one day after the first-draft due date."
-        three: "Submitted on or before the first-draft due date and time."
+        one: "Submitted two or more days late, or not at all."
+        two: "Submitted up to one day late."
+        three: "Submitted on or before the due date and time."
       - description: "Documentation and naming"
         one: "No comments or notes explaining the draft, and names are cryptic (for example a.out, test1, x1)."
         two: 'Some comments or notes, but they restate the code or skip how to run it, or several names are unclear. Expected: comments on what works and what does not yet, and argv[1] and argv[2] as the page names them.'
@@ -92,10 +92,10 @@ info:
       proficient: "All four targets work as the Makefile Requirements table says, including csapp.c when used, and make test prints pass/fail output for a known word."
     - weight: 5
       description: "Submitted on time"
-      preemerging: "Submitted after the deliverable closed (more than 10 days late, or in finals week), or never submitted."
-      beginning: "Submitted 4 to 10 days after the due date, so the late penalty of 10% per day is 40% or more."
-      progressing: "Submitted 1 to 3 days after the due date, so a late penalty of 10% to 30% applies."
-      proficient: "Submitted on or before the due date and time, with no late penalty."
+      preemerging: "Not submitted before it closes, 10 days after the due date."
+      beginning: "Submitted two or more days late, before it closes. The 10% per day late penalty also applies."
+      progressing: "Submitted up to one day late. The 10% late penalty also applies."
+      proficient: "Submitted on or before the due date and time."
     - weight: 4
       description: "Submission logistics"
       preemerging: "Nothing usable reaches Canvas, or the submission cannot be opened."
