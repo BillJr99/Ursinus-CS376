@@ -32,8 +32,7 @@ Dennis Ritchie 1941
 ```
 
 Both files are in [`files/tutorials/fileio/`](https://github.com/BillJr99/Ursinus-CS376/tree/gh-pages/files/tutorials/fileio).
-The program is 106 lines because every call checks its return value; each check
-is the point.
+The program is 106 lines long because it checks the return value of every call.
 
 ## Step 1: Open the Input and Ask How Big It Is
 
