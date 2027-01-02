@@ -7,7 +7,7 @@ tags:
   - tutorial
 ---
 
-# File I/O Walkthrough
+<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">{{ page.title }}</h1>
 
 > **Core Concepts.** This walkthrough uses the four calls behind every file operation
 > in the course: `open`, `read`, `write` and `close`, plus `fstat` to size the file.
