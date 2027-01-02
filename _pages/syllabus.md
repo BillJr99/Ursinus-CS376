@@ -215,6 +215,12 @@ schedule:
   - week: "2"
     date: "0"
     title: "Introduction to C Programming, gdb, and Valgrind"
+    deliverables:
+      - dtitle: "Homework Assignment: Shell Scripting First Draft Due"
+        dlink: "Assignments/ShellScripting"
+        points: 21
+        rubricpath: "_pages/Assignments/asmt-shellscripting.md"
+        rubricsection: first_draft
   - week: "2"
     date: "1"
     title: "File I/O"
@@ -234,22 +240,16 @@ schedule:
         dlink: "Assignments/FileIO"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fileio.md"
-      - dtitle: "Homework Assignment: Shell Scripting First Draft Due"
+      - dtitle: "Homework Assignment: Shell Scripting Due"
         dlink: "Assignments/ShellScripting"
-        points: 21
+        points: 100
         rubricpath: "_pages/Assignments/asmt-shellscripting.md"
-        rubricsection: first_draft
   - week: "3"
     date: "1"
     title: "File I/O"
   - week: "4"
     date: "0"
     title: "File I/O"
-    deliverables:
-      - dtitle: "Homework Assignment: Shell Scripting Due"
-        dlink: "Assignments/ShellScripting"
-        points: 100
-        rubricpath: "_pages/Assignments/asmt-shellscripting.md"
   - week: "4"
     date: "1"
     title: "Interprocess Communication and The Shell"
@@ -366,6 +366,11 @@ schedule:
     readings:
       - rtitle: "Love, Linux Kernel Development, Ch. 2"
         rlink: false
+    deliverables:
+      - dtitle: "Homework Assignment: Threaded Programming Due"
+        dlink: "Assignments/Threads"
+        points: 100
+        rubricpath: "_pages/Assignments/asmt-threads.md"
   - week: "11"
     date: "0"
     title: "Representing Processes and Threads in Linux"
@@ -389,11 +394,6 @@ schedule:
   - week: "11"
     date: "1"
     title: "Representing Processes and Threads in Linux"
-    deliverables:
-      - dtitle: "Homework Assignment: Threaded Programming Due"
-        dlink: "Assignments/Threads"
-        points: 100
-        rubricpath: "_pages/Assignments/asmt-threads.md"
   - week: "12"
     date: "0"
     title: "CPU Process Scheduling Algorithms"
