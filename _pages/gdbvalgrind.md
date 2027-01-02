@@ -12,6 +12,13 @@ tags:
 
 ## Helpful Debugging Tools: gdb and Valgrind
 
+Use the two together: gdb follows control flow and prints values, and Valgrind reports memory errors and leaks.
+
+| Tool | What it catches | A good first move |
+| --- | --- | --- |
+| gdb | wrong values, unexpected control flow, crashes | set a breakpoint and step |
+| Valgrind | invalid reads and writes, memory leaks | run a clean build under it |
+
 ## Using gdb to Step Through your Code
 
 Consider the following corrected sample program that calculates the sum of two numbers (with a bug in the code):

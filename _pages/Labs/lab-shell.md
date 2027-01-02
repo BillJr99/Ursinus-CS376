@@ -247,7 +247,7 @@ Compile it and try it. Type the full path of a command, such as `/usr/bin/ls -lt
 
 #### Step 3: Reap Children with SIGCHLD
 
-When a child ends, it stays as a zombie until someone waits for it. A `SIGCHLD` handler reaps it:
+When a child ends, it stays as a zombie until someone waits for it. In `ps`, a zombie appears with state `Z` and the name `<defunct>`. A `SIGCHLD` handler reaps it:
 
 ```c
 #include <signal.h>

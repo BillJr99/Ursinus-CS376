@@ -329,7 +329,7 @@ void trim(char* s) {
 
 ## Using the CSAPP Reliable I/O Functions
 
-A `read` or `write` can transfer fewer bytes than you asked for. This is called a short count. The `rio_readn` and `rio_writen` functions in `csapp.c` and `csapp.h` (from the CS:APP textbook) repeat the call until all `n` bytes are done, or `rio_readn` reaches end of file. Using them is optional.
+A `read` or `write` can transfer fewer bytes than you asked for. This is called a short count. For example, asking `read` for 512 bytes when only 100 remain in the file returns 100. The `rio_readn` and `rio_writen` functions in `csapp.c` and `csapp.h` (from the CS:APP textbook) repeat the call until all `n` bytes are done, or `rio_readn` reaches end of file. Using them is optional.
 
 ### Using `rio_readn`
 
