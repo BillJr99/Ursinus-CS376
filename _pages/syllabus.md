@@ -212,19 +212,15 @@ schedule:
         dlink: "Labs/MemoryDebugC"
         points: 100
         rubricpath: "_pages/Labs/lab-memorydebugc.md"
+  - week: "2"
+    date: "0"
+    title: "Introduction to C Programming, gdb, and Valgrind"
+    deliverables:
       - dtitle: "Homework Assignment: Shell Scripting First Draft Due"
         dlink: "Assignments/ShellScripting"
         points: 21
         rubricpath: "_pages/Assignments/asmt-shellscripting.md"
         rubricsection: first_draft
-  - week: "2"
-    date: "0"
-    title: "Introduction to C Programming, gdb, and Valgrind"
-    deliverables:
-      - dtitle: "Homework Assignment: Shell Scripting Due"
-        dlink: "Assignments/ShellScripting"
-        points: 100
-        rubricpath: "_pages/Assignments/asmt-shellscripting.md"
   - week: "2"
     date: "1"
     title: "File I/O"
@@ -244,6 +240,10 @@ schedule:
         dlink: "Assignments/FileIO"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fileio.md"
+      - dtitle: "Homework Assignment: Shell Scripting Due"
+        dlink: "Assignments/ShellScripting"
+        points: 100
+        rubricpath: "_pages/Assignments/asmt-shellscripting.md"
   - week: "3"
     date: "1"
     title: "File I/O"
@@ -353,10 +353,6 @@ schedule:
     title: "Process Management"
     link: "./files/lectures/processes.pptx"
     deliverables:
-      - dtitle: "Homework Assignment: Threaded Programming Due"
-        dlink: "Assignments/Threads"
-        points: 100
-        rubricpath: "_pages/Assignments/asmt-threads.md"
       - dtitle: "Lab: Booting a Custom Linux Kernel Handed Out"
         dlink: "Projects/BootingCustomKernel"
         points: 100
@@ -370,6 +366,11 @@ schedule:
     readings:
       - rtitle: "Love, Linux Kernel Development, Ch. 2"
         rlink: false
+    deliverables:
+      - dtitle: "Homework Assignment: Threaded Programming Due"
+        dlink: "Assignments/Threads"
+        points: 100
+        rubricpath: "_pages/Assignments/asmt-threads.md"
   - week: "11"
     date: "0"
     title: "Representing Processes and Threads in Linux"
@@ -441,6 +442,11 @@ schedule:
   - week: "13"
     date: "1"
     title: "Filesystem Interface and Implementation"
+    deliverables:
+      - dtitle: "Lab: Interprocess Communication via a Mailbox Due"
+        dlink: "Projects/Mailbox"
+        points: 100
+        rubricpath: "_pages/Projects/proj-mailbox.md"
   - week: "14"
     date: "0"
     title: "I/O Systems and Disk Scheduling"
@@ -460,14 +466,14 @@ schedule:
     date: "1"
     title: "Disk Scheduling Algorithms in Linux"
     link: "./files/lectures/linuxdiskscheduling.pptx"
-    deliverables:
-      - dtitle: "Lab: Interprocess Communication via a Mailbox Due"
-        dlink: "Projects/Mailbox"
-        points: 100
-        rubricpath: "_pages/Projects/proj-mailbox.md"
     readings:
       - rtitle: "Silberschatz, OS Concepts, Ch. 20.7-8"
         rlink: false
+    deliverables:
+      - dtitle: "Final Exam Due"
+        dlink: "Projects/FinalExam"
+        points: 100                
+        rubricpath: "_pages/Projects/proj-final.md"
   - week: "15"
     date: "0"
     title: "Virtual Memory"
@@ -477,10 +483,6 @@ schedule:
         dlink: "Assignments/FAT"
         points: 100
         rubricpath: "_pages/Assignments/asmt-fat.md"
-      - dtitle: "Final Exam Due"
-        dlink: "Projects/FinalExam"
-        points: 100                
-        rubricpath: "_pages/Projects/proj-final.md"
     readings:
       - rtitle: "Memory Management"
         rlink: "https://web.archive.org/web/20241006234120/http://www.informit.com/articles/article.aspx?p=336868"
