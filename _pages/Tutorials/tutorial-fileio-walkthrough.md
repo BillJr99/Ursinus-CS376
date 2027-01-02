@@ -2,7 +2,12 @@
 layout: default-standard
 permalink: /Tutorials/FileIOWalkthrough
 title: "CS376: Operating Systems - File I/O Walkthrough"
+tags:
+  - file io
+  - tutorial
 ---
+
+# File I/O Walkthrough
 
 > **Core Concepts.** This walkthrough uses the four calls behind every file operation
 > in the course: `open`, `read`, `write` and `close`, plus `fstat` to size the file.
